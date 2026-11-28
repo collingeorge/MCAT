@@ -1,6 +1,7 @@
 // B/B Practice Test flashcards (data/bb-test-cards.js): one twin card per B/B question of AAMC Practice Exams 1, 3, 4,
-// 5 and the Sample Test (Q113–171), asked the AAMC way with new nouns and numbers. Same card shape as the C/P cards
-// (data/cp-test-cards.js): a short twin passage for passage questions, Rule out cuts, a shortcut, an explanation, a
+// 5, 6 and the Sample Test (Q113–171), asked the AAMC way with new nouns and numbers. Same card shape as the C/P cards
+// (data/cp-test-cards.js): one AAMC-length twin passage with its tables and graphs, shared by every card of that
+// passage, Rule out cuts, a shortcut, an explanation, a
 // step-by-step walkthrough (how) and a lesson (teach). TODAY's B/B flashcard step uses only these (masteryFlashPool).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -42,6 +43,46 @@ for (const c of CARDS) {
   assert(Array.isArray(c.teach) && c.teach.length >= 1 && c.teach.every(t => typeof t.text === 'string'), w + 'lesson');
   for (const t of c.teach) for (const mk of t.marks || []) assert(passage.includes(mk.t), w + 'lesson mark is in the passage: ' + mk.t);
 }
+// Figures (v3.13): the app's table, line, bar and SVG formats. A card's chart is the figure its question reads;
+// figures are the passage's other figures, shown in the passage box.
+function figOk(f, w) {
+  assert(f && typeof f === 'object' && typeof f.caption === 'string' && f.caption.trim(), w + 'figure caption');
+  if (f.type === 'svg') {
+    assert(typeof f.svg === 'string' && /^<svg[\s\S]*<\/svg>$/.test(f.svg) && !/<script|<foreignObject|\son\w+\s*=|javascript:|href=/i.test(f.svg), w + 'safe SVG');
+    assert(typeof f.alt === 'string' && f.alt.trim(), w + 'SVG alt text');
+  } else if (f.type === 'line' || f.type === 'bar') {
+    for (const a of [f.y, ...(f.type === 'line' ? [f.x] : [])]) assert(a && typeof a.label === 'string' && a.min < a.max && a.step > 0, w + 'axis');
+    assert(Array.isArray(f.series) && f.series.length >= 1 && f.series.length <= 4 && f.series.every(s => typeof s.name === 'string'), w + 'series');
+    if (f.type === 'line') assert(f.series.every(s => Array.isArray(s.points) && s.points.length >= 2 && s.points.every(p => p.length === 2 && p.every(Number.isFinite))), w + 'line points');
+    else assert(Array.isArray(f.categories) && f.categories.length >= 1 && f.series.every(s => Array.isArray(s.values) && s.values.length === f.categories.length && s.values.every(Number.isFinite)), w + 'bar values');
+  } else {
+    assert(Array.isArray(f.columns) && f.columns.length >= 2 && Array.isArray(f.rows) && f.rows.length >= 1 && f.rows.every(r => Array.isArray(r) && r.length === f.columns.length), w + 'table rows fit the columns');
+  }
+}
+const LABEL = /^(Table|Figure|Scheme) \d+/;
+const sctx = vm.createContext({});
+vm.runInContext(fs.readFileSync(root + '/data/structures.js', 'utf8').replace(/^const /mg, 'var '), sctx);
+for (const c of CARDS) for (const n of [...[].concat(c.fig == null ? [] : c.fig), ...(c.choiceFigs || [])]) assert(sctx.STRUCT_SVG && sctx.STRUCT_SVG[n], c.id + ': molecule drawing exists: ' + n);
+for (const c of CARDS) assert(c.choiceFigs == null || (Array.isArray(c.choiceFigs) && c.choiceFigs.length === 4), c.id + ': one drawing per choice');
+const byPid = new Map();
+for (const c of CARDS) {
+  const w = c.id + ': ', figs = [...(c.chart ? [c.chart] : []), ...(Array.isArray(c.figures) ? c.figures : [])];
+  assert(c.figures == null || (Array.isArray(c.figures) && c.figures.length >= 1), w + 'figures is a non-empty list');
+  if (c.figures) assert(c.pid, w + 'passage figures need a passage');
+  figs.forEach(f => figOk(f, w));
+  for (const st of c.how.steps) if (st.graph) assert(c.chart && (c.chart.type === 'line' || c.chart.type === 'bar'), w + 'graph highlights need a line or bar chart');
+  if (/\b(graph|diagram|figure|table)\b/i.test(c.q)) assert(figs.length, w + 'a stem about a figure shows one');
+  if (!c.pid) continue;
+  // Labeled figures (Table 1, Figure 1) belong to the passage; an unlabeled chart belongs to this question only.
+  assert((c.figures || []).every(f => LABEL.test(f.caption)), w + 'passage figures are labeled (Table 1, Figure 1)');
+  const labels = figs.map(f => (f.caption.match(LABEL) || [''])[0]).filter(Boolean);
+  assert(new Set(labels).size === labels.length, w + 'each passage figure is labeled once');
+  for (const l of labels) assert(c.passage.includes(l), w + 'the passage points to ' + l);
+  const key = JSON.stringify([c.passage, labels.slice().sort()]);
+  if (!byPid.has(c.pid)) byPid.set(c.pid, key);
+  assert.equal(key, byPid.get(c.pid), w + 'every card of ' + c.pid + ' shares one passage and one figure set');
+}
+assert(CARDS.filter(c => c.chart || c.figures).length >= 150, 'B/B cards show the AAMC tables and graphs');
 // The AAMC B/B mix: every category is present.
 for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + cat + ' has cards');
 console.log('B/B Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');
