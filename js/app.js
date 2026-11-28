@@ -269,7 +269,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.12-bb-flashcards-2026-11-27';
+const ASSET_V = '?v=mcat-v3.13-bb-figures-2026-11-28';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6 };
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1414,7 +1414,7 @@ function renderQuizQuestion() {
       </div>
       ${quiz.speed ? `<div class="speed-bar"><div class="speed-fill" id="speed-fill"></div></div>` : ''}
       ${why ? `<div class="q-reason"><span>Why this question: ${esc(why)}</span></div>` : ''}
-      ${q.passage ? `<div class="card-passage"><div class="card-passage-label">Passage</div><p class="card-passage-text">${fmt(q.passage)}</p></div>` : ''}
+      ${q.passage ? `<div class="card-passage"><div class="card-passage-label">Passage</div><p class="card-passage-text">${fmt(q.passage)}</p>${passageFigs(q)}</div>` : ''}
       <div class="question-text">${fmt(q.q)}</div>
       ${stemFigs(q)}
       ${q.chart ? figureHtml(q.chart) : ''}
@@ -1580,7 +1580,7 @@ function teachStep(delta) {
   // Today's plan counts a lesson once it has been stepped through to the end.
   if (view.teachCur === t.length && !view.lessonDone && typeof masteryNoteLesson === 'function') { view.lessonDone = true; masteryNoteLesson(view.q); }
   const st = t[view.teachCur - 1], qs = sel => (typeof document !== 'undefined' && document.querySelector ? document.querySelector(sel) : null);
-  const fEl = view.q.chart && qs('#quiz-body .question-box .chart-figure');
+  const fEl = view.q.chart && qs('#quiz-body .question-box .chart-figure:not(.psg-figure)');
   if (fEl) fEl.outerHTML = figureHtml(view.q.chart, st.chart ? null : (st.graph || null));
   // The words of the question that matter at this step light up.
   const qEl = qs('#quiz-body .question-box .question-text');
@@ -1591,7 +1591,7 @@ function teachStep(delta) {
   if (sEl) sEl.outerHTML = stemFigs({ fig: st.fig || view.q.fig });
   const next = $('teach-next'); if (next && delta > 0) next.focus({ preventScroll: true });
   // Keep the whole graph in view (below the sticky bars) with the lesson text under it.
-  const live = document.querySelector && ((st.hl || st.marks) && !view.q.chart && !view.q.fig ? document.querySelector('#quiz-body .question-box') : document.querySelector('#quiz-body .question-box .chart-figure, #quiz-body .question-box .struct-row, #quiz-body .question-box'));
+  const live = document.querySelector && ((st.hl || st.marks) && !view.q.chart && !view.q.fig ? document.querySelector('#quiz-body .question-box') : document.querySelector('#quiz-body .question-box .chart-figure:not(.psg-figure), #quiz-body .question-box .struct-row, #quiz-body .question-box'));
   if (live && live.scrollIntoView) live.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function showHint() {
@@ -1723,7 +1723,7 @@ function applyStepContext() {
     if (pEl && ctx.passage) pEl.innerHTML = markParagraphs(ctx.passage, st.hl);
   }
   // The question's own graph traces along with the step (a step's private chart is shown inside the step).
-  const fEl = document.querySelector(ctx.mode === 'passage' ? '#pp-passage-box .chart-figure' : '#quiz-body .question-box .chart-figure');
+  const fEl = document.querySelector(ctx.mode === 'passage' ? '#pp-passage-box .chart-figure' : '#quiz-body .question-box .chart-figure:not(.psg-figure)');
   if (fEl && ctx.figure) fEl.outerHTML = figureHtml(ctx.figure, st.chart ? null : (st.graph || null));
 }
 // Removes the previous question's passage and figure highlights before the next question.
@@ -2485,7 +2485,7 @@ function chartAxes(fig, sy, W, H, xTicksSvg) {
   const C = CHART, bottom = C.T + C.H;
   const yT = chartTicks(fig.y).map(v => `<line class="ch-tick" x1="${C.L - 5}" x2="${C.L}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/><text class="ch-tl" x="${C.L - 8}" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end">${chartNum(v)}</text>`).join('');
   return `<line class="ch-axis" x1="${C.L}" x2="${C.L}" y1="${C.T}" y2="${bottom}"/><line class="ch-axis" x1="${C.L}" x2="${W - C.R}" y1="${bottom}" y2="${bottom}"/>${yT}${xTicksSvg}
-    <text class="ch-al" x="${((C.L + W - C.R) / 2).toFixed(1)}" y="${bottom + 46}" text-anchor="middle">${chartText(fig.x.label)}</text>
+    <text class="ch-al" x="${((C.L + W - C.R) / 2).toFixed(1)}" y="${bottom + 46}" text-anchor="middle">${chartText(fig.x ? fig.x.label : '')}</text>
     <text class="ch-al" transform="rotate(-90)" x="${(-(C.T + C.H / 2)).toFixed(1)}" y="16" text-anchor="middle">${chartText(fig.y.label)}</text>`;
 }
 function lineChart(fig, ov) {
@@ -2584,6 +2584,11 @@ function figureHtml(fig, ov) {
       <tbody>${(fig.rows || []).map(r => `<tr>${r.map(c => `<td>${fmt(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     ${fig.caption ? `<figcaption>${fmt(fig.caption)}</figcaption>` : ''}
   </figure>`;
+}
+// A flashcard passage's other tables and graphs (q.figures), shown in the passage box. Show me how highlights only
+// the card's own figure (q.chart), so these carry psg-figure and the step code skips them.
+function passageFigs(q) {
+  return Array.isArray(q && q.figures) ? q.figures.map(f => figureHtml(f).replace('class="data-figure', 'class="data-figure psg-figure')).join('') : '';
 }
 function renderPassageQuestion() {
   clearStepContext();
