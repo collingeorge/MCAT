@@ -53,7 +53,7 @@ function figOk(f, w) {
   } else if (f.type === 'line' || f.type === 'bar') {
     for (const a of [f.y, ...(f.type === 'line' ? [f.x] : [])]) assert(a && typeof a.label === 'string' && a.min < a.max && a.step > 0, w + 'axis');
     assert(Array.isArray(f.series) && f.series.length >= 1 && f.series.length <= 4 && f.series.every(s => typeof s.name === 'string'), w + 'series');
-    if (f.type === 'line') assert(f.series.every(s => Array.isArray(s.points) && s.points.length >= 2 && s.points.every(p => p.length === 2 && p.every(Number.isFinite))), w + 'line points');
+    if (f.type === 'line') assert(f.series.every(s => Array.isArray(s.points) && s.points.length >= (s.line === 'none' ? 1 : 2) && s.points.every(p => p.length === 2 && p.every(Number.isFinite))), w + 'line points');
     else assert(Array.isArray(f.categories) && f.categories.length >= 1 && f.series.every(s => Array.isArray(s.values) && s.values.length === f.categories.length && s.values.every(Number.isFinite)), w + 'bar values');
   } else {
     assert(Array.isArray(f.columns) && f.columns.length >= 2 && Array.isArray(f.rows) && f.rows.length >= 1 && f.rows.every(r => Array.isArray(r) && r.length === f.columns.length), w + 'table rows fit the columns');
