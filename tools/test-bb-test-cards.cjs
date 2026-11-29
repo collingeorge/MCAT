@@ -83,6 +83,10 @@ for (const c of CARDS) {
   assert.equal(key, byPid.get(c.pid), w + 'every card of ' + c.pid + ' shares one passage and one figure set');
 }
 assert(CARDS.filter(c => c.chart || c.figures).length >= 150, 'B/B cards show the AAMC tables and graphs');
+// 🔍 Spot the tell (2026-11-29): the clue that gives the answer away, short and plain, naming one of the six moves.
+const MOVES = ['ratio', 'steps', 'powers', 'units', 'keyword', 'data'];
+for (const c of CARDS) if (c.tell != null) assert(typeof c.tell.spot === 'string' && c.tell.spot.trim() && c.tell.spot.split(/\s+/).length <= 10 && typeof c.tell.why === 'string' && c.tell.why.trim() && c.tell.why.split(/\s+/).length <= 22 && MOVES.includes(c.tell.move), c.id + ': tell is a short spot, a short why and one of the moves');
+assert(CARDS.filter(c => c.tell).length >= CARDS.length * 0.9, 'most B/B cards carry a tell');
 // The AAMC B/B mix: every category is present.
 for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + cat + ' has cards');
 console.log('B/B Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');
