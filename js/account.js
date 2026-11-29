@@ -270,7 +270,7 @@
       (user?'<details id="account-delete"><summary>Delete my account and cloud data</summary><p><b>This permanently deletes your account and all synced progress. It cannot be undone.</b> This device\u2019s copy of the account\u2019s progress is removed too. Copies on other devices stay there until you use <b>Sign out and remove from this device</b> on them before deleting, or clear that browser\u2019s site data. Guest progress on this browser is not affected.</p><label>Type <b>DELETE</b> to confirm <input id="account-delete-confirm" autocomplete="off" spellcheck="false"></label><button class="micro-btn danger" data-click="McatAccount.deleteAccount()">Delete my account and cloud data</button></details>':'')+
       '<p class="muted-note">Signed-in progress is stored with Supabase. Passwords are handled by Supabase Auth. Cloud saves require a connection; check the save status before closing. Guest and account copies are separate.</p></details>';
     document.getElementById('account-identity').textContent=description;status(notice);
-    document.getElementById('account-details').open=!user||!!choice||recovering;
+    document.getElementById('account-details').open=!!choice||recovering;   // signed out: folded, so TODAY comes first (Sign in opens it)
     const loginButton=document.getElementById('account-login-btn');if(loginButton)loginButton.textContent=user?'My account':'Sign in / Create account';
   }
   // Guests with no account on this browser never load the 218 KB SDK until they choose to sign in.

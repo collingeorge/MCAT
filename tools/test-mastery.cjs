@@ -208,4 +208,23 @@ const norm = x => JSON.parse(JSON.stringify(vm.runInContext('masteryNormalize(x)
 assert.deepEqual(norm({ deckFrom: { 'cp:flashcards': 5, 'cars:guided': 7, 'x:flashcards': 1, 'cp:other': 2, 'bb:flashcards': 'soon', 'ps:guided': -1 } }).deckFrom, { 'cp:flashcards': 5, 'cars:guided': 7 });
 assert.deepEqual(norm({ deckFrom: [1] }).deckFrom, {}); assert.deepEqual(norm({}).deckFrom, {});
 assert(src.includes("studied = q => masteryStudiedSince(mem[q.baseId || q.id], from) || avoid.has(q.id)") && src.includes('function masteryResetDeck(s, kind)'), 'Another set and the deck count use the restart; card memory is kept');
+// CARS sets take whole passages (2026-11-29): each passage once, all its cards back to back in question order.
+{
+  vm.runInContext(src.slice(src.indexOf('function masteryWholePassages'), src.indexOf('function masteryStartQuiz')), ctx);
+  const wp = (list, all, n) => JSON.parse(JSON.stringify(vm.runInContext('masteryWholePassages(l, a, n)', Object.assign(ctx, { l: list, a: all, n }))));
+  const all = ['P1', 'P2', 'P3'].flatMap((pid, k) => [1, 2, 3].map(i => ({ id: 'c' + k + i, pid })));
+  const got = wp([all[4], all[0], all[3], all[7]], all, 5).map(q => q.id);
+  assert.deepEqual(got, ['c11', 'c12', 'c13', 'c01', 'c02', 'c03'], 'whole passages in the order their first card was picked, until the count is reached');
+  assert(src.includes("if (plan.subj === 'cars' && list.length)"), 'CARS flashcard sets use whole passages');
+}
+// This week's misses (2026-11-29): cards missed in the last 7 days (day rows) and twins of missed test questions.
+{
+  const day = n => new Date(Date.UTC(2026, 10, 29) - n * 86400000).toISOString().slice(0, 10);
+  const c2 = vm.createContext({ Object, Array, Set, Date, CPTQ: [{ id: 'cart-pe1-060a', twinOf: ['pe1-cars:60'] }, { id: 'cpt-pe1-001a', twinOf: ['pe1-cp:1'] }, { id: 'bbt-pe1-113a', twinOf: ['pe1-bb:113'] }, { id: 'pst-st-172a', twinOf: ['st-ps:172'] }],
+    localDay: d => d.toISOString().slice(0, 10), masteryLoad: () => ({}) });
+  vm.runInContext(src.slice(src.indexOf('function masteryWeekMissCards'), src.indexOf('function startWeekMisses')), c2);
+  const m = { days: { [day(0)]: { misses: ['cpt-pe1-001a'] }, [day(6)]: { misses: ['bbt-pe1-113a'] }, [day(7)]: { misses: ['pst-st-172a'] } }, tests: [{ day: day(2), twinMisses: ['pe1-cars:60'] }] };
+  const got = JSON.parse(JSON.stringify(vm.runInContext('masteryWeekMissCards(m, n)', Object.assign(c2, { m, n: Date.UTC(2026, 10, 29) })))).map(q => q.id);
+  assert.deepEqual(got, ['bbt-pe1-113a', 'cart-pe1-060a', 'cpt-pe1-001a'], 'the last 7 days only, cards and test twins, every section');
+}
 console.log('Section mastery passed: C/P → B/B → P/S, each with its AAMC outline; diagnostic first, then the same day: 50 Practice Test flashcards → up to 20 guided Practice Exam cards → 30-question quiz (unlocked by the first two) → done at goal or practice the weak spots compared with the last; goal 128/129 on 2 separate days moves to the next subject and its diagnostic; manual subject choice; corrupt data tolerated.');

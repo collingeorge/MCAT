@@ -1002,3 +1002,42 @@ select,input,textarea{font-size:16px}
 .ptable .pt-z,.ptable .pt-m{display:block;font-size:16px;line-height:1.1;color:var(--text-body)}
 .ptable .pt-sym{display:block;font-size:20px;line-height:1.2;color:var(--text)}
 .ptable tr.pt-f-first td{padding-top:14px}
+
+/* Friendlier layout (2026-11-29) */
+/* TODAY: each step shows one plain line; the full explanation folds under "How this step works". */
+.today-why { margin: 6px 0 2px; }
+.today-why > summary { cursor: pointer; font-size: 16px; color: inherit; opacity: .8; }
+.today-why[open] > summary { margin-bottom: 4px; }
+
+/* Passage cards (CARS and other passage flashcards) on wide screens: the passage on the left, scrolling on its own;
+   the question, choices and feedback on the right, as in the exam. */
+@media (min-width: 1100px) {
+  .wrap:has(> #quiz-body > .question-box > .card-passage) { max-width: min(1400px, 96vw); }
+  #quiz-body:has(> .question-box > .card-passage) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  #quiz-body:has(> .question-box > .card-passage) > .question-box { display: contents; }
+  #quiz-body:has(> .question-box > .card-passage) > * { grid-column: 2; }
+  #quiz-body:has(> .question-box > .card-passage) .q-toolbar { grid-column: 1 / -1; }
+  #quiz-body:has(> .question-box > .card-passage) .question-text { grid-column: 2; }
+  #quiz-body:has(> .question-box > .card-passage) .card-passage { grid-column: 1; grid-row: 2 / span 30; position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; margin: 0; }
+}
+
+/* Phones: the periodic-table button shrinks to a round ⚛ so it never covers an answer, and the home banner is
+   compact so TODAY comes sooner. */
+@media (max-width: 700px) {
+  .ptable-fab { font-size: 22px; width: 48px; height: 48px; padding: 0 0 0 13px; border-radius: 50%; overflow: hidden; white-space: nowrap; text-align: left; line-height: 48px; word-spacing: 100px; }   /* only the ⚛ shows; the label stays 22 px for readers */
+  body { padding-bottom: 72px; }
+  .home-hero .hero-badge, .home-hero .hero-divider, .home-hero .hero-sub { display: none; }
+}
+
+/* Phones: a shorter header so TODAY comes up on the first screen (2026-11-29). The notice strip, the portfolio links
+   and "Time by subject" stay on wider screens; the page menu scrolls sideways in one row. */
+@media (max-width: 700px) {
+  .study-status { display: none; }
+  .study-brand-sub { display: none; }
+  .study-masthead nav a { display: none; }
+  .study-pages .wrap { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+  .study-pages .wrap > a { flex: 0 0 auto; white-space: nowrap; }
+  .study-timer-header details { display: none; }
+}
+.today-extras { margin: 14px 0 4px; }
+.today-extras .micro-btn { margin: 0 6px 6px 0; display: inline-block; text-decoration: none; }
