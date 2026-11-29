@@ -40,7 +40,7 @@ const MASTERY = {
   diagSize: 59, diagPassages: 10,
   // The current diagnostic's id per section (CP_DIAG.id): a diagnostic saved with another id, or none, is an earlier
   // version (the 2026-11 rebuild made every question a twin of a studied card).
-  diagVersion: { cp: 'cp_diag2' },
+  diagVersion: { cp: 'cp_diag2', bb: 'bb_diag1', ps: 'ps_diag1' },
   testSize: 30, testPassages: 5,
   goals: [128, 129],
   defaultGoal: 128,
@@ -55,6 +55,18 @@ const MASTERY = {
       discs: { gen_chem: 32, biochemistry: 25, physics: 25, organic_chem: 16, biology: 2 },
       skills: { 'SIRS 1': 37, 'SIRS 2': 44, 'SIRS 3': 10, 'SIRS 4': 10 },
       diffs: { D: 39, M: 30, X: 21, E: 10 },
+    },
+    // B/B (2026-11-29): the 354 B/B questions of Practice Exams 1, 3, 4, 5, 6 and the Sample Test, counted.
+    bb: {
+      cats: { '1B': 63, '1A': 59, '1D': 54, '3B': 54, '3A': 37, '2A': 36, '1C': 21, '2B': 16, '2C': 14 },
+      discs: { biology: 243, biochemistry: 89, gen_chem: 11, organic_chem: 11 },
+      skills: { 'SIRS 2': 153, 'SIRS 1': 135, 'SIRS 4': 37, 'SIRS 3': 29 },
+    },
+    // P/S (2026-11-29): the 354 P/S questions of Practice Exams 1, 3, 4, 5, 6 and the Sample Test, counted.
+    ps: {
+      cats: { '7A': 60, '6B': 57, '8C': 35, '7C': 32, '9B': 27, '7B': 24, '9A': 24, '6A': 23, '8A': 20, '8B': 19, '10A': 17, '6C': 16 },
+      discs: { psychology: 229, sociology: 108, biology: 17 },
+      skills: { 'SIRS 2': 144, 'SIRS 1': 130, 'SIRS 3': 41, 'SIRS 4': 39 },
     },
   },
   oldBonusShare: 0.2,   // only for a day saved with split 'blueprint' (its two weak categories got +20%): that day only
@@ -544,10 +556,12 @@ const masteryDiscs = s => Object.entries(masterySection(s)?.weights || {}).filte
 const MASTERY_PE = /^pe\d-cp:/;
 // A daily-quiz question that twins a Sample Test or QBank-pack question: its flashcard (cpt-st-*, twinOf) leads the
 // flashcard step after a miss; the guided step has no card for it.
-const MASTERY_QUIZ_TWIN = /^(sample-cp|aamc-phys-qpack):/;   // the Practice Exam C/P cards (Practice Exams 1, 3, 4, 5, 6; no Sample Test)
+const MASTERY_QUIZ_TWIN = /^(sample-cp|aamc-phys-qpack):/;
+// A B/B test question twins a B/B Practice Test flashcard (bbt-*, twinOf 'pe1-bb:113'): a miss puts that card first.
+const MASTERY_BB_TWIN = /^(pe\d|st)-(bb|ps):/;   // the Practice Exam C/P cards (Practice Exams 1, 3, 4, 5, 6; no Sample Test)
 // Sections whose flashcards are Practice Test flashcards (BANKS.cpt): C/P, and B/B (data/bb-test-cards.js, 2026-11-27:
 // twins of the B/B questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test; the QBank is not used).
-const MASTERY_TEST_CARDS = ['cp', 'bb'];
+const MASTERY_TEST_CARDS = ['cp', 'bb', 'ps'];
 function masteryFlashPool(s) {
   if (!MASTERY_TEST_CARDS.includes(s)) return masteryExamPool(s);
   if (!bankReady('cpt')) return [];
@@ -555,6 +569,20 @@ function masteryFlashPool(s) {
   return CPTQ.filter(q => cats.has(masteryCategory(q)) && masteryTierOk(q, mem));
 }
 const masteryFlashReady = s => !MASTERY_TEST_CARDS.includes(s) || bankReady('cpt');
+// The whole deck behind a step (the user, 2026-11-29: show how many there are, how many studied, how many left):
+// every card of the section, whatever today's tiers or categories. null until its bank has loaded.
+function masteryDeck(s, kind) {
+  if (kind === 'guided') return s === 'cp' && bankReady('fl') ? masteryPracticePool(s) : null;
+  if (!MASTERY_TEST_CARDS.includes(s) || !bankReady('cpt')) return null;
+  const cats = new Set(MASTERY.topics[s]);
+  return CPTQ.filter(q => cats.has(masteryCategory(q)));
+}
+function masteryDeckHtml(s, kind, noun) {
+  const deck = masteryDeck(s, kind);
+  if (!deck || !deck.length) return '';
+  const mem = typeof loadMem === 'function' ? loadMem() : {}, done = deck.filter(q => mem[q.id] && mem[q.id].seen).length;
+  return '<p class="deck-count"><b>Deck: ' + deck.length + ' ' + noun + '</b> · ' + done + ' studied · <b>' + (deck.length - done) + ' not studied yet</b>' + (deck.length - done ? ' (Another set brings these in first)' : ' · every card studied; Another set now reviews') + '</p>';
+}
 // Practice Exam cards: the C/P cards of Practice Exams 1, 3, 4, 5 and 6 (the Sample Test cards stay out of TODAY).
 // Loaded on demand (BANKS.fl in app.js): until then the plan uses the known count.
 const masteryPracticePool = s => (s === 'cp' && bankReady('fl') ? FLQ.filter(q => MASTERY_PE.test(q.src)) : []);
@@ -656,17 +684,22 @@ function masteryBegin(plan, step, pool, catOf, label, mode, more) {
   // Nothing locks (the user, 2026-11-20): a step already done today just starts another set.
   if (step.done && !more) more = true;
   const m = masteryLoad(), row = masteryDayRow(m, plan.subj); masterySave(m);
+  // "Another set" (the user, 2026-11-29: it kept repeating cards): cards never studied on any day come first, then
+  // cards not seen today; earlier days' cards come back only when the deck has no new ones left for a category.
+  let avoid = new Set(row.seen || []);
   if (more) {
-    const seen = new Set(row.seen || []), nested = Array.isArray(pool[0]);
-    const fresh = nested ? pool.map(pl => pl.filter(q => !seen.has(q.id))) : pool.filter(q => !seen.has(q.id));
+    const mem = typeof loadMem === 'function' ? loadMem() : {}, studied = q => !!(mem[q.baseId || q.id] && mem[q.baseId || q.id].seen) || avoid.has(q.id);
+    const nested = Array.isArray(pool[0]), flat = nested ? pool.flat() : pool;
+    avoid = new Set([...avoid, ...flat.filter(studied).map(q => q.id)]);
+    const fresh = nested ? pool.map(pl => pl.filter(q => !studied(q))) : pool.filter(q => !studied(q));
     step = { ...step, topics: step.topics.map(t => ({ ...t, progress: 0 })) };
     if ((nested ? fresh.flat() : fresh).length >= step.count) pool = fresh;
     label += ' · another set';
   }
-  // Cards not seen today first; the AAMC discipline mix over the day's whole set (blueprint days) and, within each
-  // discipline, missed and due cards, then the weakest sub-topics, then the rest (counts never change).
+  // Cards not seen (today, or for "Another set" ever) first; the AAMC discipline mix over the day's whole set
+  // (blueprint days) and, within each discipline, missed and due cards, then the weakest sub-topics, then the rest.
   const discW = plan.split !== 'topics' ? masteryWeights(plan.subj, 'discs') : null;
-  const { list: picked, topicOf } = masteryTopicSet(step, pool, catOf, pickQuestions, { seen: new Set(row.seen || []), discOf: disciplineOfRecall, discW, tierOf: masteryTierOf(m, plan, row) });
+  const { list: picked, topicOf } = masteryTopicSet(step, pool, catOf, pickQuestions, { seen: avoid, discOf: disciplineOfRecall, discW, tierOf: masteryTierOf(m, plan, row) });
   // Then the day runs weakest category first (masteryCatRank: % right on the latest test); within each category the
   // missed questions' twin cards (the Practice Exam twin in the guided step, the Practice Test flashcards built from
   // it in the flashcard step), then missed and due cards, then test order. The picking above decides which cards,
@@ -693,7 +726,7 @@ function masteryTierOf(m, plan, row) {
 // leads the guided step; the Practice Test flashcards whose `from` names it lead the flashcard step.
 function masteryTwinFront(plan) {
   const latest = plan && plan.latest;
-  return new Set(((latest && latest.twinMisses) || []).filter(x => typeof x === 'string' && (MASTERY_PE.test(x) || MASTERY_QUIZ_TWIN.test(x))));
+  return new Set(((latest && latest.twinMisses) || []).filter(x => typeof x === 'string' && (MASTERY_PE.test(x) || MASTERY_QUIZ_TWIN.test(x) || MASTERY_BB_TWIN.test(x))));
 }
 function masteryStartQuiz(list, label, mode) {
   beginQuiz(list, label, { mastery: mode });
@@ -798,13 +831,16 @@ function startMasteryTest(kind) {
   if (!bankReady('cp')) { withBank('cp', () => startMasteryTest(kind)); return; }
   // The review links each question to the Practice Exam card it twins, so that bank loads first.
   if (!bankReady('fl')) { withBank('fl', () => startMasteryTest(kind)); return; }
+  // B/B review links each question to its B/B Practice Test flashcard (BANKS.cpt).
+  if (['bb', 'ps'].includes(masteryPlanNow().subj) && !bankReady('cpt')) { withBank('cpt', () => startMasteryTest(kind)); return; }
   const plan = masteryPlanNow();
   if (!plan.subj) return;
   if (kind !== 'diagnostic' && !masteryQuizUnlocked(plan)) { masteryNotice('Take the diagnostic first: it sets your weak topics.'); return; }
   const subj = plan.subj;
   // C/P: the Chem/Phys Diagnostic (data/cp-diagnostic.js) and the daily half-section pool (data/cp-pool.js):
   // original passages written to the AAMC C/P blueprint, in the exam's order of passages and stand-alones.
-  const set = subj === 'cp' ? (kind === 'diagnostic' ? (typeof CP_DIAG !== 'undefined' ? CP_DIAG : null) : masteryNextSet(masteryLoad())) : null;
+  const hasSets = !!masteryDiagSet(subj) && masteryPoolSets(subj).length > 0;
+  const set = hasSets ? (kind === 'diagnostic' ? masteryDiagSet(subj) : masteryNextSet(masteryLoad(), subj)) : null;
   if (set) { masteryRunSet(subj, kind, set); return; }
   // Other sections, for now: the Practice Exam cards: questions modeled one-for-one on the AAMC practice exams,
   // with their structures, answer-choice drawings and graphs, split over the section's disciplines by AAMC's
@@ -834,8 +870,24 @@ function startMasteryTest(kind) {
   updatePassageTimer();
 }
 // The next daily quiz: a half-section not taken yet, else the one taken longest ago.
-function masteryNextSet(m) {
-  const pool = typeof CP_POOL !== 'undefined' ? CP_POOL : [];
+// Each section's own sets (the user, 2026-11-29: B/B gets a diagnostic, daily quizzes and untimed sections like C/P):
+// data/<subj>-diagnostic.js and data/<subj>-pool.js, loaded with the 'cp' bank.
+function masteryDiagSet(subj) {
+  if (subj === 'cp') return typeof CP_DIAG !== 'undefined' ? CP_DIAG : null;
+  if (subj === 'bb') return typeof BB_DIAG !== 'undefined' ? BB_DIAG : null;
+  if (subj === 'ps') return typeof PS_DIAG !== 'undefined' ? PS_DIAG : null;
+  return null;
+}
+function masteryPoolSets(subj) {
+  if (subj === 'cp') return typeof CP_POOL !== 'undefined' ? CP_POOL : [];
+  if (subj === 'bb') return typeof BB_POOL !== 'undefined' ? BB_POOL : [];
+  if (subj === 'ps') return typeof PS_POOL !== 'undefined' ? PS_POOL : [];
+  return [];
+}
+const MASTERY_SET_SUBJS = ['cp', 'bb', 'ps'];
+const masterySectionName = subj => (subj === 'bb' ? 'B/B' : subj === 'ps' ? 'P/S' : 'C/P');
+function masteryNextSet(m, subj = 'cp') {
+  const pool = masteryPoolSets(subj);
   if (!pool.length) return null;
   const last = {}; (m.usedSets || []).forEach(u => { last[u.id] = u.day; });
   return pool.slice().sort((a, b) => (last[a.id] || '').localeCompare(last[b.id] || '') || pool.indexOf(a) - pool.indexOf(b))[0];
@@ -883,25 +935,27 @@ function masteryRunSet(subj, kind, set, saved) {
 // Untimed C/P practice sections (the user, 2026-11-22): a full 59-question section (10 passages + 15 stand-alones,
 // the exam's layout) built from two daily half-sections, with no timer, for working every question through. It does
 // not count toward the goal: an untimed score is not an exam score.
-function masteryCpSection(n) {
-  if (typeof CP_POOL === 'undefined') return null;
-  const a = CP_POOL[2 * n - 2], b = CP_POOL[2 * n - 1];
+function masteryCpSection(n, subj = 'cp') {
+  const pool = masteryPoolSets(subj);
+  const a = pool[2 * n - 2], b = pool[2 * n - 1];
   if (!a || !b) return null;
   const order = [...a.order, ...b.order], last = order.length - 1;
-  if (typeof order[last] === 'number') order[last] -= 1;
-  return { title: 'C/P Practice Section ' + n + ' (untimed)', untimed: true, order, passages: [...a.passages, ...b.passages], standalones: [...a.standalones, ...b.standalones] };
+  // C/P halves are 30 + 30: drop the last stand-alone to make 59. B/B halves are already 30 + 29.
+  const total = order.reduce((n, st) => n + (typeof st === 'number' ? st : ([...a.passages, ...b.passages].find(p => p.id === st) || { questions: [] }).questions.length), 0);
+  if (total > 59 && typeof order[last] === 'number') order[last] -= 1;
+  return { title: masterySectionName(subj) + ' Practice Section ' + n + ' (untimed)', untimed: true, order, passages: [...a.passages, ...b.passages], standalones: [...a.standalones, ...b.standalones] };
 }
 // A section in progress is saved after every answer and every Next (KEYS.cpSection), so Pause & exit, a reload or a
 // closed tab resumes it at the same question. Answers are kept as the question's own choice index (the screen
 // shuffles the choices again on resume). One section is saved at a time.
-function masterySavedSection(n) {
+function masterySavedSection(n, subj = 'cp') {
   const s = store.get(KEYS.cpSection, null);
-  return s && (n == null || s.n === Number(n)) && Array.isArray(s.answers) ? s : null;
+  return s && (s.subj || 'cp') === subj && (n == null || s.n === Number(n)) && Array.isArray(s.answers) ? s : null;
 }
 function masterySaveSection() {
   const mini = pq.mini;
   if (!mini || !mini.sectionN || mini.completed) return;
-  store.set(KEYS.cpSection, { n: mini.sectionN, day: mini.day, idx: pq.idx, elapsed: Math.max(0, (pq.hiddenAt || Date.now()) - pq.startedAt),
+  store.set(KEYS.cpSection, { n: mini.sectionN, subj: mini.subj || 'cp', day: mini.day, idx: pq.idx, elapsed: Math.max(0, (pq.hiddenAt || Date.now()) - pq.startedAt),
     answers: pq.results.map(r => ({ c: r.chosen == null ? null : r.view.order[r.chosen], o: r.other == null ? null : r.view.order[r.other], ms: Math.round(r.ms || 0) })) });
 }
 // Pause & exit: the clock stops, the place is saved, and TODAY shows "Resume" for this section.
@@ -914,21 +968,22 @@ function pauseCpSection() {
   if (typeof document !== 'undefined' && document.body) document.body.classList.remove('exam-mode');
   goHome();
 }
-function startCpSection(n, fresh) {
-  if (!bankReady('cp')) { withBank('cp', () => startCpSection(n, fresh)); return; }
-  if (!bankReady('fl')) { withBank('fl', () => startCpSection(n, fresh)); return; }
-  const set = masteryCpSection(Number(n));
+function startCpSection(n, fresh, subj = 'cp') {
+  if (!bankReady('cp')) { withBank('cp', () => startCpSection(n, fresh, subj)); return; }
+  if (!bankReady('fl')) { withBank('fl', () => startCpSection(n, fresh, subj)); return; }
+  if (subj !== 'cp' && !bankReady('cpt')) { withBank('cpt', () => startCpSection(n, fresh, subj)); return; }
+  const set = masteryCpSection(Number(n), subj);
   if (!set) return;
   set.sectionN = Number(n);
-  const saved = fresh ? null : masterySavedSection(n);
-  if (fresh) store.del(KEYS.cpSection);
-  masteryRunSet('cp', 'section', set, saved);
+  const saved = fresh ? null : masterySavedSection(n, subj);
+  if (fresh && masterySavedSection(n, subj)) store.del(KEYS.cpSection);
+  masteryRunSet(subj, 'section', set, saved);
 }
 // Rules sheet for each untimed section (the user, 2026-11-24: "none of the notes answered anything"): the method
 // behind every question in the section, one line each (the question's own "Rule to reuse", the same method as the
 // studied card it twins), grouped by AAMC content category, to read before starting. Repeated lines show once.
-function masterySectionRules(n) {
-  const set = masteryCpSection(Number(n));
+function masterySectionRules(n, subj = 'cp') {
+  const set = masteryCpSection(Number(n), subj);
   if (!set) return [];
   const byCat = new Map();
   for (const it of masterySetItems(set)) {
@@ -942,9 +997,9 @@ function masterySectionRules(n) {
   return [...byCat].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([cat, rules]) => ({ cat, rules }));
 }
 // TODAY: one fold-out per section. The sheet needs the section pool, which is not loaded at startup: a button loads it.
-function masterySectionRulesBlock() {
+function masterySectionRulesBlock(subj = 'cp') {
   if (typeof bankReady !== 'function' || !bankReady('cp')) return '<button class="micro-btn today-start" data-click="loadSectionRules()">📋 Section rules sheets</button>';
-  return [1, 2, 3].map(k => { const groups = masterySectionRules(k); if (!groups.length) return '';
+  return [1, 2, 3].map(k => { const groups = masterySectionRules(k, subj); if (!groups.length) return '';
     return '<details class="elim-today rules-sheet"><summary><b>📋 Section ' + k + ' rules</b> · read before you start</summary>' +
       groups.map(g => '<div class="rules-sec"><b>' + esc(g.cat) + ' · ' + esc(AAMC_CAT_LABEL(g.cat)) + '</b><ul>' + g.rules.map(r => '<li>' + fmt(r) + '</li>').join('') + '</ul></div>').join('') + '</details>'; }).join('');
 }
@@ -1041,10 +1096,15 @@ function masteryPacingNote(t) {
 // The questions are not stored again: they come back from the set (data/cp-pool.js or data/cp-diagnostic.js) by
 // setId and qid; the test row keeps only the answers.
 function masterySetById(id) {
-  if (typeof CP_DIAG !== 'undefined' && CP_DIAG && CP_DIAG.id === id) return CP_DIAG;
-  return (typeof CP_POOL !== 'undefined' ? CP_POOL : []).find(s => s.id === id) || null;
+  for (const subj of MASTERY_SET_SUBJS) {
+    const d = masteryDiagSet(subj);
+    if (d && d.id === id) return d;
+    const s = masteryPoolSets(subj).find(x => x.id === id);
+    if (s) return s;
+  }
+  return null;
 }
-function masteryTestSetId(t) { return t.setId || (typeof t.version === 'string' && /^cp_(half_\d+|diag\d*)$/.test(t.version) ? t.version : null); }
+function masteryTestSetId(t) { return t.setId || (typeof t.version === 'string' && /^(cp|bb|ps)_(half_\d+|diag\d*)$/.test(t.version) ? t.version : null); }
 // A quiz taken before answers were saved: rebuild its answers from the mistake log (src 'mini': each wrong or
 // unanswered question with the chosen text, logged as the quiz ended). A question of the set with no log entry was
 // answered right, but only when the log's count matches the score; any question that can't be matched for certain
@@ -1078,7 +1138,7 @@ function masteryBackfill(m) {
 }
 // Reviewable rows only: a set that still exists (an earlier diagnostic version can't be reopened).
 function masteryPastList(m) { const ready = typeof bankReady !== 'function' || bankReady('cp');
-  return m.tests.filter(t => t.subj === 'cp' && Number.isFinite(t.t) && masteryTestSetId(t) && (!ready || masterySetById(masteryTestSetId(t)))).slice().sort((a, b) => b.t - a.t); }
+  return m.tests.filter(t => MASTERY_SET_SUBJS.includes(t.subj) && Number.isFinite(t.t) && masteryTestSetId(t) && (!ready || masterySetById(masteryTestSetId(t)))).slice().sort((a, b) => b.t - a.t); }
 // Past quizzes, newest first (TODAY and Progress): the date, the score, how many were answered, and Review.
 function masteryPastHtml(m, open) {
   if (typeof bankReady === 'function' && bankReady('cp') && masteryBackfill(m)) masterySave(m);
@@ -1151,7 +1211,7 @@ function masteryCard() {
   const shortNote = (ts, unit) => { const sh = ts.filter(t => t.short); return sh.length ? '<p class="muted-note">Shortfall: ' + sh.map(t => esc(t.code) + ' has too few ' + unit + ', so ' + t.short + (t.to.length ? ' moved to ' + t.to.map(esc).join(', ') : ' could not be placed')).join('; ') + '.</p>' : ''; };
   const bpNote = 'Split exactly like the exam: every content category by how often AAMC tests it. Weakest categories first (from your latest test, marked <b>weak</b>; each keeps its AAMC count); within each category, twins of questions you missed, then missed and due cards, then the rest in test order.';
   // cp: the section uses Practice Test flashcards (C/P, B/B); only C/P has guided Practice Exam cards and its own quiz sets so far.
-  const cp = MASTERY_TEST_CARDS.includes(plan.subj), cpOnly = plan.subj === 'cp', fromPE = plan.subj === 'bb' ? 'the B/B questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test' : 'the C/P questions of AAMC Practice Exams 1, 3, 4, 5 and 6';
+  const cp = MASTERY_TEST_CARDS.includes(plan.subj), cpOnly = plan.subj === 'cp', fromPE = plan.subj === 'bb' ? 'the B/B questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test' : plan.subj === 'ps' ? 'the P/S questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test' : 'the C/P questions of AAMC Practice Exams 1, 3, 4, 5 and 6';
   const targets = (ts, unit) => chips(ts) + shortNote(ts, unit);
   const topicList = ts => '<ul class="mastery-subtopics">' + ts.map(t => '<li' + (t.progress >= t.need ? ' class="done"' : '') + '>' + (t.progress >= t.need ? '✓ ' : '') + esc(t.code) + ' ' + esc(AAMC_CAT_LABEL(t.code)) + ' <span class="today-count">' + t.progress + ' / ' + t.need + '</span></li>').join('') + '</ul>';
   let body = '';
@@ -1177,12 +1237,16 @@ function masteryCard() {
       if (s.id === 'test') { title = '30-question quiz'; detail = s.done ? 'Today: <b>' + s.result.scaled + '</b> (' + s.result.correct + '/' + s.result.total + '). Tomorrow’s weak topics are updated.' : MASTERY.testSize + ' exam-style questions (passages and single questions' + (cpOnly ? ', original, written to the AAMC C/P blueprint' : '') + ') at exam pace, to see your progress toward ' + plan.goal + '. <b>Timed: ' + MASTERY.testSize + ' questions · ' + masteryQuizMinutes() + ' min · it ends on its own when time runs out, like the real test.</b>';
         // The quiz's fixed AAMC mix by category; once taken, right / asked in each.
         if (s.mix) { const r = s.done && s.result.cats ? s.result.cats : null; detail += (r ? ' Right by content category:' : ' The AAMC mix by content category:') + '<div class="mastery-path mastery-mix">' + Object.entries(s.mix.cats).map(([c, n]) => chip(c, r ? (r[c] ? r[c].c + '/' + r[c].t + ' right' : '–') : '× ' + n, false, AAMC_CAT_LABEL(c), false)).join('') + '</div>'; } time = s.done ? '' : mins(Math.round(MASTERY.testSize * MASTERY.secondsPerItem / 60)); button = btn(s.done ? 'Take another quiz' : 'Start quiz', "startMasteryTest('daily')"); }
+      // The whole deck: how many cards, how many studied, how many left (the user, 2026-11-29).
+      if (s.id === 'flashcards') detail += masteryDeckHtml(plan.subj, 'flashcards', 'flashcards');
+      if (s.id === 'guided') detail += masteryDeckHtml(plan.subj, 'guided', 'Practice Exam cards');
       return '<li class="today-step' + (s.done ? ' done' : '') + '"><span class="today-num" aria-hidden="true">' + (s.done ? '✓' : num) + '</span><div class="today-body"><div class="today-title"><b>' + title + '</b>' + (count ? ' <span class="today-count">' + count + '</span>' : '') + time + '</div><div class="today-detail">' + detail + '</div>' + button + '</div></li>';
     }).join('') + '</ol>';
   }
   const mastered = plan.masteredToday ? '<p class="today-alldone">✓ ' + name(plan.subj) + ' reached goal on ' + MASTERY.passDays + ' days in a row. The next section starts tomorrow.</p>' : '';
   const controls = '<details class="mastery-settings"><summary>Path settings</summary><label>Goal <select data-change="setMasteryGoal(this.value)">' + MASTERY.goals.map(g => '<option value="' + g + '"' + (g === plan.goal ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></label> <label>Cards a day <select data-change="setMasteryPerDay(this.value)">' + MASTERY.perDay.map(n => '<option value="' + n + '"' + (n === plan.perDay ? ' selected' : '') + '>' + n + ' + ' + n + '</option>').join('') + '</select></label> <label>Study this section now <select data-change="setMasterySubject(this.value)"><option value="">Next in path</option>' + MASTERY.order.map(s => '<option value="' + s + '"' + (s === plan.subj && masteryLoad().current === s ? ' selected' : '') + '>' + name(s) + '</option>').join('') + '</select></label></details>';
   // Untimed full C/P sections (59 questions, no timer), for working every question through.
-  const sections = plan.subj === 'cp' && plan.status === 'study' ? '<div class="today-sections"><b>Untimed practice sections</b> <span class="muted-note">59 questions each, in the exam’s layout, no timer; not counted toward the goal.</span><div>' + [1, 2, 3].map(k => { const s = masterySavedSection(k); return s ? btn('Resume Section ' + k + ' at Q' + (Math.min(s.idx, 58) + 1), 'startCpSection(' + k + ')', false) + ' ' + btn('Restart Section ' + k, 'startCpSection(' + k + ',true)', false) : btn('Section ' + k, 'startCpSection(' + k + ')', false); }).join(' ') + '</div>' + masterySectionRulesBlock() + (typeof tellMovesHtml === 'function' ? '<details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drills</summary>' + tellMovesHtml() + '</details>' : '') + '</div>' : plan.subj === 'bb' && plan.status === 'study' && typeof tellMovesHtml === 'function' ? '<div class="today-sections"><details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drill</summary>' + tellMovesHtml() + '</details></div>' : '';
+  const sj = plan.subj, sa = sj === 'cp' ? '' : ",false,'" + sj + "'";
+  const sections = MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && masteryPoolSets(sj).length !== 0 || (MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && !bankReady('cp')) ? '<div class="today-sections"><b>Untimed practice sections</b> <span class="muted-note">59 questions each, in the exam’s layout, no timer; not counted toward the goal.</span><div>' + [1, 2, 3].map(k => { const s = masterySavedSection(k, sj), rs = sj === 'cp' ? '' : ",'" + sj + "'"; return s ? btn('Resume Section ' + k + ' at Q' + (Math.min(s.idx, 58) + 1), 'startCpSection(' + k + sa + ')', false) + ' ' + btn('Restart Section ' + k, 'startCpSection(' + k + ',true' + rs + ')', false) : btn('Section ' + k, 'startCpSection(' + k + sa + ')', false); }).join(' ') + '</div>' + masterySectionRulesBlock(sj) + (typeof tellMovesHtml === 'function' ? '<details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drills</summary>' + tellMovesHtml() + '</details>' : '') + '</div>' : ['bb', 'ps'].includes(sj) && plan.status === 'study' && typeof tellMovesHtml === 'function' ? '<div class="today-sections"><details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drill</summary>' + tellMovesHtml() + '</details></div>' : '';
   return head + latest + weak + mastered + body + sections + masteryPastHtml(masteryLoad()) + controls;
 }
