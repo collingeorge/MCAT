@@ -300,6 +300,10 @@ async function main() {
   const steps=await evaluate('[...document.querySelectorAll(".step-controls button")].map(b=>b.textContent.trim()).join("|")');
   assert(/Step ▶/.test(steps)&&/◀ Step/.test(steps)&&!/Next ▶|◀ Back/.test(steps),kind+' · the lesson buttons read ◀ Step / Step ▶ ('+steps+')');
   }
+  // ⏱ Tell drill: 10 s a card, no tell before the pick; after it the tell shows with its move.
+  { await evaluate(leave+"withBank('cpt',()=>startTellDrill());true"); await until('quiz.tellDrill&&!!document.querySelector("#cb-0")');
+    assert.equal(await evaluate('quiz.speed'),10000,'Tell drill: 10 seconds a card'); assert.equal(await evaluate('!!document.querySelector("#tell-btn")'),false,'Tell drill: the tell is hidden before the pick');
+    await evaluate('pick(null);true'); assert.match(await evaluate('document.querySelector("#tell-box")?.textContent||""'),/Move:[\s\S]*Spot:[\s\S]*How you know:/,'Tell drill: after the pick the tell shows with its move'); }
   // A card where nothing is cut has no ✂ Rule out button: only 💡 Show me how.
   { await evaluate(leave+"withBank('cpt',()=>{window.__c=CPTQ.find(q=>!q.cut.length&&q.teach);beginQuiz([window.__c],'No cuts')});true"); await until('!!document.querySelector("#cb-0")');
     assert.deepEqual(JSON.parse(await evaluate('JSON.stringify([...document.querySelectorAll("#hint-area > button")].map(b=>b.textContent.trim()))')),['💡 Show me how','🔍 Spot the tell'],'no cuts: the Rule out button is hidden'); }
