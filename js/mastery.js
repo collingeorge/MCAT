@@ -776,6 +776,21 @@ function masteryWholePassages(list, all, n) {
   }
   return out;
 }
+// The flashcards missed in the last 7 days, every section: cards missed in a step (the day rows' misses) and the
+// twin cards of questions missed on a diagnostic or quiz (twinMisses). A passage's cards stay together.
+function masteryWeekMissCards(m = masteryLoad(), now = Date.now()) {
+  if (typeof CPTQ === 'undefined') return [];
+  const from = localDay(new Date(now - 6 * 86400000)), ids = new Set(), twins = new Set();
+  Object.entries(m.days).forEach(([d, r]) => { if (d >= from && r && Array.isArray(r.misses)) r.misses.forEach(x => { if (typeof x === 'string') ids.add(x); }); });
+  m.tests.forEach(t => { if (t.day >= from && Array.isArray(t.twinMisses)) t.twinMisses.forEach(x => { if (typeof x === 'string') twins.add(x); }); });
+  return CPTQ.filter(q => ids.has(q.id) || (q.twinOf || []).some(x => twins.has(x))).sort((a, b) => a.id.localeCompare(b.id));
+}
+function startWeekMisses() {
+  if (!bankReady('cpt')) { withBank('cpt', startWeekMisses); return; }
+  const list = masteryWeekMissCards();
+  if (!list.length) { masteryNotice('No misses in the last 7 days. Nice work.'); return; }
+  beginQuiz(list, 'This week’s misses', { adaptive: false });
+}
 function masteryStartQuiz(list, label, mode) {
   beginQuiz(list, label, { mastery: mode });
   quiz.masteryDay = localDay(); quiz.masteryCounted = new Set();
@@ -1303,5 +1318,8 @@ function masteryCard() {
   // Untimed full C/P sections (59 questions, no timer), for working every question through.
   const sj = plan.subj, sa = sj === 'cp' ? '' : ",false,'" + sj + "'";
   const sections = MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && masteryPoolSets(sj).length !== 0 || (MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && !bankReady('cp')) ? '<div class="today-sections"><b>Untimed practice sections</b> <span class="muted-note">' + secQ + ' questions each, in the exam’s layout, no timer; not counted toward the goal.</span><div>' + [1, 2, 3].map(k => { const s = masterySavedSection(k, sj), rs = sj === 'cp' ? '' : ",'" + sj + "'"; return s ? btn('Resume Section ' + k + ' at Q' + (Math.min(s.idx, secQ - 1) + 1), 'startCpSection(' + k + sa + ')', false) + ' ' + btn('Restart Section ' + k, 'startCpSection(' + k + ',true' + rs + ')', false) : btn('Section ' + k, 'startCpSection(' + k + sa + ')', false); }).join(' ') + '</div>' + masterySectionRulesBlock(sj) + (typeof tellMovesHtml === 'function' ? '<details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drills</summary>' + tellMovesHtml() + '</details>' : '') + '</div>' : ['bb', 'ps'].includes(sj) && plan.status === 'study' && typeof tellMovesHtml === 'function' ? '<div class="today-sections"><details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drill</summary>' + tellMovesHtml() + '</details></div>' : '';
-  return head + latest + weak + mastered + body + sections + masteryPastHtml(masteryLoad()) + controls;
+  // One tap for every card missed this week, all sections (the user, 2026-11-29), and the full-length exams.
+  const wk = typeof CPTQ !== 'undefined' && CPTQ.length ? masteryWeekMissCards().length : null;
+  const extras = plan.status === 'study' ? '<div class="today-extras">' + (wk !== 0 ? btn('🔁 This week’s misses' + (wk ? ' (' + wk + ')' : ''), 'startWeekMisses()', false) + ' ' : '') + (typeof FULL_EXAMS !== 'undefined' && FULL_EXAMS.length ? '<a class="micro-btn today-start" href="exams.html">📝 Full-length exams (' + FULL_EXAMS.length + ')</a>' : '') + '<p class="muted-note">Misses: every flashcard you missed in the last 7 days, all sections. Full-length: all four sections, timed, with the real breaks.</p></div>' : '';
+  return head + latest + weak + mastered + body + extras + sections + masteryPastHtml(masteryLoad()) + controls;
 }
