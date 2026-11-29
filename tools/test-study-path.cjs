@@ -41,7 +41,7 @@ assert.deepEqual(JSON.parse(run('JSON.stringify(masteryLoad().days[localDay()])'
 assert.match(el('today-plan').innerHTML, /5D 0\/12 <b>weak<\/b>/); assert.match(el('today-plan').innerHTML, /4E 0\/7 <b>weak<\/b>/); assert.doesNotMatch(el('today-plan').innerHTML, /\+ extra/);
 assert.match(el('today-plan').innerHTML, /5D × 7/, 'the quiz shows its AAMC mix');
 assert(plan.steps.filter(s => s.topics).every(s => s.topics.every(t => t.extra === 0) && s.topics.reduce((n, t) => n + t.need, 0) === s.count), 'every step sums to its count, 0 extra on every category');
-assert.match(el('hero-badge').textContent, /QBank cards · 354 Practice Exam cards · \d full-length exams/);
+assert.match(el('hero-badge').textContent, /^1,330 Practice Test flashcards · 4 sections · \d full-length exams$/, 'the banner counts the four Practice Test decks');
 
 // Weakness picks, never counts: within 5D (a weak category), a card missed today, one missed on the latest test
 // and one due for review come first, then the weakest sub-topic's cards (by saved accuracy), then the rest.
