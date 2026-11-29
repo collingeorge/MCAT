@@ -273,7 +273,7 @@ function buildCpt() {
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
 const ASSET_V = '?v=mcat-v3.20-cars-passages-2026-11-29';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
-const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6 };
+const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
 const bankDone = Object.create(null), bankLoading = Object.create(null);
 function bankReady(name) {
@@ -853,7 +853,7 @@ function goHome() {
 }
 
 function renderHome() {
-  $('hero-badge').textContent = `${AQB_QBANK.length.toLocaleString()} QBank cards · ${flCount()} Practice Exam cards · ${FULL_EXAMS.length} full-length exams`;
+  $('hero-badge').textContent = `${BANK_COUNTS.cpt.toLocaleString()} Practice Test flashcards · 4 sections · ${FULL_EXAMS.length} full-length exams`;
   $('mode-exam-sub').textContent = `${FULL_EXAMS.length} timed exams`;
   if ($('mode-aamc-sub')) $('mode-aamc-sub').textContent = `${(AQB.length + flCount()).toLocaleString()} cards · 3 sections`;
   if ($('mode-flprep-sub')) { const nt = bankReady('fl') ? FL_TESTS.length : BANK_COUNTS.flTests; $('mode-flprep-sub').textContent = `${flCount()} cards · ${nt} test${nt === 1 ? '' : 's'}`; }
