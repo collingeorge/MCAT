@@ -535,7 +535,7 @@ assert.deepEqual(short, [], 'every category has its 50-card daily count');
 for (const c of CARDS) if (c.tell != null) assert(typeof c.tell.spot === 'string' && c.tell.spot.trim() && c.tell.spot.split(/\s+/).length <= 10 && typeof c.tell.why === 'string' && c.tell.why.trim() && c.tell.why.split(/\s+/).length <= 22, c.id + ': tell is a short spot and a short why');
 assert(CARDS.filter(c => c.tell).length >= CARDS.length * 0.9, 'most C/P cards carry a tell');
 for (const c of CARDS) if (c.tell) assert(['ratio', 'steps', 'powers', 'units', 'keyword'].includes(c.tell.move), c.id + ': the tell names one of the 5 moves');
-assert(/function startTellDrill\(\)/.test(fs.readFileSync(root + '/js/app.js', 'utf8')) && /'startTellDrill'/.test(fs.readFileSync(root + '/js/actions.js', 'utf8')), 'the ⏱ Tell drill is wired');
+assert(/function startTellDrill\(/.test(fs.readFileSync(root + '/js/app.js', 'utf8')) && /'startTellDrill'/.test(fs.readFileSync(root + '/js/actions.js', 'utf8')), 'the ⏱ Tell drill is wired');
 assert(/function tellButton\(view\)/.test(fs.readFileSync(root + '/js/app.js', 'utf8')) && /'spotTell'/.test(fs.readFileSync(root + '/js/actions.js', 'utf8')), 'the 🔍 Spot the tell button is wired');
 // The category balance is checked on the Practice Exam cards (the quiz-twin cards follow the quiz's own mix).
 const perCatPE = CARDS.filter(c => !/^cpt-(st|qp)-|q$/.test(c.id)).reduce((o, c) => (o[c.aamc] = (o[c.aamc] || 0) + 1, o), {}), nPE = Object.values(perCatPE).reduce((a, b) => a + b, 0);

@@ -271,7 +271,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.16-tell-moves-2026-11-29';
+const ASSET_V = '?v=mcat-v3.17-bb-tells-2026-11-29';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6 };
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1523,6 +1523,8 @@ const TELL_MOVES = [
   { move: 'powers', icon: '🔟', name: 'Powers of ten apart', ex: '6.6 × 6.4 ≈ 42 and 10⁻³⁴ × 10¹⁴ → 4.2 × 10⁻¹⁹' },
   { move: 'units', icon: '📐', name: 'Units give it away', ex: '0.200 M vs 0.50 mM: M is 1000 mM → 400 : 1' },
   { move: 'keyword', icon: '🏷️', name: 'Keyword → one idea', ex: '–CHO → –COOH is an oxidation → oxidoreductase' },
+  // B/B passages lean on tables and graphs (2026-11-29): the sixth move reads one row, bar or trend.
+  { move: 'data', icon: '📊', name: 'Read one row or trend', ex: 'Table 1: only the mutant row drops → the mutant' },
 ];
 const TELL_MOVE = Object.fromEntries(TELL_MOVES.map(m => [m.move, m]));
 const TELL_DRILL_N = 20, TELL_DRILL_SECONDS = 10;
@@ -1542,17 +1544,18 @@ function spotTell() {
   view.tellShown = !view.tellShown;
   elimHintRefresh(view);
 }
-// The five moves with one example each: on the 📋 Rules sheet and above the Tell drill.
+// The moves with one example each: on the 📋 Rules sheet and above the Tell drill.
 function tellMovesHtml() {
-  return `<div class="elim-checks tell-moves"><p><b>🔍 Spot the tell: 5 moves.</b> Most questions give the answer away before any math. Look for one of these first.</p><ol>${TELL_MOVES.map(m => `<li>${m.icon} <b>${esc(m.name)}</b> <span class="elim-ex">e.g. ${esc(m.ex)}</span></li>`).join('')}</ol><p class="muted-note">Not a move: “pick the largest number” or “the number from the passage”. Tested on every C/P question, they do no better than guessing, and a choice that repeats a passage number is usually a trap.</p><button class="micro-btn today-start" data-click="startTellDrill()">⏱ Tell drill · ${TELL_DRILL_SECONDS} s a card</button></div>`;
+  return `<div class="elim-checks tell-moves"><p><b>🔍 Spot the tell: ${TELL_MOVES.length} moves.</b> Most questions give the answer away before any math. Look for one of these first.</p><ol>${TELL_MOVES.map(m => `<li>${m.icon} <b>${esc(m.name)}</b> <span class="elim-ex">e.g. ${esc(m.ex)}</span></li>`).join('')}</ol><p class="muted-note">Not a move: “pick the largest number” or “the number from the passage”. Tested on every C/P question, they do no better than guessing, and a choice that repeats a passage number is usually a trap.</p><button class="micro-btn today-start" data-click="startTellDrill('cp')">⏱ C/P Tell drill · ${TELL_DRILL_SECONDS} s a card</button> <button class="micro-btn today-start" data-click="startTellDrill('bb')">⏱ B/B Tell drill · ${TELL_DRILL_SECONDS} s a card</button></div>`;
 }
-// ── ⏱ Tell drill: C/P cards with a tell, 10 seconds each, no math. After each pick (or when time runs out) the
+// ── ⏱ Tell drill: one section's Practice Test cards with a tell (C/P or B/B), 10 seconds each, no math. After each pick (or when time runs out) the
 // card shows its tell, so the move sticks. Practice only: it is not a TODAY step.
-function startTellDrill() {
-  if (typeof bankReady === 'function' && !bankReady('cpt')) { withBank('cpt', startTellDrill); return; }
-  const pool = (typeof CPTQ !== 'undefined' ? CPTQ : []).filter(q => /^cpt-/.test(q.id) && tellOf(q));
+function startTellDrill(subj = 'cp') {
+  if (typeof bankReady === 'function' && !bankReady('cpt')) { withBank('cpt', () => startTellDrill(subj)); return; }
+  const re = subj === 'bb' ? /^bbt-/ : /^cpt-/;
+  const pool = (typeof CPTQ !== 'undefined' ? CPTQ : []).filter(q => re.test(q.id) && tellOf(q));
   if (!pool.length) return;
-  beginQuiz(shuffled(pool).slice(0, TELL_DRILL_N), 'Tell drill', { speed: TELL_DRILL_SECONDS * 1000, adaptive: false, tellDrill: true });
+  beginQuiz(shuffled(pool).slice(0, TELL_DRILL_N), (subj === 'bb' ? 'B/B' : 'C/P') + ' Tell drill', { speed: TELL_DRILL_SECONDS * 1000, adaptive: false, tellDrill: true });
 }
 function elimHowHtml() { return ''; }
 // Strikes the cut choices on the answer buttons (by text: a session may show them in another order) and writes one
