@@ -255,11 +255,11 @@ const CPTQ = [];
 const CPTQ_BY_ID = new Map();
 SUBJECT_LABEL[CPT_SECTION.id] = CPT_SECTION.label;
 // B/B Practice Test flashcards (bbt-…) share the cp_test bank but carry their own label.
-const subjLabel = q => (q && /^bbt-/.test(q.id) ? 'B/B Practice Test Flashcards' : q && /^pst-/.test(q.id) ? 'P/S Practice Test Flashcards' : SUBJECT_LABEL[q && q.subj]);
+const subjLabel = q => (q && /^bbt-/.test(q.id) ? 'B/B Practice Test Flashcards' : q && /^pst-/.test(q.id) ? 'P/S Practice Test Flashcards' : q && /^cart-/.test(q.id) ? 'CARS Practice Test Flashcards' : SUBJECT_LABEL[q && q.subj]);
 function buildCpt() {
   if (CPTQ.length || typeof CP_TEST_CARDS === 'undefined') return;
   // B/B Practice Test flashcards (data/bb-test-cards.js) share the pool: TODAY picks each section's cards by AAMC category.
-  [...CP_TEST_CARDS, ...(typeof BB_TEST_CARDS !== 'undefined' ? BB_TEST_CARDS : []), ...(typeof PS_TEST_CARDS !== 'undefined' ? PS_TEST_CARDS : [])].forEach(q => {
+  [...CP_TEST_CARDS, ...(typeof BB_TEST_CARDS !== 'undefined' ? BB_TEST_CARDS : []), ...(typeof PS_TEST_CARDS !== 'undefined' ? PS_TEST_CARDS : []), ...(typeof CARS_TEST_CARDS !== 'undefined' ? CARS_TEST_CARDS : [])].forEach(q => {
     Object.assign(q, { subj: CPT_SECTION.id, key: CPT_SECTION.id + '|' + q.s });
     CPTQ.push(q);
     CPTQ_BY_ID.set(q.id, q);
@@ -271,10 +271,10 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.18-all-sections-2026-11-29';
-const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js'] };
+const ASSET_V = '?v=mcat-v3.19-cars-2026-11-29';
+const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6 };
-const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
+const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
 const bankDone = Object.create(null), bankLoading = Object.create(null);
 function bankReady(name) {
   if (bankDone[name]) return true;
@@ -1525,6 +1525,10 @@ const TELL_MOVES = [
   { move: 'keyword', icon: '🏷️', name: 'Keyword → one idea', ex: '–CHO → –COOH is an oxidation → oxidoreductase' },
   // B/B passages lean on tables and graphs (2026-11-29): the sixth move reads one row, bar or trend.
   { move: 'data', icon: '📊', name: 'Read one row or trend', ex: 'Table 1: only the mutant row drops → the mutant' },
+  // CARS (2026-11-29): no math; the tell is in a choice's wording or in whose view it states.
+  { move: 'extreme', icon: '🚫', name: 'Too extreme? Cut it', ex: '“always”, “only”, “proves”: the author hedges, so cut it' },
+  { move: 'scope', icon: '🎯', name: 'Out of scope? Cut it', ex: 'the passage never discusses cost → cut the cost choice' },
+  { move: 'voice', icon: '🗣️', name: 'Whose view is it?', ex: '“critics claim …” is not the author’s own view' },
 ];
 const TELL_MOVE = Object.fromEntries(TELL_MOVES.map(m => [m.move, m]));
 const TELL_DRILL_N = 20, TELL_DRILL_SECONDS = 10;
@@ -1546,16 +1550,16 @@ function spotTell() {
 }
 // The moves with one example each: on the 📋 Rules sheet and above the Tell drill.
 function tellMovesHtml() {
-  return `<div class="elim-checks tell-moves"><p><b>🔍 Spot the tell: ${TELL_MOVES.length} moves.</b> Most questions give the answer away before any math. Look for one of these first.</p><ol>${TELL_MOVES.map(m => `<li>${m.icon} <b>${esc(m.name)}</b> <span class="elim-ex">e.g. ${esc(m.ex)}</span></li>`).join('')}</ol><p class="muted-note">Not a move: “pick the largest number” or “the number from the passage”. Tested on every C/P question, they do no better than guessing, and a choice that repeats a passage number is usually a trap.</p><button class="micro-btn today-start" data-click="startTellDrill('cp')">⏱ C/P Tell drill · ${TELL_DRILL_SECONDS} s a card</button> <button class="micro-btn today-start" data-click="startTellDrill('bb')">⏱ B/B Tell drill · ${TELL_DRILL_SECONDS} s a card</button> <button class="micro-btn today-start" data-click="startTellDrill('ps')">⏱ P/S Tell drill · ${TELL_DRILL_SECONDS} s a card</button></div>`;
+  return `<div class="elim-checks tell-moves"><p><b>🔍 Spot the tell: ${TELL_MOVES.length} moves.</b> Most questions give the answer away before any math. Look for one of these first.</p><ol>${TELL_MOVES.map(m => `<li>${m.icon} <b>${esc(m.name)}</b> <span class="elim-ex">e.g. ${esc(m.ex)}</span></li>`).join('')}</ol><p class="muted-note">Not a move: “pick the largest number” or “the number from the passage”. Tested on every C/P question, they do no better than guessing, and a choice that repeats a passage number is usually a trap.</p><button class="micro-btn today-start" data-click="startTellDrill('cp')">⏱ C/P Tell drill · ${TELL_DRILL_SECONDS} s a card</button> <button class="micro-btn today-start" data-click="startTellDrill('bb')">⏱ B/B Tell drill · ${TELL_DRILL_SECONDS} s a card</button> <button class="micro-btn today-start" data-click="startTellDrill('ps')">⏱ P/S Tell drill · ${TELL_DRILL_SECONDS} s a card</button> <button class="micro-btn today-start" data-click="startTellDrill('cars')">⏱ CARS Tell drill · ${TELL_DRILL_SECONDS} s a card</button></div>`;
 }
 // ── ⏱ Tell drill: one section's Practice Test cards with a tell (C/P or B/B), 10 seconds each, no math. After each pick (or when time runs out) the
 // card shows its tell, so the move sticks. Practice only: it is not a TODAY step.
 function startTellDrill(subj = 'cp') {
   if (typeof bankReady === 'function' && !bankReady('cpt')) { withBank('cpt', () => startTellDrill(subj)); return; }
-  const re = subj === 'bb' ? /^bbt-/ : subj === 'ps' ? /^pst-/ : /^cpt-/;
+  const re = subj === 'bb' ? /^bbt-/ : subj === 'ps' ? /^pst-/ : subj === 'cars' ? /^cart-/ : /^cpt-/;
   const pool = (typeof CPTQ !== 'undefined' ? CPTQ : []).filter(q => re.test(q.id) && tellOf(q));
   if (!pool.length) return;
-  beginQuiz(shuffled(pool).slice(0, TELL_DRILL_N), (subj === 'bb' ? 'B/B' : subj === 'ps' ? 'P/S' : 'C/P') + ' Tell drill', { speed: TELL_DRILL_SECONDS * 1000, adaptive: false, tellDrill: true });
+  beginQuiz(shuffled(pool).slice(0, TELL_DRILL_N), (subj === 'bb' ? 'B/B' : subj === 'ps' ? 'P/S' : subj === 'cars' ? 'CARS' : 'C/P') + ' Tell drill', { speed: TELL_DRILL_SECONDS * 1000, adaptive: false, tellDrill: true });
 }
 function elimHowHtml() { return ''; }
 // Strikes the cut choices on the answer buttons (by text: a session may show them in another order) and writes one
@@ -2072,7 +2076,7 @@ function twinCardOf(src) {
     twinIndex = new Map(); twinIndex.fl = bankReady('fl'); twinIndex.cpt = bankReady('cpt');
     for (const q of [...AQB, ...(twinIndex.fl ? FLQ : [])]) if (q.src && !twinIndex.has(q.src)) twinIndex.set(q.src, q);
     // B/B test questions twin a B/B Practice Test flashcard: its twinOf ('pe1-bb:113') is the key.
-    if (twinIndex.cpt) for (const q of CPTQ) if (/^(bbt|pst)-/.test(q.id)) for (const t of q.twinOf || []) if (!twinIndex.has(t)) twinIndex.set(t, q);
+    if (twinIndex.cpt) for (const q of CPTQ) if (/^(bbt|pst|cart)-/.test(q.id)) for (const t of q.twinOf || []) if (!twinIndex.has(t)) twinIndex.set(t, q);
   }
   return twinIndex.get(src) || null;
 }
