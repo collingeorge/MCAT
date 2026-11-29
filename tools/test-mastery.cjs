@@ -98,12 +98,12 @@ assert.equal(p.split, 'exact'); assert.deepEqual(p.weakT, ['5A', '4E']); assert.
 assert.deepEqual(needs(p.steps.find(s => s.id === 'flashcards')), lr(50), 'weak categories: still the AAMC counts');
 { const none = plan({ ...m, tests: m.tests.map(t => ({ ...t, cats: {} })) }, '2026-11-17');
   assert.deepEqual(none.weakT, [], 'no weak categories'); assert.deepEqual(needs(none.steps.find(s => s.id === 'flashcards')), lr(50), 'no weak categories: the same 50 by weight'); }
-// Sections without a blueprint (B/B, P/S for now) keep 5 categories a day: the 2 weakest, then the others not
-// studied longest, 10 cards each.
+// Sections without a blueprint keep 5 categories a day; B/B and P/S now have one (the AAMC questions, counted).
 { const mb = apply({ current: 'bb' }, test('bb', '2026-11-15', 'diagnostic', 122, { cats: { '1A': { c: 2, t: 9 } } }));
   mb.days['2026-11-16'] = { subj: 'bb', topics: ['1A', '1B', '1C', '1D', '2A'] };
   const pb = plan(mb, '2026-11-17', { guided: 0 });
-  assert.equal(pb.split, 'topics'); assert.deepEqual(pb.topics, ['1A', '2B', '2C', '3A', '3B']); assert.deepEqual(pb.steps.find(s => s.id === 'flashcards').topics.map(t => t.need), [10, 10, 10, 10, 10]); }
+  // B/B now has its own blueprint (2026-11-29: the 354 AAMC B/B questions), so it splits every category by weight like C/P.
+  assert.equal(pb.split, 'exact'); assert.equal(pb.topics.length, 9); assert.equal(pb.steps.find(s => s.id === 'flashcards').topics.reduce((a, t) => a + t.need, 0), 50); }
 // A day below goal resets the streak.
 m = apply(m, test('cp', '2026-11-17', 'daily', 126));
 assert.equal(plan(m, '2026-11-17').streak, 0);
@@ -178,7 +178,7 @@ assert(src.includes("version: mini.setId || 'cards'") && src.includes('<b>earlie
 assert(src.includes("btn('Retake diagnostic', \"startMasteryTest('diagnostic')\", s.old)"), 'step 1 offers the retake (the main button while the old diagnostic is current)');
 assert(src.includes('function startMasteryFollowup(kind)') && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startMasteryFollowup'"), 'after-quiz practice wired and allowlisted');
 // C/P flashcards are the Practice Test flashcards only (data/cp-test-cards.js); other sections keep the QBank cards.
-assert(src.includes("if (!MASTERY_TEST_CARDS.includes(s)) return masteryExamPool(s);") && src.includes("const MASTERY_TEST_CARDS = ['cp', 'bb'];") && src.includes('return CPTQ.filter(q => cats.has(masteryCategory(q)) && masteryTierOk(q, mem));') && !/QB\.filter|AQB/.test(src.slice(src.indexOf('function masteryFlashPool'), src.indexOf('const masteryFlashReady'))), 'C/P flashcards are Practice Test flashcards only; no QBank card');
+assert(src.includes("if (!MASTERY_TEST_CARDS.includes(s)) return masteryExamPool(s);") && src.includes("const MASTERY_TEST_CARDS = ['cp', 'bb', 'ps'];") && src.includes('return CPTQ.filter(q => cats.has(masteryCategory(q)) && masteryTierOk(q, mem));') && !/QB\.filter|AQB/.test(src.slice(src.indexOf('function masteryFlashPool'), src.indexOf('const masteryFlashReady'))), 'C/P flashcards are Practice Test flashcards only; no QBank card');
 assert(src.includes("FLQ.filter(q => MASTERY_PE.test(q.src))") && src.includes('const MASTERY_PE = /^pe\\d-cp:/;'), 'guided cards are Practice Exam 1/3/4/5/6 cards only (no Sample Test)');
 // Regression (review 2.3): the streak counts daily quizzes on consecutive calendar days only.
 { const d = (day, kind, scaled) => test('cp', day, kind, scaled);

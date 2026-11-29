@@ -87,6 +87,34 @@ assert(CARDS.filter(c => c.chart || c.figures).length >= 150, 'B/B cards show th
 const MOVES = ['ratio', 'steps', 'powers', 'units', 'keyword', 'data'];
 for (const c of CARDS) if (c.tell != null) assert(typeof c.tell.spot === 'string' && c.tell.spot.trim() && c.tell.spot.split(/\s+/).length <= 10 && typeof c.tell.why === 'string' && c.tell.why.trim() && c.tell.why.split(/\s+/).length <= 22 && MOVES.includes(c.tell.move), c.id + ': tell is a short spot, a short why and one of the moves');
 assert(CARDS.filter(c => c.tell).length >= CARDS.length * 0.9, 'most B/B cards carry a tell');
-// The AAMC B/B mix: every category is present.
+// B/B tests (2026-11-29): a 59-question diagnostic (twin of the Sample Test) and six daily quizzes (halves of Practice
+// Exams 1, 3 and 4: 30 + 29 questions, two halves make an untimed section). Every question twins one B/B flashcard.
+{
+  const sctx2 = vm.createContext({});
+  vm.runInContext(['bb-diagnostic', 'bb-pool'].map(f => fs.readFileSync(root + '/data/' + f + '.js', 'utf8').replace(/^const /mg, 'var ')).join('\n'), sctx2);
+  const DIAG = sctx2.BB_DIAG, POOL = sctx2.BB_POOL, twins = new Set(CARDS.flatMap(c => c.twinOf));
+  assert(DIAG && DIAG.id === 'bb_diag1' && Array.isArray(POOL) && POOL.length === 6, 'B/B diagnostic and six quizzes');
+  const seenQ = new Set();
+  for (const set of [DIAG, ...POOL]) {
+    const byId = new Map(set.passages.map(p => [p.id, p]));
+    let n = 0, sa = 0;
+    for (const step of set.order) { if (typeof step === 'number') { n += step; sa += step; } else { assert(byId.has(step), set.id + ': passage ' + step); n += byId.get(step).questions.length; } }
+    assert.equal(sa, set.standalones.length, set.id + ': stand-alones match the order');
+    assert(set === DIAG ? n === 59 : n === 30 || n === 29, set.id + ': ' + n + ' questions');
+    for (const p of set.passages) {
+      assert(typeof p.passage === 'string' && p.passage.split(/\s+/).length >= 120 && p.questions.length >= 3, set.id + ' ' + p.id + ': an AAMC-length passage with its questions');
+      for (const f of p.figures || []) { figOk(f, p.id + ': '); assert(p.passage.includes((f.caption.match(LABEL) || [''])[0]), p.id + ': the passage points to ' + f.caption.slice(0, 9)); }
+    }
+    for (const q of [...set.passages.flatMap(p => p.questions), ...set.standalones]) {
+      const w = set.id + ' ' + q.id + ': ';
+      assert(!seenQ.has(q.id), w + 'unique id'); seenQ.add(q.id);
+      assert(twins.has(q.twin), w + 'twins a studied B/B card');
+      assert(Array.isArray(q.choices) && q.choices.length === 4 && new Set(q.choices).size === 4 && Number.isInteger(q.ans) && q.ans >= 0 && q.ans < 4, w + '4 choices and a key');
+      assert(CATS.includes(q.cat) && SKILLS.includes(q.skill), w + 'category and skill');
+      assert(/\*\*Rule to reuse:\*\*/.test(q.exp), w + 'explanation ends with the rule');
+      if (q.chart) figOk(q.chart, w);
+    }
+  }
+}// The AAMC B/B mix: every category is present.
 for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + cat + ' has cards');
 console.log('B/B Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');

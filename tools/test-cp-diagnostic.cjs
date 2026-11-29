@@ -91,10 +91,10 @@ assert.equal(new Set(qids).size, qids.length, 'unique question ids');
   } }
 // Wiring: Section Mastery runs the diagnostic and the pool for C/P; pages and the offline cache load them.
 const mastery = fs.readFileSync(root + '/js/mastery.js', 'utf8'), app = fs.readFileSync(root + '/js/app.js', 'utf8');
-assert(mastery.includes("kind === 'diagnostic' ? (typeof CP_DIAG !== 'undefined' ? CP_DIAG : null) : masteryNextSet(masteryLoad())"), 'mastery uses the diagnostic and the pool');
+assert(mastery.includes("kind === 'diagnostic' ? masteryDiagSet(subj) : masteryNextSet(masteryLoad(), subj)") && mastery.includes("if (subj === 'cp') return typeof CP_DIAG !== 'undefined' ? CP_DIAG : null;") && mastery.includes("if (subj === 'cp') return typeof CP_POOL !== 'undefined' ? CP_POOL : [];"), 'mastery uses each section own diagnostic and pool (C/P: CP_DIAG, CP_POOL)');
 assert(app.includes('function schemeHtml(row)') && app.includes('fillPassageBox(passage)'), 'passages draw their schemes');
 const BANKS = new Function('return ' + /const BANKS = (\{[^\n]+\});/.exec(app)[1])();
-assert.deepEqual(BANKS.cp, ['data/cp-diagnostic.js', 'data/cp-pool.js'], 'the sets load on demand when a mastery test starts');
+assert.deepEqual(BANKS.cp, ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js'], 'the sets (C/P, B/B, P/S) load on demand when a mastery test starts');
 assert(mastery.includes("if (!bankReady('cp')) { withBank('cp', () => startMasteryTest(kind)); return; }"), 'a mastery test waits for the sets');
 for (const page of ['index.html', 'exams.html']) assert(!fs.readFileSync(root + '/' + page, 'utf8').includes('data/cp-pool.js'), page + ' does not load the quiz sets up front');
 const sw = fs.readFileSync(root + '/sw.js', 'utf8'); assert(sw.includes("'data/cp-diagnostic.js'") && sw.includes("'data/cp-pool.js'"), 'cached offline');

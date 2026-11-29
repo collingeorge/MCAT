@@ -151,7 +151,7 @@ const discW = call('masteryWeights', 'cp', 'discs');
   assert(bio5D.slice(7).every(id => subOf(id) === 'aamc|sub2'), 'then the next weakest (70%); none from 95% or never answered');
   assert.equal(tiered.list.filter(q => q.cat === '5E')[0].id, '5Egen_chem29', '5E cards: the due one first (here taken by 5C, whose 2 cards run short)');
   // The app passes the seen list, the discipline weights and the tiers built from the saved data.
-  assert(src.includes('masteryTopicSet(step, pool, catOf, pickQuestions, { seen: new Set(row.seen || []), discOf: disciplineOfRecall, discW, tierOf: masteryTierOf(m, plan, row) })'));
+  assert(src.includes('masteryTopicSet(step, pool, catOf, pickQuestions, { seen: avoid, discOf: disciplineOfRecall, discW, tierOf: masteryTierOf(m, plan, row) })'));
   assert(/retrievability\(mem\[q\.baseId \|\| q\.id\] \|\| mem\[q\.id\], now\); return R != null && R < TARGET_RETENTION/.test(src) && src.includes('store.get(KEYS.stats, {})'), 'due from memory, sub-topic accuracy from saved stats'); }
 
 const shortfalls = [];   // every category or discipline shortfall, per step
