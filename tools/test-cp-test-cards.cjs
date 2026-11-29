@@ -530,6 +530,11 @@ if (TABLE) {
   for (const s of BUILT) console.log(`  ${s}${SPEC.bySrc.get(s).match === 'partial' ? ' (Partial)' : ''} → ${bySrc.get(s).join(', ')}`);
 }
 assert.deepEqual(short, [], 'every category has its 50-card daily count');
+// 🔍 Spot the tell (the user, 2026-11-29): each card names the clue that gives the answer away without the full
+// equation (q.tell: {spot, why}), short and plain, quoting choices by their text.
+for (const c of CARDS) if (c.tell != null) assert(typeof c.tell.spot === 'string' && c.tell.spot.trim() && c.tell.spot.split(/\s+/).length <= 10 && typeof c.tell.why === 'string' && c.tell.why.trim() && c.tell.why.split(/\s+/).length <= 22, c.id + ': tell is a short spot and a short why');
+assert(CARDS.filter(c => c.tell).length >= CARDS.length * 0.9, 'most C/P cards carry a tell');
+assert(/function tellButton\(view\)/.test(fs.readFileSync(root + '/js/app.js', 'utf8')) && /'spotTell'/.test(fs.readFileSync(root + '/js/actions.js', 'utf8')), 'the 🔍 Spot the tell button is wired');
 // The category balance is checked on the Practice Exam cards (the quiz-twin cards follow the quiz's own mix).
 const perCatPE = CARDS.filter(c => !/^cpt-(st|qp)-|q$/.test(c.id)).reduce((o, c) => (o[c.aamc] = (o[c.aamc] || 0) + 1, o), {}), nPE = Object.values(perCatPE).reduce((a, b) => a + b, 0);
 if (ALL_BUILT) for (const [c, n] of Object.entries(DECK_TARGET)) { const k = perCatPE[c] || 0; assert(k >= n - 1 && k <= n + Math.max(1, DECK_OVER[c] || 0), `category ${c}: ${k} cards, target ${n} ± 1${DECK_OVER[c] ? ' (allowed +' + DECK_OVER[c] + ')' : ''}`); }

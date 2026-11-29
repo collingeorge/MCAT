@@ -271,7 +271,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.14-bb-label-2026-11-28';
+const ASSET_V = '?v=mcat-v3.15-spot-the-tell-2026-11-29';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6 };
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1510,7 +1510,23 @@ function elimChecksHtml() {
   return `<div class="elim-checks"><p><b>Six checks (worked elimination).</b></p><table><tbody>${ELIM_CHECKS.map((k, i) => `<tr><td>${i + 1}. ${k.icon} <b>${k.name}</b></td><td>${esc(k.ask)} <span class="elim-ex">e.g. ${esc(k.ex)}</span></td></tr>`).join('')}</tbody></table></div>`;
 }
 // Shown only on a card where a rule or fact cuts something: a button that comes up empty trains you to stop using it.
-function elimButton(view) { const cut = cutOf(view.q); return cut && cut.length ? `<button class="micro-btn how-btn elim-btn" id="elim-btn" data-click="ruleOut()" aria-pressed="${!!view.elimShown}">✂ Rule out</button>` : ''; }
+function elimButton(view) { const cut = cutOf(view.q); return (cut && cut.length ? `<button class="micro-btn how-btn elim-btn" id="elim-btn" data-click="ruleOut()" aria-pressed="${!!view.elimShown}">✂ Rule out</button>` : '') + tellButton(view); }
+// ── "🔍 Spot the tell" (the user, 2026-11-29): the clue in the stem, passage or choices that gives the answer away
+// without the full equation: bigger or smaller first, then one simple ratio (diameter ÷3 → speed ×9), or choices that
+// are multiples of one anchor (count the 22.4s). q.tell: {spot: what to look for, why: the quick read}.
+function tellOf(q) { return q && !q.variant && !q.baseId && q.tell && typeof q.tell.spot === 'string' && q.tell.spot.trim() ? q.tell : null; }
+function tellButton(view) {
+  const t = tellOf(view && view.q);
+  if (!t) return '';
+  return `<button class="micro-btn how-btn tell-btn" id="tell-btn" data-click="spotTell()" aria-pressed="${!!view.tellShown}">🔍 Spot the tell</button>` +
+    (view.tellShown ? `<div class="how-hint tell-box" id="tell-box" role="status"><p><b>🔍 Spot:</b> ${fmt(t.spot)}</p>${t.why ? `<p><b>How you know:</b> ${fmt(t.why)}</p>` : ''}</div>` : '');
+}
+function spotTell() {
+  const view = quiz.items[quiz.idx];
+  if (!view || !tellOf(view.q)) return;
+  view.tellShown = !view.tellShown;
+  elimHintRefresh(view);
+}
 function elimHowHtml() { return ''; }
 // Strikes the cut choices on the answer buttons (by text: a session may show them in another order) and writes one
 // line per rule below the choices, with the letters as shown. The choice that is left is not touched.
