@@ -254,6 +254,8 @@ const CPT_SECTION = { id: 'cp_test', label: 'C/P Practice Test Flashcards' };
 const CPTQ = [];
 const CPTQ_BY_ID = new Map();
 SUBJECT_LABEL[CPT_SECTION.id] = CPT_SECTION.label;
+// B/B Practice Test flashcards (bbt-…) share the cp_test bank but carry their own label.
+const subjLabel = q => (q && /^bbt-/.test(q.id) ? 'B/B Practice Test Flashcards' : SUBJECT_LABEL[q && q.subj]);
 function buildCpt() {
   if (CPTQ.length || typeof CP_TEST_CARDS === 'undefined') return;
   // B/B Practice Test flashcards (data/bb-test-cards.js) share the pool: TODAY picks each section's cards by AAMC category.
@@ -269,7 +271,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.13-bb-figures-2026-11-28';
+const ASSET_V = '?v=mcat-v3.14-bb-label-2026-11-28';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6 };
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1409,7 +1411,7 @@ function renderQuizQuestion() {
   $('quiz-body').innerHTML = `
     <div class="question-box">
       <div class="q-toolbar">
-        <span class="q-tag">${esc(SUBJECT_LABEL[q.subj])} · ${esc(KEY_LABEL[q.key] || q.s)}${q.aamc ? ` · AAMC ${esc(q.aamc)}` : ''}</span>
+        <span class="q-tag">${esc(subjLabel(q))} · ${esc(KEY_LABEL[q.key] || q.s)}${q.aamc ? ` · AAMC ${esc(q.aamc)}` : ''}</span>
         <button class="flag-btn${flagged ? ' on' : ''}" id="flag-btn" data-click="flagCurrent()" aria-pressed="${flagged}" title="Flag for later review (F)">⚑ ${flagged ? 'Flagged' : 'Flag'}</button>
       </div>
       ${quiz.speed ? `<div class="speed-bar"><div class="speed-fill" id="speed-fill"></div></div>` : ''}
@@ -1968,7 +1970,7 @@ function showQuizResults() {
 
   // Session breakdown by subject
   const bySubj = {};
-  res.forEach(r => { const s = r.view.q.subj; bySubj[s] = bySubj[s] || { c: 0, t: 0 }; bySubj[s].t++; if (r.right) bySubj[s].c++; });
+  res.forEach(r => { const s = subjLabel(r.view.q); bySubj[s] = bySubj[s] || { c: 0, t: 0 }; bySubj[s].t++; if (r.right) bySubj[s].c++; });
   const missed = missedResults();
   const flags = flaggedIds();
   const flaggedHere = res.filter(r => flags[r.view.q.id]);
@@ -1984,7 +1986,7 @@ function showQuizResults() {
     </div>
     <div class="results-card">
       <div class="section-label">This session by subject</div>
-      ${Object.entries(bySubj).map(([s, v]) => barRow(SUBJECT_LABEL[s], v.c, v.t)).join('')}
+      ${Object.entries(bySubj).map(([s, v]) => barRow(s, v.c, v.t)).join('')}
       <p class="muted-note">A single session is too small to score. Your passage and full-length answers feed the running MCAT estimate below.</p>
     </div>
     ${studyTip()}
@@ -1997,7 +1999,7 @@ function showQuizResults() {
       <div class="section-label">Missed this session (${missed.length})</div>
       ${missed.length ? missed.map(r => reviewItem({
         stem: r.view.q.q, choices: r.view.choices, ans: r.view.ans, chosen: r.chosen, other: r.other, exp: r.view.q.exp, how: howBox(r.view.q, { static: true }),
-        tag: `${SUBJECT_LABEL[r.view.q.subj]} · ${KEY_LABEL[r.view.q.key] || r.view.q.s}`,
+        tag: `${subjLabel(r.view.q)} · ${KEY_LABEL[r.view.q.key] || r.view.q.s}`,
       })).join('') : '<div class="all-correct">✓ Perfect session — nothing missed.</div>'}
       ${missed.length ? `<button class="micro-btn mt-10" data-click="exportMissed()">Download missed questions (.txt)</button>` : ''}
     </div>
@@ -2056,7 +2058,7 @@ function exportMissed() {
   const lines = ['MCAT Study App — Missed Questions', new Date().toLocaleString(), `${missed.length} missed of ${quiz.results.length}`, ''];
   missed.forEach((r, i) => {
     const q = r.view.q;
-    lines.push(`${i + 1}. [${SUBJECT_LABEL[q.subj]} · ${q.s}]`, `Q: ${q.q.replace(/_{3,}/g, '____')}`,
+    lines.push(`${i + 1}. [${subjLabel(q)} · ${q.s}]`, `Q: ${q.q.replace(/_{3,}/g, '____')}`,
       `Correct: ${r.view.choices[r.view.ans]}`, `Your answer: ${r.timedOut ? '(time ran out)' : r.view.choices[r.chosen]}`, `Why: ${q.exp.replace(/\*\*/g, '')}`, '');
   });
   download(`MCAT_missed_${new Date().toISOString().slice(0, 10)}.txt`, lines.join('\n'));
