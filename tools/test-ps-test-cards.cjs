@@ -1,0 +1,120 @@
+// P/S Practice Test flashcards (data/ps-test-cards.js): one twin card per P/S question of AAMC Practice Exams 1, 3, 4,
+// 5, 6 and the Sample Test (Q172–230), asked the AAMC way with new nouns and numbers. Same card shape as the C/P cards
+// (data/cp-test-cards.js): one AAMC-length twin passage with its tables and graphs, shared by every card of that
+// passage, Rule out cuts, a shortcut, an explanation, a
+// step-by-step walkthrough (how) and a lesson (teach). TODAY's P/S flashcard step uses only these (masteryFlashPool).
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const root = __dirname + '/..';
+const ctx = vm.createContext({});
+vm.runInContext(fs.readFileSync(root + '/data/ps-test-cards.js', 'utf8').replace(/^const /mg, 'var '), ctx);
+const CARDS = ctx.PS_TEST_CARDS;
+assert(Array.isArray(CARDS) && CARDS.length >= 250, 'P/S cards: ' + (CARDS && CARDS.length));
+const CATS = ['6A', '6B', '6C', '7A', '7B', '7C', '8A', '8B', '8C', '9A', '9B', '10A'];
+const DISCS = ['psychology', 'sociology', 'biology', 'biochemistry'];
+const SKILLS = ['SIRS 1', 'SIRS 2', 'SIRS 3', 'SIRS 4'];
+const REF = /^(pe[13456]|st)-ps:(17[2-9]|1[89]\d|2[0-2]\d|230)$/;
+const ids = new Set();
+for (const c of CARDS) {
+  const w = (c.id || '?') + ': ';
+  assert(/^pst-(pe[13456]|st)-\d{3}[a-z]$/.test(c.id) && !ids.has(c.id), w + 'id'); ids.add(c.id);
+  assert(CATS.includes(c.aamc) && DISCS.includes(c.disc) && SKILLS.includes(c.skill), w + 'aamc / disc / skill');
+  assert(typeof c.s === 'string' && c.s && typeof c.method === 'string' && c.method.trim(), w + 'topic and method');
+  assert(Array.isArray(c.twinOf) && c.twinOf.length >= 1 && c.twinOf.every(r => REF.test(r)), w + 'twinOf');
+  assert(Array.isArray(c.from) && c.from.length >= 1 && c.from.every(r => REF.test(String(r).split('#')[0])), w + 'from');
+  assert(typeof c.q === 'string' && c.q.trim().length > 10, w + 'stem');
+  assert(Array.isArray(c.choices) && c.choices.length === 4 && new Set(c.choices).size === 4 && c.choices.every(x => typeof x === 'string' && x.trim()), w + '4 different choices');
+  assert(Number.isInteger(c.ans) && c.ans >= 0 && c.ans < 4, w + 'answer');
+  const passage = typeof c.passage === 'string' ? c.passage : '';
+  if (c.pid) assert(passage.length > 80, w + 'a passage question carries its twin passage');
+  // Rule out: every wrong choice is cut, the key never.
+  assert(Array.isArray(c.cut) && c.cut.length >= 1, w + 'cuts');
+  const cut = new Set(c.cut.flatMap(x => x.c));
+  assert(!cut.has(c.ans) && [0, 1, 2, 3].filter(i => i !== c.ans).every(i => cut.has(i)), w + 'cuts strike the 3 wrong choices, never the key');
+  assert(c.cut.every(x => typeof x.f === 'string' && x.f.trim() && x.f.split(/\s+/).length <= 8), w + 'each cut is a short fact');
+  assert(c.fast && typeof c.fast.how === 'string' && c.fast.how.trim(), w + 'shortcut');
+  assert(typeof c.exp === 'string' && c.exp.includes('**Answer:**') && c.exp.includes('**Correct:'), w + 'explanation');
+  // Walkthrough: highlights quote the passage; each wrong choice is struck once.
+  assert(c.how && Array.isArray(c.how.steps) && c.how.steps.length >= 2, w + 'walkthrough');
+  for (const st of c.how.steps) if (st.hl) assert(passage.includes(st.hl), w + 'highlight is in the passage: ' + st.hl);
+  const struck = c.how.steps.flatMap(st => st.strike || []);
+  assert(struck.every(s => c.choices.includes(s) && s !== c.choices[c.ans]), w + 'struck choices are wrong choices');
+  assert(Array.isArray(c.teach) && c.teach.length >= 1 && c.teach.every(t => typeof t.text === 'string'), w + 'lesson');
+  for (const t of c.teach) for (const mk of t.marks || []) assert(passage.includes(mk.t), w + 'lesson mark is in the passage: ' + mk.t);
+}
+// Figures (v3.13): the app's table, line, bar and SVG formats. A card's chart is the figure its question reads;
+// figures are the passage's other figures, shown in the passage box.
+function figOk(f, w) {
+  assert(f && typeof f === 'object' && typeof f.caption === 'string' && f.caption.trim(), w + 'figure caption');
+  if (f.type === 'svg') {
+    assert(typeof f.svg === 'string' && /^<svg[\s\S]*<\/svg>$/.test(f.svg) && !/<script|<foreignObject|\son\w+\s*=|javascript:|href=/i.test(f.svg), w + 'safe SVG');
+    assert(typeof f.alt === 'string' && f.alt.trim(), w + 'SVG alt text');
+  } else if (f.type === 'line' || f.type === 'bar') {
+    for (const a of [f.y, ...(f.type === 'line' ? [f.x] : [])]) assert(a && typeof a.label === 'string' && a.min < a.max && a.step > 0, w + 'axis');
+    assert(Array.isArray(f.series) && f.series.length >= 1 && f.series.length <= 4 && f.series.every(s => typeof s.name === 'string'), w + 'series');
+    if (f.type === 'line') assert(f.series.every(s => Array.isArray(s.points) && s.points.length >= (s.line === 'none' ? 1 : 2) && s.points.every(p => p.length === 2 && p.every(Number.isFinite))), w + 'line points');
+    else assert(Array.isArray(f.categories) && f.categories.length >= 1 && f.series.every(s => Array.isArray(s.values) && s.values.length === f.categories.length && s.values.every(Number.isFinite)), w + 'bar values');
+  } else {
+    assert(Array.isArray(f.columns) && f.columns.length >= 2 && Array.isArray(f.rows) && f.rows.length >= 1 && f.rows.every(r => Array.isArray(r) && r.length === f.columns.length), w + 'table rows fit the columns');
+  }
+}
+const LABEL = /^(Table|Figure|Scheme) \d+/;
+const sctx = vm.createContext({});
+vm.runInContext(fs.readFileSync(root + '/data/structures.js', 'utf8').replace(/^const /mg, 'var '), sctx);
+for (const c of CARDS) for (const n of [...[].concat(c.fig == null ? [] : c.fig), ...(c.choiceFigs || [])]) assert(sctx.STRUCT_SVG && sctx.STRUCT_SVG[n], c.id + ': molecule drawing exists: ' + n);
+for (const c of CARDS) assert(c.choiceFigs == null || (Array.isArray(c.choiceFigs) && c.choiceFigs.length === 4), c.id + ': one drawing per choice');
+const byPid = new Map();
+for (const c of CARDS) {
+  const w = c.id + ': ', figs = [...(c.chart ? [c.chart] : []), ...(Array.isArray(c.figures) ? c.figures : [])];
+  assert(c.figures == null || (Array.isArray(c.figures) && c.figures.length >= 1), w + 'figures is a non-empty list');
+  if (c.figures) assert(c.pid, w + 'passage figures need a passage');
+  figs.forEach(f => figOk(f, w));
+  for (const st of c.how.steps) if (st.graph) assert(c.chart && (c.chart.type === 'line' || c.chart.type === 'bar'), w + 'graph highlights need a line or bar chart');
+  if (/\b(graph|diagram|figure|table)\b/i.test(c.q)) assert(figs.length, w + 'a stem about a figure shows one');
+  if (!c.pid) continue;
+  // Labeled figures (Table 1, Figure 1) belong to the passage; an unlabeled chart belongs to this question only.
+  assert((c.figures || []).every(f => LABEL.test(f.caption)), w + 'passage figures are labeled (Table 1, Figure 1)');
+  const labels = figs.map(f => (f.caption.match(LABEL) || [''])[0]).filter(Boolean);
+  assert(new Set(labels).size === labels.length, w + 'each passage figure is labeled once');
+  for (const l of labels) assert(c.passage.includes(l), w + 'the passage points to ' + l);
+  const key = JSON.stringify([c.passage, labels.slice().sort()]);
+  if (!byPid.has(c.pid)) byPid.set(c.pid, key);
+  assert.equal(key, byPid.get(c.pid), w + 'every card of ' + c.pid + ' shares one passage and one figure set');
+}
+assert(CARDS.filter(c => c.chart || c.figures).length >= 150, 'P/S cards show the AAMC tables and graphs');
+// 🔍 Spot the tell (2026-11-29): the clue that gives the answer away, short and plain, naming one of the six moves.
+const MOVES = ['ratio', 'steps', 'powers', 'units', 'keyword', 'data'];
+for (const c of CARDS) if (c.tell != null) assert(typeof c.tell.spot === 'string' && c.tell.spot.trim() && c.tell.spot.split(/\s+/).length <= 10 && typeof c.tell.why === 'string' && c.tell.why.trim() && c.tell.why.split(/\s+/).length <= 22 && MOVES.includes(c.tell.move), c.id + ': tell is a short spot, a short why and one of the moves');
+assert(CARDS.filter(c => c.tell).length >= CARDS.length * 0.9, 'most P/S cards carry a tell');
+// P/S tests (2026-11-29): a 59-question diagnostic (twin of the Sample Test) and six daily quizzes (halves of Practice
+// Exams 1, 3 and 4: 30 + 29 questions, two halves make an untimed section). Every question twins one P/S flashcard.
+{
+  const sctx2 = vm.createContext({});
+  vm.runInContext(['ps-diagnostic', 'ps-pool'].map(f => fs.readFileSync(root + '/data/' + f + '.js', 'utf8').replace(/^const /mg, 'var ')).join('\n'), sctx2);
+  const DIAG = sctx2.PS_DIAG, POOL = sctx2.PS_POOL, twins = new Set(CARDS.flatMap(c => c.twinOf));
+  assert(DIAG && DIAG.id === 'ps_diag1' && Array.isArray(POOL) && POOL.length === 6, 'P/S diagnostic and six quizzes');
+  const seenQ = new Set();
+  for (const set of [DIAG, ...POOL]) {
+    const byId = new Map(set.passages.map(p => [p.id, p]));
+    let n = 0, sa = 0;
+    for (const step of set.order) { if (typeof step === 'number') { n += step; sa += step; } else { assert(byId.has(step), set.id + ': passage ' + step); n += byId.get(step).questions.length; } }
+    assert.equal(sa, set.standalones.length, set.id + ': stand-alones match the order');
+    assert(set === DIAG ? n === 59 : n === 30 || n === 29, set.id + ': ' + n + ' questions');
+    for (const p of set.passages) {
+      assert(typeof p.passage === 'string' && p.passage.split(/\s+/).length >= 120 && p.questions.length >= 3, set.id + ' ' + p.id + ': an AAMC-length passage with its questions');
+      for (const f of p.figures || []) { figOk(f, p.id + ': '); assert(p.passage.includes((f.caption.match(LABEL) || [''])[0]), p.id + ': the passage points to ' + f.caption.slice(0, 9)); }
+    }
+    for (const q of [...set.passages.flatMap(p => p.questions), ...set.standalones]) {
+      const w = set.id + ' ' + q.id + ': ';
+      assert(!seenQ.has(q.id), w + 'unique id'); seenQ.add(q.id);
+      assert(twins.has(q.twin), w + 'twins a studied P/S card');
+      assert(Array.isArray(q.choices) && q.choices.length === 4 && new Set(q.choices).size === 4 && Number.isInteger(q.ans) && q.ans >= 0 && q.ans < 4, w + '4 choices and a key');
+      assert(CATS.includes(q.cat) && SKILLS.includes(q.skill), w + 'category and skill');
+      assert(/\*\*Rule to reuse:\*\*/.test(q.exp), w + 'explanation ends with the rule');
+      if (q.chart) figOk(q.chart, w);
+    }
+  }
+}// The AAMC P/S mix: every category is present.
+for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + cat + ' has cards');
+console.log('P/S Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');
