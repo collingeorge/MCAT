@@ -1029,3 +1029,16 @@ select,input,textarea{font-size:16px}
   body { padding-bottom: 72px; }
   .home-hero .hero-badge, .home-hero .hero-divider, .home-hero .hero-sub { display: none; }
 }
+
+/* Phones: a shorter header so TODAY comes up on the first screen (2026-11-29). The notice strip, the portfolio links
+   and "Time by subject" stay on wider screens; the page menu scrolls sideways in one row. */
+@media (max-width: 700px) {
+  .study-status { display: none; }
+  .study-brand-sub { display: none; }
+  .study-masthead nav a { display: none; }
+  .study-pages .wrap { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+  .study-pages .wrap > a { flex: 0 0 auto; white-space: nowrap; }
+  .study-timer-header details { display: none; }
+}
+.today-extras { margin: 14px 0 4px; }
+.today-extras .micro-btn { margin: 0 6px 6px 0; display: inline-block; text-decoration: none; }
