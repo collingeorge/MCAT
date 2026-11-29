@@ -71,7 +71,8 @@ for (const c of CARDS) {
   if (c.figures) assert(c.pid, w + 'passage figures need a passage');
   figs.forEach(f => figOk(f, w));
   for (const st of c.how.steps) if (st.graph) assert(c.chart && (c.chart.type === 'line' || c.chart.type === 'bar'), w + 'graph highlights need a line or bar chart');
-  if (/\b(graph|diagram|figure|table)\b/i.test(c.q)) assert(figs.length, w + 'a stem about a figure shows one');
+  // P/S scenarios use everyday words (a restaurant table), so only a labeled table counts.
+  if (/\b(graph|diagram|figure)\b|\bTable \d/i.test(c.q)) assert(figs.length, w + 'a stem about a figure shows one');
   if (!c.pid) continue;
   // Labeled figures (Table 1, Figure 1) belong to the passage; an unlabeled chart belongs to this question only.
   assert((c.figures || []).every(f => LABEL.test(f.caption)), w + 'passage figures are labeled (Table 1, Figure 1)');
@@ -82,7 +83,7 @@ for (const c of CARDS) {
   if (!byPid.has(c.pid)) byPid.set(c.pid, key);
   assert.equal(key, byPid.get(c.pid), w + 'every card of ' + c.pid + ' shares one passage and one figure set');
 }
-assert(CARDS.filter(c => c.chart || c.figures).length >= 150, 'P/S cards show the AAMC tables and graphs');
+assert(CARDS.filter(c => c.chart || c.figures).length >= 100, 'P/S cards show the AAMC tables and graphs (P/S passages use fewer figures than B/B)');
 // 🔍 Spot the tell (2026-11-29): the clue that gives the answer away, short and plain, naming one of the six moves.
 const MOVES = ['ratio', 'steps', 'powers', 'units', 'keyword', 'data'];
 for (const c of CARDS) if (c.tell != null) assert(typeof c.tell.spot === 'string' && c.tell.spot.trim() && c.tell.spot.split(/\s+/).length <= 10 && typeof c.tell.why === 'string' && c.tell.why.trim() && c.tell.why.split(/\s+/).length <= 22 && MOVES.includes(c.tell.move), c.id + ': tell is a short spot, a short why and one of the moves');
