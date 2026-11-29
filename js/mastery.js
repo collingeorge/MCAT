@@ -731,7 +731,13 @@ function masteryBegin(plan, step, pool, catOf, label, mode, more) {
   // missed questions' twin cards (the Practice Exam twin in the guided step, the Practice Test flashcards built from
   // it in the flashcard step), then missed and due cards, then test order. The picking above decides which cards,
   // never their order.
-  const list = masteryDayOrder(picked, catOf, masteryCatRank(plan), masteryTierOf(m, plan, row));
+  let list = masteryDayOrder(picked, catOf, masteryCatRank(plan), masteryTierOf(m, plan, row));
+  // CARS (the user's review, 2026-11-29): every CARS card reads a ~570-word passage, so a set takes whole passages,
+  // each read once with all its cards back to back, in the order the picking above put their first card.
+  if (plan.subj === 'cars' && list.length) {
+    list = masteryWholePassages(list, CPTQ.filter(q => /^cart-/.test(q.id)), step.count || list.length);
+    list.forEach(q => { topicOf[q.id] = topicOf[q.id] || catOf(q); });
+  }
   if (!list.length) { masteryNotice('Nothing left to practice in this step today. Choose “Another set” for more.'); return; }
   masteryStartQuiz(list, masterySection(plan.subj).abbrev + ' · ' + label, mode);
   quiz.topicOf = topicOf;
@@ -754,6 +760,21 @@ function masteryTierOf(m, plan, row) {
 function masteryTwinFront(plan) {
   const latest = plan && plan.latest;
   return new Set(((latest && latest.twinMisses) || []).filter(x => typeof x === 'string' && (MASTERY_PE.test(x) || MASTERY_QUIZ_TWIN.test(x) || MASTERY_BB_TWIN.test(x))));
+}
+// Whole passages for a set of n cards: the passages of the cards in list, in order of first appearance, each with
+// all of its cards (from all) in question order, until n cards are reached. A card without a passage stays as it is.
+function masteryWholePassages(list, all, n) {
+  const byPid = new Map();
+  all.forEach(q => { if (q.pid) { if (!byPid.has(q.pid)) byPid.set(q.pid, []); byPid.get(q.pid).push(q); } });
+  const out = [], used = new Set();
+  for (const q of list) {
+    if (out.length >= n) break;
+    const key = q.pid || q.id;
+    if (used.has(key)) continue;
+    used.add(key);
+    out.push(...(q.pid && byPid.has(q.pid) ? byPid.get(q.pid).slice().sort((a, b) => a.id.localeCompare(b.id)) : [q]));
+  }
+  return out;
 }
 function masteryStartQuiz(list, label, mode) {
   beginQuiz(list, label, { mastery: mode });
@@ -1083,7 +1104,9 @@ function masteryFinishTest(mini, results) {
   masterySave(after);
   return masteryResultHtml(test, prevTest, after);
 }
-const AAMC_CAT_LABEL = code => (typeof AAMC_CATEGORIES !== 'undefined' && (AAMC_CATEGORIES.find(c => c[0] === code) || [])[1]) || (code === 'other' ? 'Other topics' : code);
+// CARS has no content categories: its three AAMC skills stand in for them (MASTERY.topics.cars).
+const CARS_SKILL_LABEL = { CMP: 'Foundations of Comprehension', RWT: 'Reasoning Within the Text', RBT: 'Reasoning Beyond the Text' };
+const AAMC_CAT_LABEL = code => CARS_SKILL_LABEL[code] || (typeof AAMC_CATEGORIES !== 'undefined' && (AAMC_CATEGORIES.find(c => c[0] === code) || [])[1]) || (code === 'other' ? 'Other topics' : code);
 function masteryResultHtml(test, prev, m) {
   const goal = m.goal, weak = masteryWeak(test);
   const change = prev ? test.scaled - prev.scaled : null;
@@ -1252,7 +1275,7 @@ function masteryCard() {
     body = '<ol class="today-steps">' + plan.steps.map(s => {
       const num = ['rules', 'flashcards', 'guided', 'test'].includes(s.id) ? String(++n) : '•';
       let title = '', detail = '', button = '', count = '', time = '';
-      if (s.id === 'diagnostic') { title = 'Diagnostic'; count = '<b>' + s.result.scaled + '</b> (' + s.result.correct + '/' + s.result.total + ') · ' + shortDay(s.result.day); detail = (s.old ? '<b>Earlier version</b> of the diagnostic. Retake the new ' + MASTERY.diagSize + '-question diagnostic for a fresh start. ' : 'Done. ') + 'Retaking it runs the full section again; your newest result sets the weak topics.'; button = btn('Retake diagnostic', "startMasteryTest('diagnostic')", s.old); }
+      if (s.id === 'diagnostic') { title = 'Diagnostic'; count = '<b>' + s.result.scaled + '</b> (' + s.result.correct + '/' + s.result.total + ') · ' + shortDay(s.result.day); detail = (s.old ? '<b>Earlier version</b> of the diagnostic. Retake the new ' + ((masteryDiagSet(plan.subj) && masterySetItems(masteryDiagSet(plan.subj)).length) || (plan.subj === 'cars' ? 53 : MASTERY.diagSize)) + '-question diagnostic for a fresh start. ' : 'Done. ') + 'Retaking it runs the full section again; your newest result sets the weak topics.'; button = btn('Retake diagnostic', "startMasteryTest('diagnostic')", s.old); }
       if (s.id === 'rules') { title = 'Rules warm-up'; count = s.progress + ' / ' + s.count; detail = 'Before the flashcards: read the rules sheet (the 6 checks to rule out 3, the 6 shortcut moves and the C/P rules by topic), then ' + s.count + ' rule cards: short problems where one rule gives the answer and the 3 wrong choices are the traps it kills. A missed rule card comes back first next time. Then go on to the flashcards (you can start them any time). Do as many sets as you like.' +
           '<details class="elim-today rules-sheet"' + (s.done ? '' : ' open') + '><summary><b>📋 Rules sheet</b></summary>' + (typeof CP_RULES !== 'undefined' ? masteryRulesSheetHtml() : (masteryRulesLoad(), '<p class="muted-note">Loading the rules sheet…</p>')) + '</details>';
         time = s.done ? '' : mins(Math.ceil((s.count - s.progress) * 0.5) + 2); button = s.done ? more('startMasteryRules(true)', s) : btn(s.progress ? 'Continue' : 'Start', 'startMasteryRules()'); }
