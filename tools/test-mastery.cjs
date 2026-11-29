@@ -131,7 +131,7 @@ assert.equal(plan({ tests: [null, { subj: 'x' }], days: [], passed: 5, goal: 7 }
 const all = Object.fromEntries(vm.runInContext('MASTERY.order', ctx).map(s => [s, '2026-01-01']));
 assert.equal(plan({ passed: all }, '2026-11-20').status, 'complete');
 // The path follows the exam's sections, each with its full AAMC content outline: C/P is 4A–4E and 5A–5E.
-assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(MASTERY.order)', ctx)), ['cp', 'bb', 'ps']);
+assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(MASTERY.order)', ctx)), ['cp', 'bb', 'ps', 'cars']);
 assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(MASTERY.topics.cp)', ctx)), ['4A', '4B', '4C', '4D', '4E', '5A', '5B', '5C', '5D', '5E']);
 // Test mix follows the exam's weights: C/P is 30% gen chem, 25% physics, 25% biochem, 15% organic, 5% biology.
 const cpw = [['gen_chem', 0.30], ['physics', 0.25], ['biochemistry', 0.25], ['organic_chem', 0.15], ['biology', 0.05]];
@@ -178,7 +178,7 @@ assert(src.includes("version: mini.setId || 'cards'") && src.includes('<b>earlie
 assert(src.includes("btn('Retake diagnostic', \"startMasteryTest('diagnostic')\", s.old)"), 'step 1 offers the retake (the main button while the old diagnostic is current)');
 assert(src.includes('function startMasteryFollowup(kind)') && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startMasteryFollowup'"), 'after-quiz practice wired and allowlisted');
 // C/P flashcards are the Practice Test flashcards only (data/cp-test-cards.js); other sections keep the QBank cards.
-assert(src.includes("if (!MASTERY_TEST_CARDS.includes(s)) return masteryExamPool(s);") && src.includes("const MASTERY_TEST_CARDS = ['cp', 'bb', 'ps'];") && src.includes('return CPTQ.filter(q => cats.has(masteryCategory(q)) && masteryTierOk(q, mem));') && !/QB\.filter|AQB/.test(src.slice(src.indexOf('function masteryFlashPool'), src.indexOf('const masteryFlashReady'))), 'C/P flashcards are Practice Test flashcards only; no QBank card');
+assert(src.includes("if (!MASTERY_TEST_CARDS.includes(s)) return masteryExamPool(s);") && src.includes("const MASTERY_TEST_CARDS = ['cp', 'bb', 'ps', 'cars'];") && src.includes('return CPTQ.filter(q => cats.has(masteryCategory(q)) && masteryTierOk(q, mem));') && !/QB\.filter|AQB/.test(src.slice(src.indexOf('function masteryFlashPool'), src.indexOf('const masteryFlashReady'))), 'C/P flashcards are Practice Test flashcards only; no QBank card');
 assert(src.includes("FLQ.filter(q => MASTERY_PE.test(q.src))") && src.includes('const MASTERY_PE = /^pe\\d-cp:/;'), 'guided cards are Practice Exam 1/3/4/5/6 cards only (no Sample Test)');
 // Regression (review 2.3): the streak counts daily quizzes on consecutive calendar days only.
 { const d = (day, kind, scaled) => test('cp', day, kind, scaled);
@@ -203,4 +203,9 @@ const names = [...block.matchAll(/^\s*([A-Za-z]+)\s*:/gm)].map(x => x[1]), value
 assert.equal(new Set(names).size, names.length, 'no duplicate KEYS names: ' + names.filter((n, i) => names.indexOf(n) !== i));
 assert.equal(new Set(values).size, values.length, 'no two KEYS share a storage key: ' + values.filter((n, i) => values.indexOf(n) !== i));
 assert(app.includes("subjectPath: 'mcat2_subject_path'") && app.includes('KEYS.studyPath, KEYS.subjectPath,'), 'own key, included in reset');
+// Start a deck over (2026-11-29): a deck's restart time is kept per section and step; bad entries are dropped.
+const norm = x => JSON.parse(JSON.stringify(vm.runInContext('masteryNormalize(x)', Object.assign(ctx, { x }))));
+assert.deepEqual(norm({ deckFrom: { 'cp:flashcards': 5, 'cars:guided': 7, 'x:flashcards': 1, 'cp:other': 2, 'bb:flashcards': 'soon', 'ps:guided': -1 } }).deckFrom, { 'cp:flashcards': 5, 'cars:guided': 7 });
+assert.deepEqual(norm({ deckFrom: [1] }).deckFrom, {}); assert.deepEqual(norm({}).deckFrom, {});
+assert(src.includes("studied = q => masteryStudiedSince(mem[q.baseId || q.id], from) || avoid.has(q.id)") && src.includes('function masteryResetDeck(s, kind)'), 'Another set and the deck count use the restart; card memory is kept');
 console.log('Section mastery passed: C/P → B/B → P/S, each with its AAMC outline; diagnostic first, then the same day: 50 Practice Test flashcards → up to 20 guided Practice Exam cards → 30-question quiz (unlocked by the first two) → done at goal or practice the weak spots compared with the last; goal 128/129 on 2 separate days moves to the next subject and its diagnostic; manual subject choice; corrupt data tolerated.');

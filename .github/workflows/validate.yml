@@ -67,6 +67,8 @@ jobs:
         run: node tools/test-bb-test-cards.cjs
       - name: P/S Practice Test flashcards
         run: node tools/test-ps-test-cards.cjs
+      - name: CARS Practice Test flashcards
+        run: node tools/test-cars-test-cards.cjs
       - name: Cloud account isolation and sync regression
         run: node tools/test-account.cjs
       - name: Content validation
