@@ -98,12 +98,12 @@ assert.equal(p.split, 'exact'); assert.deepEqual(p.weakT, ['5A', '4E']); assert.
 assert.deepEqual(needs(p.steps.find(s => s.id === 'flashcards')), lr(50), 'weak categories: still the AAMC counts');
 { const none = plan({ ...m, tests: m.tests.map(t => ({ ...t, cats: {} })) }, '2026-11-17');
   assert.deepEqual(none.weakT, [], 'no weak categories'); assert.deepEqual(needs(none.steps.find(s => s.id === 'flashcards')), lr(50), 'no weak categories: the same 50 by weight'); }
-// Sections without a blueprint (B/B, P/S for now) keep 5 categories a day: the 2 weakest, then the others not
-// studied longest, 10 cards each.
+// Sections without a blueprint keep 5 categories a day; B/B and P/S now have one (the AAMC questions, counted).
 { const mb = apply({ current: 'bb' }, test('bb', '2026-11-15', 'diagnostic', 122, { cats: { '1A': { c: 2, t: 9 } } }));
   mb.days['2026-11-16'] = { subj: 'bb', topics: ['1A', '1B', '1C', '1D', '2A'] };
   const pb = plan(mb, '2026-11-17', { guided: 0 });
-  assert.equal(pb.split, 'topics'); assert.deepEqual(pb.topics, ['1A', '2B', '2C', '3A', '3B']); assert.deepEqual(pb.steps.find(s => s.id === 'flashcards').topics.map(t => t.need), [10, 10, 10, 10, 10]); }
+  // B/B now has its own blueprint (2026-11-29: the 354 AAMC B/B questions), so it splits every category by weight like C/P.
+  assert.equal(pb.split, 'exact'); assert.equal(pb.topics.length, 9); assert.equal(pb.steps.find(s => s.id === 'flashcards').topics.reduce((a, t) => a + t.need, 0), 50); }
 // A day below goal resets the streak.
 m = apply(m, test('cp', '2026-11-17', 'daily', 126));
 assert.equal(plan(m, '2026-11-17').streak, 0);
