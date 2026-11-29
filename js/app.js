@@ -271,7 +271,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.15-spot-the-tell-2026-11-29';
+const ASSET_V = '?v=mcat-v3.16-tell-moves-2026-11-29';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6 };
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1280,7 +1280,7 @@ function beginQuiz(questions, label, opts = {}) {
   pq.mini = null; stopPassageTimer(); 
   const items = questions.map(x => (x && x.q && x.choices === undefined ? makeView(x.q, x.reason) : makeView(x)));
   // Reinforcement (mastery loop, shaky repeats, confusion follow-ups) is on for every study session
-  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: opts.adaptive !== false, speed: opts.speed || 0, extras: 0, pending: null, mastery: opts.mastery || null,
+  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: opts.adaptive !== false, speed: opts.speed || 0, tellDrill: !!opts.tellDrill, extras: 0, pending: null, mastery: opts.mastery || null,
     loop: new Map(), shakyDone: new Set(), lastForm: new Map(), cleared: 0, masteryDay: null, masteryCounted: null, topicOf: null });
   show('screen-quiz');
   startQuizTimer();
@@ -1514,18 +1514,45 @@ function elimButton(view) { const cut = cutOf(view.q); return (cut && cut.length
 // ── "🔍 Spot the tell" (the user, 2026-11-29): the clue in the stem, passage or choices that gives the answer away
 // without the full equation: bigger or smaller first, then one simple ratio (diameter ÷3 → speed ×9), or choices that
 // are multiples of one anchor (count the 22.4s). q.tell: {spot: what to look for, why: the quick read}.
+// Every tell is one of five moves (the tell test on all 304 C/P cards, 2026-11-29); q.tell.move names it, so the
+// student learns five patterns, not 304 tricks. Position rules ("pick the largest") were tested and are no better
+// than guessing, so they are not moves.
+const TELL_MOVES = [
+  { move: 'ratio', icon: '↕️', name: 'Bigger or smaller, then one ratio', ex: 'narrower tube → faster; diameter ÷3 → speed ×9' },
+  { move: 'steps', icon: '🪜', name: 'Choices are steps: count them', ex: 'all multiples of 22.4 → count the O₂: 3 × 22.4 = 67.2 L' },
+  { move: 'powers', icon: '🔟', name: 'Powers of ten apart', ex: '6.6 × 6.4 ≈ 42 and 10⁻³⁴ × 10¹⁴ → 4.2 × 10⁻¹⁹' },
+  { move: 'units', icon: '📐', name: 'Units give it away', ex: '0.200 M vs 0.50 mM: M is 1000 mM → 400 : 1' },
+  { move: 'keyword', icon: '🏷️', name: 'Keyword → one idea', ex: '–CHO → –COOH is an oxidation → oxidoreductase' },
+];
+const TELL_MOVE = Object.fromEntries(TELL_MOVES.map(m => [m.move, m]));
+const TELL_DRILL_N = 20, TELL_DRILL_SECONDS = 10;
 function tellOf(q) { return q && !q.variant && !q.baseId && q.tell && typeof q.tell.spot === 'string' && q.tell.spot.trim() ? q.tell : null; }
+function tellMoveLabel(t) { const m = t && typeof TELL_MOVE !== 'undefined' && TELL_MOVE[t.move]; return m ? m.icon + ' ' + m.name : ''; }
 function tellButton(view) {
   const t = tellOf(view && view.q);
-  if (!t) return '';
+  // In the Tell drill the tell is the answer key: it shows only after the pick (or when time runs out).
+  if (!t || (typeof quiz !== 'undefined' && quiz.tellDrill && !quiz.answered)) return '';
+  const move = tellMoveLabel(t);
   return `<button class="micro-btn how-btn tell-btn" id="tell-btn" data-click="spotTell()" aria-pressed="${!!view.tellShown}">🔍 Spot the tell</button>` +
-    (view.tellShown ? `<div class="how-hint tell-box" id="tell-box" role="status"><p><b>🔍 Spot:</b> ${fmt(t.spot)}</p>${t.why ? `<p><b>How you know:</b> ${fmt(t.why)}</p>` : ''}</div>` : '');
+    (view.tellShown ? `<div class="how-hint tell-box" id="tell-box" role="status">${move ? `<p class="tell-move"><b>Move:</b> ${esc(move)}</p>` : ''}<p><b>🔍 Spot:</b> ${fmt(t.spot)}</p>${t.why ? `<p><b>How you know:</b> ${fmt(t.why)}</p>` : ''}</div>` : '');
 }
 function spotTell() {
   const view = quiz.items[quiz.idx];
   if (!view || !tellOf(view.q)) return;
   view.tellShown = !view.tellShown;
   elimHintRefresh(view);
+}
+// The five moves with one example each: on the 📋 Rules sheet and above the Tell drill.
+function tellMovesHtml() {
+  return `<div class="elim-checks tell-moves"><p><b>🔍 Spot the tell: 5 moves.</b> Most questions give the answer away before any math. Look for one of these first.</p><ol>${TELL_MOVES.map(m => `<li>${m.icon} <b>${esc(m.name)}</b> <span class="elim-ex">e.g. ${esc(m.ex)}</span></li>`).join('')}</ol><p class="muted-note">Not a move: “pick the largest number” or “the number from the passage”. Tested on every C/P question, they do no better than guessing, and a choice that repeats a passage number is usually a trap.</p><button class="micro-btn today-start" data-click="startTellDrill()">⏱ Tell drill · ${TELL_DRILL_SECONDS} s a card</button></div>`;
+}
+// ── ⏱ Tell drill: C/P cards with a tell, 10 seconds each, no math. After each pick (or when time runs out) the
+// card shows its tell, so the move sticks. Practice only: it is not a TODAY step.
+function startTellDrill() {
+  if (typeof bankReady === 'function' && !bankReady('cpt')) { withBank('cpt', startTellDrill); return; }
+  const pool = (typeof CPTQ !== 'undefined' ? CPTQ : []).filter(q => /^cpt-/.test(q.id) && tellOf(q));
+  if (!pool.length) return;
+  beginQuiz(shuffled(pool).slice(0, TELL_DRILL_N), 'Tell drill', { speed: TELL_DRILL_SECONDS * 1000, adaptive: false, tellDrill: true });
 }
 function elimHowHtml() { return ''; }
 // Strikes the cut choices on the answer buttons (by text: a session may show them in another order) and writes one
@@ -1843,11 +1870,13 @@ function finishPick(chosen, other = null, answerMs = null) {
   });
   $('qm-score').textContent = `✓ ${quiz.results.filter(r => r.right).length}/${quiz.results.length}`;
   $('exp-area').innerHTML = finalTwoFeedback(view, chosen, other) + explanationBox(right, view.choices[view.ans], view.q.exp, issueUrl(`Recall · ${view.q.s}`, view.q.q),
-    timedOut ? `Time ran out (${SPEED_SECONDS} seconds). A fact you know well should come back faster: this one is now due for review.`
+    timedOut ? `Time ran out (${Math.round((quiz.speed || SPEED_SECONDS * 1000) / 1000)} seconds). A fact you know well should come back faster: this one is now due for review.`
       : confusion ? `You chose <b>${fmt(view.choices[chosen])}</b>. ${fmt(meaningOf(confusion))}` : '') + (isLessonCard(view.q)
       ? `<div id="lesson-slot">${right ? '<button class="micro-btn how-btn" id="show-how-btn" data-click="showLesson()">💡 Show me how</button>' : lessonBox(view.q, { mode: 'recall', view, prefix: 'cb', figure: view.q.chart || null })}</div>`
       : howBox(view.q, { ctx: { mode: 'recall', view, prefix: 'cb', figure: view.q.chart || null } }));
   if (isLessonCard(view.q) && right) stepper = null;
+  // The Tell drill opens the card's tell after every pick, right or wrong.
+  if (quiz.tellDrill && tellOf(view.q)) view.tellShown = true;
   // The help button stays after the answer: it opens the worked solution from step 1.
   if ($('hint-area')) $('hint-area').innerHTML = howOf(view.q) ? helpButton('showLesson()') + elimButton(view) : '';
   // A hinted answer was not pure recall: it starts as Unsure so the card comes back (you can change it)
