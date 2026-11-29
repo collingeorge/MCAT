@@ -277,7 +277,9 @@ async function main() {
   for(const [kind,pick] of [['flashcard','(()=>{const q=CPTQ.find(q=>q.teach&&q.how);const w=[0,1,2,3].filter(i=>i!==q.ans);return Object.assign({},q,{cut:[{r:1,c:[w[0]]},{r:2,c:[w[1]]}]});})()'],['guided card','(()=>{const q=FLQ.find(q=>q.teach&&q.how);const w=[0,1,2,3].filter(i=>i!==q.ans);return Object.assign({},q,{cut:[{r:1,c:[w[0]]},{r:2,c:[w[1]]}]});})()']]){
   await evaluate(leave+"withBank('fl',()=>withBank('cpt',()=>{window.__c="+pick+";beginQuiz([window.__c],'Rule out test')}));true"); await until('!!window.__c&&!!document.querySelector("#cb-0")');
   const bar=JSON.parse(await evaluate('JSON.stringify([...document.querySelectorAll("#hint-area > button")].map(b=>b.textContent.trim()))'));
-  assert.deepEqual(bar,['💡 Show me how','✂ Rule out'],kind+' · the toolbar has two buttons: '+JSON.stringify(bar));
+  // C/P cards also carry 🔍 Spot the tell (the user, 2026-11-29); guided cards do not.
+  assert.deepEqual(bar,kind==='flashcard'?['💡 Show me how','✂ Rule out','🔍 Spot the tell']:['💡 Show me how','✂ Rule out'],kind+' · the toolbar buttons: '+JSON.stringify(bar));
+  if(kind==='flashcard'){ await evaluate('spotTell();true'); assert.match(await evaluate('document.querySelector("#tell-box")?.textContent||""'),/Spot:[\s\S]*How you know:/,'🔍 Spot the tell shows the spot and how you know'); await evaluate('spotTell();true'); }
   assert.match(await evaluate('document.querySelector("#choices-area + #go-on")?.textContent||""'),/Tap an answer to go on/,kind+' · "Tap an answer to go on" under the choices');
   await evaluate('document.querySelector("#elim-btn").click()');
   const r=JSON.parse(await evaluate('JSON.stringify((()=>{const v=quiz.items[quiz.idx],btns=[...document.querySelectorAll("#choices-area .choice-btn")],out=btns.filter(b=>b.classList.contains("elim-out")),key=document.querySelector("#cb-"+v.ans);return{answered:quiz.answered,n:out.length,want:v.q.cut.reduce((n,e)=>n+e.c.length,0),key:out.includes(key),keyClass:key.className,whys:document.querySelectorAll(".elim-why").length,lines:[...document.querySelectorAll("#elim-rule .cut-line")].map(l=>l.textContent.trim()),rules:v.q.cut.length,px:parseFloat(getComputedStyle(document.querySelector("#elim-rule .cut-line")).fontSize),extra:!!document.querySelector("#elim-how,#fast-btn,#fast-box,#elim-how-btn"),ruleText:/3-second|Impossible|Shortcut/.test(document.querySelector("#elim-rule").textContent)}})())'));
@@ -300,7 +302,7 @@ async function main() {
   }
   // A card where nothing is cut has no ✂ Rule out button: only 💡 Show me how.
   { await evaluate(leave+"withBank('cpt',()=>{window.__c=CPTQ.find(q=>!q.cut.length&&q.teach);beginQuiz([window.__c],'No cuts')});true"); await until('!!document.querySelector("#cb-0")');
-    assert.deepEqual(JSON.parse(await evaluate('JSON.stringify([...document.querySelectorAll("#hint-area > button")].map(b=>b.textContent.trim()))')),['💡 Show me how'],'no cuts: the Rule out button is hidden'); }
+    assert.deepEqual(JSON.parse(await evaluate('JSON.stringify([...document.querySelectorAll("#hint-area > button")].map(b=>b.textContent.trim()))')),['💡 Show me how','🔍 Spot the tell'],'no cuts: the Rule out button is hidden'); }
   console.log('✂ Rule out (flashcards and guided cards): two toolbar buttons; strikes only the cut choices with one rule line each, never the key; "Tap an answer to go on", then a large "Next card →"; lesson buttons ◀ Step / Step ▶');
   // Same ask, same setup: a flashcard that twins a passage question shows its short twin passage above the stem (16 px
   // or more), and a lesson step that quotes the passage lights that text up in it.
