@@ -1009,16 +1009,16 @@ select,input,textarea{font-size:16px}
 .today-why > summary { cursor: pointer; font-size: 16px; color: inherit; opacity: .8; }
 .today-why[open] > summary { margin-bottom: 4px; }
 
-/* Passage cards (CARS and other passage flashcards) on wide screens: the passage on the left, scrolling on its own;
+/* Passage cards (CARS and other passage flashcards) on wide screens (1440px+, so each column fits a full-size 560px figure): the passage on the left, scrolling on its own;
    the question, choices and feedback on the right, as in the exam. */
-@media (min-width: 1100px) {
+@media (min-width: 1440px) {
   .wrap:has(> #quiz-body > .question-box > .card-passage) { max-width: min(1400px, 96vw); }
   #quiz-body:has(> .question-box > .card-passage) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   #quiz-body:has(> .question-box > .card-passage) > .question-box { display: contents; }
   #quiz-body:has(> .question-box > .card-passage) > * { grid-column: 2; }
   /* Grid items may shrink below their content, and wide controls (the 'other answer' dropdown after a miss) fit the column: no sideways scroll. */
   #quiz-body:has(> .question-box > .card-passage) > * { min-width: 0; }
-  #quiz-body:has(> .question-box > .card-passage) :is(label, select, input, textarea, table, svg, img, pre) { max-width: 100%; box-sizing: border-box; }
+  #quiz-body:has(> .question-box > .card-passage) :is(label, select, input, textarea, pre) { max-width: 100%; box-sizing: border-box; }   /* never svg: a scaled figure would shrink its text below 16 px */
   #quiz-body:has(> .question-box > .card-passage) .q-toolbar { grid-column: 1 / -1; }
   #quiz-body:has(> .question-box > .card-passage) .question-text { grid-column: 2; }
   #quiz-body:has(> .question-box > .card-passage) .card-passage { grid-column: 1; grid-row: 2 / span 30; position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; margin: 0; }
