@@ -1009,9 +1009,9 @@ select,input,textarea{font-size:16px}
 .today-why > summary { cursor: pointer; font-size: 16px; color: inherit; opacity: .8; }
 .today-why[open] > summary { margin-bottom: 4px; }
 
-/* Passage cards (CARS and other passage flashcards) on wide screens (1360px+, so each column fits a full-size figure): the passage on the left, scrolling on its own;
+/* Passage cards (CARS and other passage flashcards) on wide screens (1440px+, so each column fits a full-size 560px figure): the passage on the left, scrolling on its own;
    the question, choices and feedback on the right, as in the exam. */
-@media (min-width: 1360px) {
+@media (min-width: 1440px) {
   .wrap:has(> #quiz-body > .question-box > .card-passage) { max-width: min(1400px, 96vw); }
   #quiz-body:has(> .question-box > .card-passage) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   #quiz-body:has(> .question-box > .card-passage) > .question-box { display: contents; }
