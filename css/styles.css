@@ -1016,6 +1016,9 @@ select,input,textarea{font-size:16px}
   #quiz-body:has(> .question-box > .card-passage) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   #quiz-body:has(> .question-box > .card-passage) > .question-box { display: contents; }
   #quiz-body:has(> .question-box > .card-passage) > * { grid-column: 2; }
+  /* Grid items may shrink below their content, and wide controls (the 'other answer' dropdown after a miss) fit the column: no sideways scroll. */
+  #quiz-body:has(> .question-box > .card-passage) > * { min-width: 0; }
+  #quiz-body:has(> .question-box > .card-passage) :is(label, select, input, textarea, table, svg, img, pre) { max-width: 100%; box-sizing: border-box; }
   #quiz-body:has(> .question-box > .card-passage) .q-toolbar { grid-column: 1 / -1; }
   #quiz-body:has(> .question-box > .card-passage) .question-text { grid-column: 2; }
   #quiz-body:has(> .question-box > .card-passage) .card-passage { grid-column: 1; grid-row: 2 / span 30; position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; margin: 0; }
