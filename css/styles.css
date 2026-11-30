@@ -1035,8 +1035,9 @@ select,input,textarea{font-size:16px}
   .study-status { display: none; }
   .study-brand-sub { display: none; }
   .study-masthead nav a { display: none; }
-  .study-pages .wrap { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
-  .study-pages .wrap > a { flex: 0 0 auto; white-space: nowrap; }
+  /* nav.study-pages: stronger than the theme's .study-pages .wrap rule, which loads after this file */
+  nav.study-pages .wrap { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+  nav.study-pages .wrap > a { flex: 0 0 auto; white-space: nowrap; }
   .study-timer-header details { display: none; }
 }
 .today-extras { margin: 14px 0 4px; }
