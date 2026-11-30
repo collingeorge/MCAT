@@ -28,7 +28,7 @@ A third group (Group C) received cash incentives for attending appointments and 
         "Negative reinforcement — removing the cash reward functioned as a punisher"
       ],
       ans:1,
-      exp:"In the **overjustification effect** (Lepper, Greene & Nisbett, 1973), an expected, contingent tangible reward leads people to attribute their behavior to the reward instead of their own values, so when the cash stopped, the intrinsic motivation that had supported baseline adherence was already undermined. Extinction is the tempting distractor, but it predicts a return toward baseline, not a drop below it. Removing a reward is negative punishment, not negative reinforcement."
+      exp:"In the **overjustification effect** (Lepper, Greene & Nisbett, 1973), an expected, contingent tangible reward leads people to attribute their behavior to the reward instead of their own values, so when the cash stopped, the intrinsic motivation that had supported baseline adherence was already undermined. Extinction is the tempting distractor, but it predicts a return toward baseline, not a drop below it. Removing a reward is negative punishment, not negative reinforcement, and habituation is a fading response to a repeated stimulus, not a loss of motivation."
     },
     {
       q:"Group B's superior outcomes are attributed to autonomy-supportive communication. According to SDT, which specific need was most directly satisfied by collaborative goal-setting and treatment choice?",
@@ -39,7 +39,7 @@ A third group (Group C) received cash incentives for attending appointments and 
         "Beneficence — patients trusted that the provider was acting in their interest"
       ],
       ans:2,
-      exp:"**Autonomy** in SDT is the experience of one's actions as volitional and self-endorsed; offering treatment options and setting goals together makes the regimen feel self-chosen, which promotes internalization (from 'my doctor told me to' toward 'this matters to me'). Relatedness is the tempting answer because the relationship was collaborative, but the manipulated feature was choice, not warmth or connection. Beneficence is a bioethics principle, not one of SDT's three needs."
+      exp:"**Autonomy** in SDT is the experience of one's actions as volitional and self-endorsed; offering treatment options and setting goals together makes the regimen feel self-chosen, which promotes internalization (from 'my doctor told me to' toward 'this matters to me'). Relatedness is the tempting answer because the relationship was collaborative, but the manipulated feature was choice, not warmth or connection. Competence concerns feeling capable, which choice alone does not build, and beneficence is a bioethics principle, not one of SDT's three needs."
     },
     {
       q:"The CET component of SDT predicts that unexpected positive feedback supports intrinsic motivation while expected tangible rewards undermine it. What is the key distinction that determines whether feedback is 'informational' vs. 'controlling'?",
@@ -50,7 +50,7 @@ A third group (Group C) received cash incentives for attending appointments and 
         "Whether the feedback is positive in tone or negative and critical in tone"
       ],
       ans:1,
-      exp:"CET holds that an event's **functional significance**, how the recipient perceives it, determines its effect: perceived as information about competence, it supports intrinsic motivation; perceived as an attempt to control behavior, it shifts the perceived locus of causality outward and undermines autonomy. The same 'great job' can be informational or controlling depending on framing, which is why the verbal-versus-monetary distinction is tempting but wrong; money can be informational and praise can be controlling."
+      exp:"CET holds that an event's **functional significance**, how the recipient perceives it, determines its effect: perceived as information about competence, it supports intrinsic motivation; perceived as an attempt to control behavior, it shifts the perceived locus of causality outward and undermines autonomy. The same 'great job' can be informational or controlling depending on framing, which is why the verbal-versus-monetary distinction is tempting but wrong; money can be informational and praise can be controlling. The source's status and the feedback's tone do not decide it either; the recipient's perception does."
     },
     {
       q:"A physician wants to support intrinsic motivation for exercise in a sedentary patient. According to SDT, which approach would be most effective?",
@@ -92,7 +92,7 @@ Narcolepsy type 1: loss of orexin-producing neurons (autoimmune destruction) →
         "Phase-advancing the SCN circadian clock toward its daytime wake-promoting phase"
       ],
       ans:1,
-      exp:"Caffeine is a competitive **adenosine receptor antagonist** (A1 and A2A): adenosine keeps accumulating during wakefulness (Process S), but it cannot bind its receptors, so the sleep-pressure signal is masked rather than cleared. Phosphodiesterase inhibition is the tempting distractor because it is a real caffeine action, but it requires concentrations far above normal intake. When caffeine wears off, the built-up adenosine binds freely, producing the familiar crash."
+      exp:"Caffeine is a competitive **adenosine receptor antagonist** (A1 and A2A): adenosine keeps accumulating during wakefulness (Process S), but it cannot bind its receptors, so the sleep-pressure signal is masked rather than cleared. Phosphodiesterase inhibition is the tempting distractor because it is a real caffeine action, but it requires concentrations far above normal intake, and caffeine does not act mainly by directly stimulating the locus coeruleus or by shifting the SCN clock. When caffeine wears off, the built-up adenosine binds freely, producing the familiar crash."
     },
     {
       q:"In narcolepsy type 1, orexin-producing neurons are destroyed by autoimmune mechanisms. Why does orexin loss specifically cause cataplexy (sudden muscle weakness triggered by strong emotion)?",
@@ -103,7 +103,7 @@ Narcolepsy type 1: loss of orexin-producing neurons (autoimmune destruction) →
         "Orexin normally supports cerebellar coordination, so its loss impairs postural control"
       ],
       ans:1,
-      exp:"Orexin stabilizes wakefulness and suppresses the brainstem circuit (sublaterodorsal nucleus) that produces **REM muscle atonia**; without it, strong emotion such as laughter can intrude that atonia into wakefulness, so tone is lost while consciousness is preserved. The same intrusion of REM features explains sleep paralysis and hypnagogic hallucinations. Neuromuscular junction failure is the tempting distractor, but that describes myasthenia gravis, a peripheral disorder unrelated to orexin."
+      exp:"Orexin stabilizes wakefulness and suppresses the brainstem circuit (sublaterodorsal nucleus) that produces **REM muscle atonia**; without it, strong emotion such as laughter can intrude that atonia into wakefulness, so tone is lost while consciousness is preserved. The same intrusion of REM features explains sleep paralysis and hypnagogic hallucinations. Neuromuscular junction failure is the tempting distractor, but that describes myasthenia gravis, a peripheral disorder unrelated to orexin. Orexin neither inhibits motor cortex nor drives cerebellar coordination, and cataplexy is atonia, not incoordination."
     },
     {
       q:"The two-process model predicts that a night-shift worker who sleeps from 8 AM to 4 PM is fighting which component of sleep regulation?",
@@ -114,7 +114,7 @@ Narcolepsy type 1: loss of orexin-producing neurons (autoimmune destruction) →
         "Orexin deficiency — night work suppresses lateral hypothalamic orexin release"
       ],
       ans:1,
-      exp:"After a night shift, homeostatic pressure (**Process S**) is high and favors sleep, but the SCN, still entrained to daylight, sends a wake-promoting circadian signal (**Process C**) during the worker's daytime sleep, producing short, fragmented sleep. The Process S choice is tempting but backwards: the worker has been awake for many hours, so adenosine is high. Timed bright light, darkness during daytime sleep, and melatonin can help shift the circadian phase."
+      exp:"After a night shift, homeostatic pressure (**Process S**) is high and favors sleep, but the SCN, still entrained to daylight, sends a wake-promoting circadian signal (**Process C**) during the worker's daytime sleep, producing short, fragmented sleep. The Process S choice is tempting but backwards: the worker has been awake for many hours, so adenosine is high. The VLPO works in daylight, and night work does not destroy orexin neurons. Timed bright light, darkness during daytime sleep, and melatonin can help shift the circadian phase."
     },
     {
       q:"Declarative memories are consolidated during slow-wave sleep through hippocampal sharp-wave ripples. A medical student who stays up all night studying for an exam and then sleeps after the exam will have impaired consolidation of what they studied. Which mechanism explains this?",
@@ -125,7 +125,7 @@ Narcolepsy type 1: loss of orexin-producing neurons (autoimmune destruction) →
         "Taking the exam retroactively erases the studied material before sleep can consolidate it"
       ],
       ans:1,
-      exp:"Newly encoded hippocampal memories are fragile until **slow-wave sleep** replays them (sharp-wave ripples) to the neocortex; a long stretch of wakefulness after learning exposes the traces to decay and interference first, and sleep deprivation also impairs hippocampal encoding. The REM-dominated choice is tempting but wrong: SWS tracks homeostatic pressure, so recovery sleep after an all-nighter is actually SWS-rich (SWS rebound). Sleep loss impairs memory function without destroying neurons."
+      exp:"Newly encoded hippocampal memories are fragile until **slow-wave sleep** replays them (sharp-wave ripples) to the neocortex; a long stretch of wakefulness after learning exposes the traces to decay and interference first, and sleep deprivation also impairs hippocampal encoding. The REM-dominated choice is tempting but wrong: SWS tracks homeostatic pressure, so recovery sleep after an all-nighter is actually SWS-rich (SWS rebound). Sleep loss impairs memory function without destroying neurons, and taking an exam does not erase studied material."
     }
   ]
 },
@@ -154,7 +154,7 @@ In healthcare, stigma operates at multiple levels: structural (laws, policies, i
         "High achievers lower their effort to protect self-esteem if they happen to do poorly"
       ],
       ans:1,
-      exp:"The **working memory** account (Schmader & Johns) holds that vigilance for confirming the stereotype, suppressing intrusive thoughts and managing anxiety consume the executive resources the task needs; students who care most about the domain are more vigilant, so they lose the most capacity. Reduced effort (self-handicapping) is the tempting alternative, but it contradicts the passage's point that these students cared deeply and tried hard. Values affirmation and identity-safe settings reduce the effect."
+      exp:"The **working memory** account (Schmader & Johns) holds that vigilance for confirming the stereotype, suppressing intrusive thoughts and managing anxiety consume the executive resources the task needs; students who care most about the domain are more vigilant, so they lose the most capacity. Reduced effort (self-handicapping) is the tempting alternative, but it contradicts the passage's point that these students cared deeply and tried hard. No evidence links the effect to overpreparation fatigue, and the threat does not impair every cognitive function, only tasks that rely on working memory. Values affirmation and identity-safe settings reduce the effect."
     },
     {
       q:"The language study showed that stigmatizing terms ('addict') led to worse treatment recommendations. Using the passage's three levels, this finding is best described as stigma operating at which level?",
@@ -165,7 +165,7 @@ In healthcare, stigma operates at multiple levels: structural (laws, policies, i
         "Community — neighborhood norms that shape how residents view drug use"
       ],
       ans:2,
-      exp:"**Interpersonal** stigma acts in individual encounters: the stigmatizing label activated stereotypes (drug-seeking, undeserving) that shifted providers' clinical judgments even though the clinical facts were identical. Structural is the tempting distractor because the language appeared in medical records, but the outcome measured was individual providers' decisions, not a policy (such as an insurer refusing to cover medication for OUD). Internalized stigma would concern the patient's own self-view."
+      exp:"**Interpersonal** stigma acts in individual encounters: the stigmatizing label activated stereotypes (drug-seeking, undeserving) that shifted providers' clinical judgments even though the clinical facts were identical. Structural is the tempting distractor because the language appeared in medical records, but the outcome measured was individual providers' decisions, not a policy (such as an insurer refusing to cover medication for OUD). Internalized stigma would concern the patient's own self-view, and community is not one of the passage's three levels."
     },
     {
       q:"Discreditable stigma (concealable conditions like mental illness or HIV) creates a different set of challenges than discredited stigma (visible conditions). Which challenge is unique to discreditable stigma?",
@@ -176,7 +176,7 @@ In healthcare, stigma operates at multiple levels: structural (laws, policies, i
         "Being unable to internalize stigma, because they are never visibly labeled"
       ],
       ans:1,
-      exp:"Goffman noted that the discredited must manage tension in interactions, whereas the discreditable must manage **information**: deciding whether, when, how and to whom to disclose. Concealment avoids immediate discrimination but costs sustained vigilance, limits support and fuels fear of discovery, a stressor in Meyer's minority stress model. People with concealable conditions still encounter discrimination and can still internalize stigma, which rules out those distractors."
+      exp:"Goffman noted that the discredited must manage tension in interactions, whereas the discreditable must manage **information**: deciding whether, when, how and to whom to disclose. Concealment avoids immediate discrimination but costs sustained vigilance, limits support and fuels fear of discovery, a stressor in Meyer's minority stress model. People with concealable conditions still encounter discrimination and can still internalize stigma, which rules out those distractors; neither type of stigma has uniformly worse outcomes."
     },
     {
       q:"Modified labeling theory proposes that awareness of cultural stereotypes about mental illness shapes how people behave before and after diagnosis. How does this awareness most likely affect help-seeking?",
@@ -218,7 +218,7 @@ Premature closure — accepting a diagnosis before adequately considering altern
         "Framing — the wording of the triage note casts dyspnea as a sign of emergency"
       ],
       ans:1,
-      exp:"The **availability heuristic** (Tversky & Kahneman) estimates probability by how easily examples come to mind, so a recent, vivid PE inflates the physician's subjective pretest probability and drives overtesting of low-risk patients. Representativeness is tempting, but it concerns resemblance to a prototype, and the stem stresses the memorable recent case rather than how typical the patients look. Anchoring describes failing to adjust from initial information about the same patient. Structured pretest tools such as the Wells criteria counter this bias."
+      exp:"The **availability heuristic** (Tversky & Kahneman) estimates probability by how easily examples come to mind, so a recent, vivid PE inflates the physician's subjective pretest probability and drives overtesting of low-risk patients. Representativeness is tempting, but it concerns resemblance to a prototype, and the stem stresses the memorable recent case rather than how typical the patients look. Anchoring describes failing to adjust from initial information about the same patient, and the stem gives no wording that would create a framing effect. Structured pretest tools such as the Wells criteria counter this bias."
     },
     {
       q:"A 55-year-old man presents with chest pain. The physician notes he 'doesn't look sick' and initially considers musculoskeletal pain. EKG shows subtle ST changes, but the physician attributes them to poor lead placement. The patient is later found to have an acute MI. Which cognitive error most directly contributed?",
@@ -293,7 +293,7 @@ In a study of upwardly mobile individuals (working-class origin, professional oc
         "Downward comparison — feeling better by comparing oneself to those worse off"
       ],
       ans:1,
-      exp:"**System justification theory** (Jost & Banaji) describes a motivated tendency to see existing arrangements as fair; believing 'I made it through hard work' legitimizes the system, which soothes (raising well-being) but lowers support for redistribution. The fundamental attribution error is tempting because effort is a dispositional attribution, but that bias concerns explaining others' behavior, and taking credit for one's own success is self-serving bias, which would not by itself explain the policy views. This is the individual-benefit, collective-cost tension of system justification."
+      exp:"**System justification theory** (Jost & Banaji) describes a motivated tendency to see existing arrangements as fair; believing 'I made it through hard work' legitimizes the system, which soothes (raising well-being) but lowers support for redistribution. The fundamental attribution error is tempting because effort is a dispositional attribution, but that bias concerns explaining others' behavior, and taking credit for one's own success is self-serving bias, which would not by itself explain the policy views. Dissonance and downward comparison do not fit, since the passage describes no conflicting beliefs and no comparison with people worse off."
     },
     {
       q:"Relative deprivation theory predicts that even middle-class individuals in highly unequal societies suffer health consequences from upward social comparisons. What physiological mechanism mediates this relationship?",
@@ -304,7 +304,7 @@ In a study of upwardly mobile individuals (working-class origin, professional oc
         "Infection — inequality directly raises pathogen exposure in middle-class neighborhoods"
       ],
       ans:1,
-      exp:"Chronic status threat from repeated upward comparison activates the HPA axis and sympathetic system, and over time this wear (**allostatic load**) raises cardiovascular, metabolic and immune risk even without material deprivation. This helps explain the Wilkinson and Pickett observation that more unequal countries have worse health at every income level. The material-deficit choice is tempting but contradicts the premise: the passage stresses comparison with others, not absolute shortage."
+      exp:"Chronic status threat from repeated upward comparison activates the HPA axis and sympathetic system, and over time this wear (**allostatic load**) raises cardiovascular, metabolic and immune risk even without material deprivation. This helps explain the Wilkinson and Pickett observation that more unequal countries have worse health at every income level. The material-deficit choice is tempting but contradicts the premise: the passage stresses comparison with others, not absolute shortage. Overwork and pathogen exposure are not comparison-driven stress pathways."
     },
     {
       q:"Absolute intergenerational mobility in the United States (the share of children out-earning their parents) has fallen over recent decades. Which structural factor most directly limits upward mobility?",
@@ -315,7 +315,7 @@ In a study of upwardly mobile individuals (working-class origin, professional oc
         "Immigration that raises competition for low-skill jobs in cities"
       ],
       ans:1,
-      exp:"Education is the main channel of intergenerational mobility, and children from low-SES families face lower-resource schools, less early childhood education and fewer enrichment opportunities, so **unequal educational opportunity** is a structural barrier. Opportunity Insights (Chetty) data show mobility varies sharply by area, tracking school quality, segregation and inequality. Work ethic and inborn ability are individual-level explanations, not structural ones, and do not fit the strong environmental effects seen in natural experiments."
+      exp:"Education is the main channel of intergenerational mobility, and children from low-SES families face lower-resource schools, less early childhood education and fewer enrichment opportunities, so **unequal educational opportunity** is a structural barrier. Opportunity Insights (Chetty) data show mobility varies sharply by area, tracking school quality, segregation and inequality. Work ethic and inborn ability are cultural or individual-level explanations, not structural ones, and do not fit the strong environmental effects seen in natural experiments. Immigration has small, mixed effects on low-skill wages and does not explain the place-based differences in mobility."
     }
   ]
 },
@@ -346,7 +346,7 @@ In clinical settings, personality assessment must account for state vs. trait di
         "Low neuroticism, high agreeableness, low openness"
       ],
       ans:1,
-      exp:"BPD maps onto extreme **high neuroticism** (intense negative affect, fear of abandonment, emptiness), low agreeableness (mistrust, conflict, idealization and devaluation) and low conscientiousness (impulsivity, self-harm, reckless behavior). Low neuroticism in any profile is incompatible with BPD's emotional instability. The DSM-5-TR Section III Alternative Model for Personality Disorders frames PDs this way, as extreme trait profiles rather than discrete categories."
+      exp:"BPD maps onto extreme **high neuroticism** (intense negative affect, fear of abandonment, emptiness), low agreeableness (mistrust, conflict, idealization and devaluation) and low conscientiousness (impulsivity, self-harm, reckless behavior). Low neuroticism in any profile is incompatible with BPD's emotional instability, high conscientiousness contradicts its impulsivity, and extraversion and openness are not its defining traits. The DSM-5-TR Section III Alternative Model for Personality Disorders frames PDs this way, as extreme trait profiles rather than discrete categories."
     },
     {
       q:"Antisocial personality disorder cannot be diagnosed before age 18, and requires evidence of conduct disorder before age 15. What is the clinical rationale for this developmental requirement?",
@@ -357,7 +357,7 @@ In clinical settings, personality assessment must account for state vs. trait di
         "Personality disorders cannot legally be diagnosed in anyone under 18 years old"
       ],
       ans:1,
-      exp:"A personality disorder must be an **enduring, pervasive pattern**: requiring conduct disorder before 15 shows the antisocial pattern began early rather than arising from adult circumstances, while the age-18 floor avoids giving a still-developing adolescent a label implying permanence. The two diagnoses are not identical, since many youths with conduct disorder (roughly half or more) never develop ASPD. Antisocial acts in youth are not dismissed as normal; they are diagnosed as conduct disorder."
+      exp:"A personality disorder must be an **enduring, pervasive pattern**: requiring conduct disorder before 15 shows the antisocial pattern began early rather than arising from adult circumstances, while the age-18 floor avoids giving a still-developing adolescent a label implying permanence. The two diagnoses are not identical, since many youths with conduct disorder (roughly half or more) never develop ASPD. Antisocial acts in youth are not dismissed as normal; they are diagnosed as conduct disorder. Other personality disorders can be diagnosed before 18 if traits have lasted at least a year, and the ASPD age rule is a diagnostic criterion, not a law."
     },
     {
       q:"A psychiatrist is asked to determine whether a patient's manipulative, grandiose, and emotionally shallow presentation represents narcissistic personality disorder or a manic episode. Which clinical feature most reliably distinguishes a personality disorder from an episodic state condition?",
@@ -379,7 +379,7 @@ In clinical settings, personality assessment must account for state vs. trait di
         "Conscientious people visit doctors far more often, so disease is caught earlier"
       ],
       ans:1,
-      exp:"Conscientiousness (self-discipline, orderliness, prudence) predicts **health behaviors**: medication adherence, exercise, avoiding smoking and heavy drinking, and fewer accidents. Controlling for these behaviors substantially attenuates the trait-longevity link (Friedman; Bogg & Roberts meta-analysis), with better occupational and social outcomes adding smaller pathways. A direct cortisol pathway is the tempting distractor, but neuroendocrine effects have weak support compared with behavior, and conscientiousness is largely independent of intelligence."
+      exp:"Conscientiousness (self-discipline, orderliness, prudence) predicts **health behaviors**: medication adherence, exercise, avoiding smoking and heavy drinking, and fewer accidents. Controlling for these behaviors substantially attenuates the trait-longevity link (Friedman; Bogg & Roberts meta-analysis), with better occupational and social outcomes adding smaller pathways. A direct cortisol pathway is the tempting distractor, but neuroendocrine effects have weak support compared with behavior, conscientiousness is largely independent of intelligence, and doctor visits explain far less than daily habits."
     }
   ]
 },
@@ -397,7 +397,7 @@ In clinical settings, personality assessment must account for state vs. trait di
 
 Screening programs aim to detect disease in asymptomatic individuals early enough to improve outcomes. Criteria for effective screening (Wilson-Jungner): important health problem, acceptable treatment available, recognizable latent stage, reliable/valid test, acceptable test to population, natural history understood, agreed policy on who to treat, facilities available, cost justified.
 
-A city health department proposes a new screening program for lung cancer using low-dose CT (LDCT) in smokers aged 50-80 with ≥20 pack-year history. The department presents data: LDCT sensitivity 93%, specificity 76%; lung cancer prevalence in the target population = 1.5%; lung cancer incidence in this population = 1.2/1,000/year.
+A city health department proposes a new screening program for lung cancer using low-dose CT (LDCT) in smokers aged 50-80 with ≥20 pack-year history. The department presents data: LDCT sensitivity 93%, specificity 76%; lung cancer prevalence in the target population = 1.5%; lung cancer incidence in this population = 6.5/1,000/year.
 
 Potential harms of screening: false positives causing anxiety and unnecessary procedures, overdiagnosis (detecting cancers that would never cause symptoms or death), radiation exposure (~1 mSv per LDCT), and incidental findings requiring additional workup.`,
   questions:[
@@ -443,7 +443,7 @@ Potential harms of screening: false positives causing anxiety and unnecessary pr
         "About 85% of all smokers who develop lung cancer die from the disease"
       ],
       ans:1,
-      exp:"**Population attributable risk** is the fraction of all cases in the population that would disappear if the exposure were removed: PAR% = (incidence in total population − incidence in unexposed)/incidence in total population. A high RR alone is not enough; smoking has both a large RR (about 15–25) and a common exposure, so its PAR is very high and tobacco control outweighs screening for prevention. The relative-risk choice confuses PAR with an excess-risk measure in smokers."
+      exp:"**Population attributable risk** is the fraction of all cases in the population that would disappear if the exposure were removed: PAR% = (incidence in total population − incidence in unexposed)/incidence in total population. A high RR alone is not enough; smoking has both a large RR (about 15–25) and a common exposure, so its PAR is very high and tobacco control outweighs screening for prevention. The relative-risk choice confuses PAR with an excess-risk measure in smokers. PAR also says nothing about what share of smokers develop or die of lung cancer; most smokers never develop it."
     }
   ]
 },
@@ -474,7 +474,7 @@ Researchers compared emotion regulation strategies in 200 adults: high reapprais
         "The unexpressed emotion is stored and later rebounds at twice its original intensity"
       ],
       ans:1,
-      exp:"Suppression is **response-focused**: it acts after the emotion has been generated, so the physiological response continues, and the effortful, ongoing monitoring and inhibition of expression adds sympathetic activation of its own. Reappraisal acts earlier, before the full response, and needs little sustained effort. The vagus choice is wrong because vagal (parasympathetic) activity slows the heart."
+      exp:"Suppression is **response-focused**: it acts after the emotion has been generated, so the physiological response continues, and the effortful, ongoing monitoring and inhibition of expression adds sympathetic activation of its own. Reappraisal acts earlier, before the full response, and needs little sustained effort. The vagus choice is wrong because vagal (parasympathetic) activity slows the heart. Cortisol does not replace the expression, and no fixed rebound doubles the emotion's intensity."
     },
     {
       q:"Rumination predicts depression onset and maintenance. The neuroimaging finding of reduced DLPFC and increased sgACC activity in ruminators reflects which regulatory failure?",
@@ -496,7 +496,7 @@ Researchers compared emotion regulation strategies in 200 adults: high reapprais
         "Reappraisal works mainly by slowing breathing, which raises parasympathetic tone"
       ],
       ans:1,
-      exp:"The HPA response is triggered by appraising an event as threatening and beyond one's coping resources; **reappraisal** changes that meaning early, before full mobilization, so less CRH, ACTH and cortisol are released and recovery is faster (prefrontal regions dampen amygdala drive to the hypothalamus). The genetic explanation is tempting because the study is correlational, but the question asks what regulatory mechanism explains the pattern. The adrenal cortex is controlled hormonally by ACTH, not by direct cortical nerves."
+      exp:"The HPA response is triggered by appraising an event as threatening and beyond one's coping resources; **reappraisal** changes that meaning early, before full mobilization, so less CRH, ACTH and cortisol are released and recovery is faster (prefrontal regions dampen amygdala drive to the hypothalamus). The genetic explanation is tempting because the study is correlational, but the question asks what regulatory mechanism explains the pattern. The adrenal cortex is controlled hormonally by ACTH, not by direct cortical nerves, and the passage describes a change in meaning, not a breathing technique."
     },
     {
       q:"A therapist uses cognitive behavioral therapy (CBT) to treat a patient with generalized anxiety disorder who ruminates excessively. CBT techniques specifically targeting rumination include behavioral activation and 'worry time' scheduling. What psychological mechanism do these techniques exploit?",
@@ -507,7 +507,7 @@ Researchers compared emotion regulation strategies in 200 adults: high reapprais
         "Pharmacological change — activity raises serotonin, which directly halts worry"
       ],
       ans:1,
-      exp:"Both techniques are **antecedent-focused**: behavioral activation fills time with goal-directed, absorbing activities that compete for the attention rumination needs (attentional deployment), and scheduled worry time (Borkovec's stimulus control) postpones worry to a set period, showing the patient that worry can be controlled. Suppression is the tempting distractor, but these techniques redirect attention rather than hiding emotional expression, and the passage links suppression to worse outcomes. Pairing relaxation with feared cues is counterconditioning, a different technique."
+      exp:"Both techniques are **antecedent-focused**: behavioral activation fills time with goal-directed, absorbing activities that compete for the attention rumination needs (attentional deployment), and scheduled worry time (Borkovec's stimulus control) postpones worry to a set period, showing the patient that worry can be controlled. Suppression is the tempting distractor, but these techniques redirect attention rather than hiding emotional expression, and the passage links suppression to worse outcomes. Pairing relaxation with feared cues is counterconditioning, a different technique, and activity does not halt worry by directly raising serotonin."
     }
   ]
 },
@@ -538,7 +538,7 @@ Epigenetic research has documented differential methylation patterns in stress-r
         "Weathering applies only to cardiovascular disease, so it cannot explain birth outcomes"
       ],
       ans:1,
-      exp:"**Weathering** (Geronimus) proposes that lifelong exposure to racism, discrimination and high-effort coping causes allostatic overload, with shorter telomeres, inflammation and HPA dysregulation, so the body ages faster and pregnancy outcomes worsen. Because this exposure is not removed by individual education or income, the disparity persists even at high SES. The genetic explanation is tempting but is contradicted by evidence that Black immigrant women have better birth outcomes than US-born Black women, a pattern that points to social exposure."
+      exp:"**Weathering** (Geronimus) proposes that lifelong exposure to racism, discrimination and high-effort coping causes allostatic overload, with shorter telomeres, inflammation and HPA dysregulation, so the body ages faster and pregnancy outcomes worsen. Because this exposure is not removed by individual education or income, the disparity persists even at high SES. The genetic explanation is tempting but is contradicted by evidence that Black immigrant women have better birth outcomes than US-born Black women, a pattern that points to social exposure. Nothing shows high-SES Black women choose worse providers, and weathering is a whole-body process, not one limited to cardiovascular disease."
     },
     {
       q:"Perceived racial discrimination is associated with psychiatric disorder rates even after controlling for SES. What psychological process mediates this relationship?",
@@ -549,7 +549,7 @@ Epigenetic research has documented differential methylation patterns in stress-r
         "Increased substance use is the sole pathway linking discrimination to disorders"
       ],
       ans:1,
-      exp:"Discrimination is a chronic **psychosocial stressor**: repeated experiences and the expectation of more produce threat appraisal, hypervigilance and sustained HPA and amygdala reactivity, which raise risk for anxiety, depression and PTSD (Meyer's minority stress model). The poverty choice is ruled out directly by the passage, since the association held after controlling for income and SES. Substance use can contribute, but it is not the sole pathway."
+      exp:"Discrimination is a chronic **psychosocial stressor**: repeated experiences and the expectation of more produce threat appraisal, hypervigilance and sustained HPA and amygdala reactivity, which raise risk for anxiety, depression and PTSD (Meyer's minority stress model). The poverty choice is ruled out directly by the passage, since the association held after controlling for income and SES. Substance use can contribute, but it is not the sole pathway, and discrimination is not known to damage prefrontal tissue directly."
     },
     {
       q:"Epigenetic methylation changes in glucocorticoid receptor (NR3C1) have been documented in individuals with high adversity exposure. What is the physiological consequence of hypermethylation of the NR3C1 promoter?",
@@ -603,7 +603,7 @@ In healthcare, demographic concordance (patient-provider racial/ethnic match) is
         "Favoritism in these studies reflects rational pursuit of personal monetary gain"
       ],
       ans:1,
-      exp:"In Tajfel's **minimal group** studies, people sorted by trivial criteria (such as preferring Klee or Kandinsky) favored anonymous in-group members even though they had no history, no contact and nothing personal to gain, and they often chose to maximize the difference between in-group and out-group rewards even at the cost of a lower absolute reward for their own group. Categorization alone is therefore sufficient, which challenges realistic conflict theory as a complete account. Personal gain cannot explain allocations that never benefited the allocator."
+      exp:"In Tajfel's **minimal group** studies, people sorted by trivial criteria (such as preferring Klee or Kandinsky) favored anonymous in-group members even though they had no history, no contact and nothing personal to gain, and they often chose to maximize the difference between in-group and out-group rewards even at the cost of a lower absolute reward for their own group. Categorization alone is therefore sufficient, which challenges realistic conflict theory as a complete account; the groups did not differ in culture either. Personal gain cannot explain allocations that never benefited the allocator."
     },
     {
       q:"A hospital-sponsored workshop brings physicians and community members together as equal participants and tells them they share the goal of improving neighborhood health. However, the two groups spend the afternoon listening to lectures with no joint task, and prejudice does not decline. Which of Allport's conditions was unmet?",
@@ -636,7 +636,7 @@ In healthcare, demographic concordance (patient-provider racial/ethnic match) is
         "High stress eliminates self-categorization, because deliberate System 2 thinking dominates"
       ],
       ans:1,
-      exp:"Under stress, professional rank becomes a **salient category**, and depersonalized team members conform to its norms: trainees defer to seniors and hesitate to speak up about errors (the authority gradient). Self-categorization applies to any salient group, including professional roles, so the race-and-gender-only choice is wrong. Crew Resource Management and TeamSTEPPS counter this by making a superordinate identity salient ('we are all this patient's safety team')."
+      exp:"Under stress, professional rank becomes a **salient category**, and depersonalized team members conform to its norms: trainees defer to seniors and hesitate to speak up about errors (the authority gradient). Self-categorization applies to any salient group, including professional roles, so the race-and-gender-only choice is wrong, and stress heightens rather than erases reliance on salient group norms. Crew Resource Management and TeamSTEPPS counter this by making a superordinate identity salient ('we are all this patient's safety team')."
     }
   ]
 }
@@ -667,7 +667,7 @@ const EXAM2_PS_DISCRETES = [
       "It is too long and complex to be administered to patients in clinical settings"
     ],
     ans:1,
-    exp:"The SRRS treats stressfulness as a fixed property of each event, but Lazarus's **transactional model** holds that stress depends on appraisal: whether the event is threatening (primary) and whether one can cope (secondary). The death of a spouse might be devastating for one person and a relief for another in an abusive marriage. Counting positive events is a deliberate design choice, since change itself demands adjustment; the scale's other limitations include ignoring daily hassles and chronic stressors."
+    exp:"The SRRS treats stressfulness as a fixed property of each event, but Lazarus's **transactional model** holds that stress depends on appraisal: whether the event is threatening (primary) and whether one can cope (secondary). The death of a spouse might be devastating for one person and a relief for another in an abusive marriage. Counting positive events is a deliberate design choice, since change itself demands adjustment; the scale's other limitations include ignoring daily hassles and chronic stressors. Life-event scores do modestly predict illness, so they are not disproven, and the scale is short and easy to give."
   },
   {
     subj:'psych_soc', id:'e2ps_d_3', type:'discrete', topic:'P/S',
@@ -691,7 +691,7 @@ const EXAM2_PS_DISCRETES = [
       "It was developed specifically to explain chronic pain that lacks a biological cause"
     ],
     ans:1,
-    exp:"Engel (1977) argued that the biomedical model's reduction of disease to biological dysfunction is incomplete; the **biopsychosocial model** adds psychological factors (beliefs, mood, behavior) and social factors (family, culture, SES) that interact with biology in every illness. For example, type 2 diabetes involves insulin resistance, depression that undermines self-management, and food access. The model includes biology rather than rejecting it, and it applies to all illness, not just psychiatric conditions."
+    exp:"Engel (1977) argued that the biomedical model's reduction of disease to biological dysfunction is incomplete; the **biopsychosocial model** adds psychological factors (beliefs, mood, behavior) and social factors (family, culture, SES) that interact with biology in every illness. For example, type 2 diabetes involves insulin resistance, depression that undermines self-management, and food access. The model includes biology rather than rejecting it, and it applies to all illness, not just psychiatric conditions or unexplained pain."
   },
   {
     subj:'psych_soc', id:'e2ps_d_5', type:'discrete', topic:'P/S',
@@ -763,7 +763,7 @@ const EXAM2_PS_DISCRETES = [
       "Halo effect — positive wording creates a global positive view of the physician"
     ],
     ans:1,
-    exp:"Labels shape self-concept: 'survivor' activates a **schema** of agency, resilience and life beyond the disease, raising self-efficacy, whereas 'patient' implies ongoing illness and dependence, which is why person-first, nonpathologizing language is recommended. Operant conditioning is tempting, but reinforcement must follow a behavior, and here the word came before the behavior change. The halo effect would change patients' views of the physician, not their own proactivity."
+    exp:"Labels shape self-concept: 'survivor' activates a **schema** of agency, resilience and life beyond the disease, raising self-efficacy, whereas 'patient' implies ongoing illness and dependence, which is why person-first, nonpathologizing language is recommended. Operant conditioning is tempting, but reinforcement must follow a behavior, and here the word came before the behavior change. The halo effect would change patients' views of the physician, not their own proactivity, and nothing suggests the word's position in the visit mattered, which rules out recency."
   },
   {
     subj:'research', id:'e2ps_d_11', type:'discrete', topic:'P/S',
@@ -775,7 +775,7 @@ const EXAM2_PS_DISCRETES = [
       "Prevalence is always higher than incidence for every disease in a population"
     ],
     ans:1,
-    exp:"**Incidence** is new cases per person-time at risk, and **prevalence** is the proportion with the condition at a point in time; in a steady state, prevalence ≈ incidence × average duration. Antiretroviral therapy illustrates this: HIV prevalence rose as survival lengthened even with stable incidence, whereas influenza has high incidence but low point prevalence because it is brief. Swapping the two definitions is the most common error."
+    exp:"**Incidence** is new cases per person-time at risk, and **prevalence** is the proportion with the condition at a point in time; in a steady state, prevalence ≈ incidence × average duration. Antiretroviral therapy illustrates this: HIV prevalence rose as survival lengthened even with stable incidence, whereas influenza has high incidence but low point prevalence because it is brief. Swapping the two definitions is the most common error. The two have different units, so constant duration does not make them equal, and a brief illness can have point prevalence below its annual incidence."
   },
   {
     subj:'psych_soc', id:'e2ps_d_12', type:'discrete', topic:'P/S',
@@ -799,7 +799,7 @@ const EXAM2_PS_DISCRETES = [
       "Spontaneous recovery is a form of extinction that occurs without any intervention"
     ],
     ans:1,
-    exp:"**Extinction** is the decline of the CR when the CS is repeatedly presented without the US; it creates new inhibitory learning rather than erasing the original association, so after a rest the CR returns (**spontaneous recovery**), and it can also return through renewal or reinstatement. Permanent erasure is the tempting misconception. Clinically, this is why fears can relapse after exposure therapy and why booster sessions help."
+    exp:"**Extinction** is the decline of the CR when the CS is repeatedly presented without the US; it creates new inhibitory learning rather than erasing the original association, so after a rest the CR returns (**spontaneous recovery**), and it can also return through renewal or reinstatement. Permanent erasure is the tempting misconception. Extinction presents the CS without the US, and spontaneous recovery is the return of the CR, not a form of extinction. Clinically, this is why fears can relapse after exposure therapy and why booster sessions help."
   },
   {
     subj:'psych_soc', id:'e2ps_d_14', type:'discrete', topic:'P/S',
@@ -811,7 +811,7 @@ const EXAM2_PS_DISCRETES = [
       "Compliance, meaning how closely a patient follows the physician's instructions"
     ],
     ans:1,
-    exp:"**Health literacy** is the capacity to obtain, process, understand and use health information and services, including numeracy and navigating the health system, not just reading. The reading-only definition is tempting but too narrow, and highly educated people can still struggle with risk statistics. Low health literacy (roughly a third of US adults) independently predicts worse outcomes; teach-back and plain language help."
+    exp:"**Health literacy** is the capacity to obtain, process, understand and use health information and services, including numeracy and navigating the health system, not just reading. The reading-only definition is tempting but too narrow, and highly educated people can still struggle with risk statistics. Low health literacy (roughly a third of US adults) independently predicts worse outcomes; teach-back and plain language help. Compliance is a behavior that health literacy can influence, not the capacity itself."
   },
   {
     subj:'research', id:'e2ps_d_15', type:'discrete', topic:'P/S',
@@ -835,7 +835,7 @@ const EXAM2_PS_DISCRETES = [
       "Biological model — locus coeruleus overactivity acts without any cognition"
     ],
     ans:1,
-    exp:"In Clark's **cognitive model of panic**, benign bodily sensations are catastrophically misinterpreted ('I'm having a heart attack'), which raises anxiety and arousal, intensifying the sensations and seeming to confirm the belief, a positive feedback loop. Interoceptive conditioning is tempting, but it bypasses the interpretation the stem emphasizes, and avoidance explains how panic disorder is maintained over time, not the escalation within an attack. CBT with interoceptive exposure and cognitive restructuring targets this loop."
+    exp:"In Clark's **cognitive model of panic**, benign bodily sensations are catastrophically misinterpreted ('I'm having a heart attack'), which raises anxiety and arousal, intensifying the sensations and seeming to confirm the belief, a positive feedback loop. Interoceptive conditioning is tempting, but it bypasses the interpretation the stem emphasizes, and avoidance explains how panic disorder is maintained over time, not the escalation within an attack, and a purely biological account leaves out the belief that drives the loop. CBT with interoceptive exposure and cognitive restructuring targets this loop."
   },
   {
     subj:'psych_soc', id:'e2ps_d_17', type:'discrete', topic:'P/S',
@@ -847,7 +847,7 @@ const EXAM2_PS_DISCRETES = [
       "Charismatic leaders bind followers so tightly that they cannot leave the group"
     ],
     ans:1,
-    exp:"Weber's **iron cage** describes how formal rationalization, the drive for efficiency, calculability and rule-following, traps people in impersonal systems that subordinate meaning and individual values (disenchantment). Surveillance-based control is closer to Foucault's panopticon, and class conflict over economic power is Marx's emphasis. In medicine, documentation and authorization burdens that contribute to burnout are often cited as examples."
+    exp:"Weber's **iron cage** describes how formal rationalization, the drive for efficiency, calculability and rule-following, traps people in impersonal systems that subordinate meaning and individual values (disenchantment). Surveillance-based control is closer to Foucault's panopticon, and class conflict over economic power is Marx's emphasis. In medicine, documentation and authorization burdens that contribute to burnout are often cited as examples. Charismatic authority is the type that bureaucracy replaces, not the iron cage."
   }
 ]; // end EXAM2_PS_DISCRETES
 
@@ -864,7 +864,7 @@ const EXAM2_PS_EXTRA = [
       "Lazarus — appraisal of the situation occurs first and then triggers arousal"
     ],
     ans:2,
-    exp:"The **Schachter-Singer two-factor theory** holds that emotion requires both physiological arousal and a cognitive label; the unexplained arousal was attributed to the biopsy and labeled anxiety, and once a nonemotional cause (the drug) was supplied, the anxiety faded while the arousal persisted, mirroring the classic epinephrine misattribution experiments. James-Lange is tempting because arousal came first, but it predicts the emotion should last as long as the arousal does. In Lazarus's theory, appraisal precedes arousal, the reverse of this sequence."
+    exp:"The **Schachter-Singer two-factor theory** holds that emotion requires both physiological arousal and a cognitive label; the unexplained arousal was attributed to the biopsy and labeled anxiety, and once a nonemotional cause (the drug) was supplied, the anxiety faded while the arousal persisted, mirroring the classic epinephrine misattribution experiments. James-Lange is tempting because arousal came first, but it predicts the emotion should last as long as the arousal does. In Lazarus's theory, appraisal precedes arousal, the reverse of this sequence, and Cannon-Bard predicts the emotion would not depend on how the arousal is explained."
   },
   {
     subj:'psych_soc', id:'e2ps_d_19', type:'discrete', topic:'P/S',
