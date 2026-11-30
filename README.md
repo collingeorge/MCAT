@@ -168,6 +168,9 @@ Copyright (c) 2026 Collin B. George. Source-available, not open source:
 
 Personal and other noncommercial use, sharing and adapting are allowed with credit to Collin B. George and a link to this repository; keep `NOTICE` in every copy. **Commercial use** (selling the app or its content, or building a paid product or service from either) requires a separate written license: contact via [collinbgeorge.com](https://collinbgeorge.com).
 
+## Terms and privacy
+In the app: [Terms of Service](https://mcat.collinbgeorge.com/about.html#terms) · [Privacy Policy](https://mcat.collinbgeorge.com/about.html#privacy) · [License](https://mcat.collinbgeorge.com/about.html#license). Every page links to them in its footer.
+
 ## Citation
 George, C. B. (2026). *MCAT Study App* (Version 2.6). https://github.com/collingeorge/MCAT
 
