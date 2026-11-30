@@ -93,6 +93,25 @@ run(`masteryReview(${t.t})`); r = el('results-body').innerHTML;
 assert(run('masteryLoad().tests.at(-1).answers.filter(a => a.u).length') === 10, 'the 10 unlogged questions are uncertain');
 assert.equal((r.match(/class="missed-item"/g) || []).length, 30); assert.equal((r.match(/✗ Your answer:/g) || []).length, 8);
 
+// ── Like the real exam (the user, 2026-11-30): skip ahead, go back, change an answer, mark, review, then end ──
+run("goHome(); masteryRunSet('cp', 'daily', CP_POOL[0])");
+run('nextPassageQ(); nextPassageQ()');
+assert.equal(run('pq.idx'), 2, 'Next skips a question without an answer');
+assert.match(el('pp-next').innerHTML, /← Previous[\s\S]*⚑ Mark[\s\S]*Review[\s\S]*Next →/, 'Previous, Mark, Review and Next on every question');
+run('finishPassageAnswer(pq.views[2].ans)');
+run('miniGo(0)'); assert.equal(run('pq.idx'), 0, 'a number or Previous goes back');
+run('finishPassageAnswer((pq.views[0].ans + 1) % pq.views[0].choices.length); finishPassageAnswer(pq.views[0].ans)');
+assert.equal(run('pq.results[0].right'), true, 'an answer can be changed until the end');
+run('miniMark()'); assert.equal(run('!!pq.mini.marked[0]'), true, 'marked for review');
+run('miniGo(2)'); assert.equal(run('pq.answered'), true, 'a returned-to answer shows again');
+run('miniGo(pq.views.length - 1); nextPassageQ()');
+const rv = el('pp-question-box').innerHTML;
+assert.match(rv, /2 answered · <b>28 unanswered<\/b> · 1 marked/, 'after the last question, Review counts answered, unanswered and marked');
+assert.equal((rv.match(/class="nav-cell[^"]*"/g) || []).length - 3, 30, 'a number for every question');
+run('miniEnd()'); assert.equal(run('pq.mini.completed'), false, 'ending with questions unanswered takes a second tap');
+run('miniEnd()'); assert.equal(run('pq.mini.completed'), true, 'the second tap ends it');
+assert.equal(run('pq.results.length'), 30); assert.equal(run('pq.results.filter(r => r.chosen != null).length'), 2); assert.equal(run('pq.results.filter(r => r.right).length'), 2, 'skipped questions score as unanswered');
+
 // ── Synced rows are checked ──
 const bad = run(`JSON.stringify(masteryNormalize({ tests: [{ subj: 'cp', day: '${today}', t: 5, kind: 'daily', correct: 1, total: 30, pct: 3, scaled: 118, setId: '<b>', answered: 99, answers: [{ qid: '<img>', chosen: 1, right: true }], notReached: { '<x>': 2 } }] }).tests[0])`);
 assert(!/setId|answers|answered|notReached/.test(bad), 'bad review fields are dropped: ' + bad);
