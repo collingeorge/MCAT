@@ -3225,8 +3225,12 @@ function showAbout() {
       <h2>Score estimates</h2>
       <p>Scaled scores, totals and percentiles in this app are <b>study estimates, not predictions</b> of an official MCAT score. The AAMC converts raw scores separately for each test form, and this app's questions are not AAMC questions. Percentile ranks use the AAMC tables in effect May 1, 2026 – April 30, 2027 (${link('https://www.aamc.org/services/mcat-admissions-officers/resources/percentile-ranks', 'source')}). Use AAMC scored practice exams as a standardized practice benchmark; they do not guarantee a test-day score.</p>
 
-      <h2>Privacy</h2>
-      <p>Guest progress stays in this browser. Optional accounts use Supabase Auth for email/password authentication and store signed-in progress with Supabase so it can be restored on other devices. The app does not store your password. When you create an account, set a new password, or sign in, the app checks the password against known data breaches: only the first 5 characters of the password's SHA-1 hash are sent to HaveIBeenPwned (api.pwnedpasswords.com), and nothing else. The password and its full hash never leave your device. There are no analytics, ads or tracking cookies. Check the cloud save status before closing the app; offline changes remain on the device until successfully synced. Reset all progress clears the active study copy and queues that cleared copy for cloud sync when signed in. Clearing browser storage alone does not delete cloud data. To delete your account and cloud data, sign in and use <b>Delete my account and cloud data</b> in the account panel; it is self-service, permanent and immediate. Do not put passwords or private study records in public GitHub issues.</p>
+      <h2 id="terms">Terms of Service</h2>
+      <p>By using MCAT Study App you agree to these terms. The app is free for personal, educational study. Do not use it to break the law, to attack or overload the service, or to access anyone else's account or data. Accounts are optional; keep your password private, and you are responsible for activity under your account. Accounts that abuse the service may be suspended or removed.</p>
+      <p>The app is a study aid only: it is not medical advice, it is not affiliated with the AAMC, its content may contain errors, and its scores are estimates, not predictions. It is provided "as is", without warranties of any kind. To the fullest extent the law allows, Collin B. George is not liable for any loss or damage arising from use of the app, including exam results. Use of the software and content is governed by the licenses below; commercial use needs a separate written license. These terms may change; the date at the bottom of this page shows the latest version, and continued use means you accept it. Questions: ${link('https://collinbgeorge.com', 'collinbgeorge.com')}.</p>
+
+      <h2 id="privacy">Privacy Policy</h2>
+      <p>Guest progress stays in this browser. Optional accounts use Supabase Auth for email/password authentication and store signed-in progress with Supabase so it can be restored on other devices. The app does not store your password. When you create an account, set a new password, or sign in, the app checks the password against known data breaches: only the first 5 characters of the password's SHA-1 hash are sent to HaveIBeenPwned (api.pwnedpasswords.com), and nothing else. The password and its full hash never leave your device. There are no analytics, ads or tracking cookies, and your data is never sold or shared for advertising. Check the cloud save status before closing the app; offline changes remain on the device until successfully synced. Reset all progress clears the active study copy and queues that cleared copy for cloud sync when signed in. Clearing browser storage alone does not delete cloud data. To delete your account and cloud data, sign in and use <b>Delete my account and cloud data</b> in the account panel; it is self-service, permanent and immediate. Do not put passwords or private study records in public GitHub issues.</p>
       <p>The site is hosted on GitHub Pages. Like any web host, GitHub may log basic technical information such as IP addresses under the ${link('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'GitHub Privacy Statement')}. Visits to mcat.collinbgeorge.com also pass through Cloudflare, which adds the site's security headers and keeps standard request logs such as IP address and requested URL.</p>
 
       <h2>Sources &amp; credits</h2>
@@ -3236,12 +3240,15 @@ function showAbout() {
         <li><b>Percentile ranks and section content shares</b> are taken from published AAMC information, credited above.</li>
       </ul>
 
-      <h2>License</h2>
+      <h2 id="license">License</h2>
       <p>The app's software is licensed under ${link('https://polyformproject.org/licenses/noncommercial/1.0.0', 'PolyForm Noncommercial 1.0.0')} and its study content under ${link('https://creativecommons.org/licenses/by-nc/4.0/', 'Creative Commons BY-NC 4.0')}. You may use, share and adapt them for noncommercial purposes with credit to Collin B. George. Commercial use needs a separate written license.</p>
 
-      <p class="muted-note">Version 2.7 · Last updated October 2026</p>
+      <p class="muted-note">Terms of Service, Privacy Policy and License last updated November 30, 2026.</p>
     </div>
     <div class="btn-row"><button class="new-quiz-btn secondary" data-click="goHome()">Home</button></div>`;
+  // Footer links open about.html#terms, #privacy or #license: show that section.
+  const section = (location.hash || '').slice(1);
+  if (['terms', 'privacy', 'license'].includes(section)) setTimeout(() => { const el = document.getElementById(section); if (el) el.scrollIntoView(); }, 0);
 }
 
 // ════════════════════════════════════════════════════════════════
