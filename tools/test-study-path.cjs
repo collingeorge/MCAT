@@ -118,7 +118,8 @@ assert.equal(run('masteryLoad().days[localDay()].prac'), undefined, 'passage ans
   run('teachStep(0)'); // replaying a lesson on the same card never counts twice
   run('goHome()');
   // Cards 20/20 with lessons still open: Continue (finishes the lessons) and Another set, as on the flashcards.
-  run(`(() => { const m = masteryLoad(); const row = masteryDayRow(m, 'cp'); row.lessonsN = 0; row.lessonIds = []; masterySave(m); })()`);
+  // (Continue's new card above counted beyond the set: back to exactly the set.)
+  run(`(() => { const m = masteryLoad(); const row = masteryDayRow(m, 'cp'); row.lessonsN = 0; row.lessonIds = []; row.guidedT = Object.fromEntries(masteryPlanNow().steps.find(s=>s.id==='guided').topics.map(x => [x.code, x.need])); masterySave(m); })()`);
   run('renderHome()'); { const html = el('today-plan').innerHTML, gi = html.indexOf('Guided Practice Exam cards'), gs = html.slice(gi, html.indexOf('</li>', gi));
     assert.match(gs, /20 \/ 20 cards · 0 \/ 20 lessons/); assert.match(gs, /class="new-quiz-btn today-start" data-click="startMasteryGuided\(\)">Continue</, 'Continue stays the primary button');
     assert.match(gs, /data-click="startMasteryGuided\(true\)">Another set \(20\)</, 'Another set (20) beside it'); assert.doesNotMatch(gs, /more done today/, 'nothing beyond the set yet'); }
