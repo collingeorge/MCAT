@@ -1,0 +1,18 @@
+Required Notice: Copyright (c) 2026 Collin B. George (https://collinbgeorge.com)
+
+MCAT Study App (https://mcat.collinbgeorge.com) — source: https://github.com/collingeorge/MCAT
+
+The software is licensed under the PolyForm Noncommercial License 1.0.0, and the study content under
+CC BY-NC 4.0 (see LICENSE and LICENSE-CONTENT). Any copy, fork or modified version must keep this
+NOTICE and credit Collin B. George as the original author, with a link to the source above.
+
+Commercial use is not permitted under either license. For a commercial license, contact the
+copyright holder through https://collinbgeorge.com.
+
+Third-party material:
+- vendor/supabase-js: Supabase JavaScript client, MIT License, (c) Supabase, Inc. and contributors.
+- Material credited to other sources in DISCLAIMER.md remains subject to its owners' terms.
+
+MCAT is a registered trademark of the Association of American Medical Colleges (AAMC). This app is
+independent and is not affiliated with, endorsed by or sponsored by the AAMC. It contains no AAMC
+questions or text.
