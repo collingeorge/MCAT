@@ -828,7 +828,7 @@ function studyFlags() {
 const UNSEEN_NEED = 2;
 function unseenChecks() {
   const rows = store.get(KEYS.unseenChecks, []);
-  return (Array.isArray(rows) ? rows : []).filter(r => r && MASTERY.order.includes(r.subj) && typeof r.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.day)
+  return (Array.isArray(rows) ? rows : []).filter(r => r && Number.isInteger(r.t) && r.t > 0 && MASTERY.order.includes(r.subj) && typeof r.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.day)
     && typeof r.source === 'string' && r.source.length <= 60 && Number.isInteger(r.n) && r.n > 0 && r.n <= 300 && Number.isInteger(r.c) && r.c >= 0 && r.c <= r.n);
 }
 const unseenScaled = r => (typeof rawToScaled === 'function' ? rawToScaled(r.c / r.n * 100) : null);

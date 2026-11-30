@@ -1,6 +1,13 @@
 /* Static HTML page routes. No answers or personal study data are put in URLs. */
 (() => {
   'use strict';
+  // Clickjacking fallback (2026-11-29 security review): the proxy sends frame protection; if another site still
+  // embeds the app, hide it so no click can be redirected.
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.documentElement) {
+    let framed = true;
+    try { framed = window.top !== window.self; } catch (e) { /* a cross-origin parent: framed */ }
+    if (framed) document.documentElement.hidden = true;
+  }
   if (typeof history === 'undefined' || !location.pathname) return;
   const titles = {index:'Overview',exams:'Full-length exams',aamc:'AAMC Prep',flprep:'AAMC Prep · Practice Exam cards','score-report':'Score report',about:'About & sources','recall-session':'Flashcard session','passage-session':'Passage session','exam-session':'Exam session',results:'Session results','exam-results':'Exam results'};
   // passages.html (the removed Passages tab) and recall.html have no route: old links open Overview.
