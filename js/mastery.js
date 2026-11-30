@@ -590,9 +590,18 @@ function masteryDeck(s, kind) {
 // Studied in this deck: answered at least once, and since the deck's restart if it was restarted.
 const masteryDeckFrom = (m, s, kind) => (m && m.deckFrom && m.deckFrom[s + ':' + kind]) || 0;
 const masteryStudiedSince = (r, from) => !!(r && r.seen && (!from || r.last >= from));
+// The deck's bank loads on demand (the user, 2026-11-30: the guided line was missing before the Practice Exam cards
+// had been opened): TODAY starts the load once and draws the line when it arrives.
+const masteryDeckLoads = {};
 function masteryDeckHtml(s, kind, noun) {
   const deck = masteryDeck(s, kind);
-  if (!deck || !deck.length) return '';
+  if (!deck) {
+    const bank = kind === 'guided' ? (s === 'cp' ? 'fl' : null) : MASTERY_TEST_CARDS.includes(s) ? 'cpt' : null;
+    if (!bank || typeof withBank !== 'function') return '';
+    if (!masteryDeckLoads[bank]) { masteryDeckLoads[bank] = true; withBank(bank, () => { if (typeof renderHome === 'function') renderHome(); }); }
+    return '<p class="deck-count muted-note">Counting the deck…</p>';
+  }
+  if (!deck.length) return '';
   const from = masteryDeckFrom(masteryLoad(), s, kind);
   const mem = typeof loadMem === 'function' ? loadMem() : {}, done = deck.filter(q => masteryStudiedSince(mem[q.id], from)).length;
   // Today (the user, 2026-11-30: show the deck total and how many were done today): each card answered today, once.
