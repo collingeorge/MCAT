@@ -27,7 +27,7 @@ A patient with severe hyponatremia (Na⁺ = 118 mEq/L) is given 3% saline at a c
         "77 mOsm/L — 0.154 mol/L NaCl shared between its 2 ions"
       ],
       ans:1,
-      exp:"0.9% NaCl = 9 g/L; 9 ÷ 58.5 g/mol = 0.154 mol/L, and each NaCl gives 2 particles (Na⁺ + Cl⁻), so osmolarity = 2 × 154 = 308 mOsm/L. Answering 154 mOsm/L forgets the van't Hoff factor. The ideal value of 308 is slightly above plasma (285–295 mOsm/kg) because NaCl's osmotic coefficient is <1 (effective ≈ 286 mOsm/kg), which is why normal saline is still classified as isotonic."
+      exp:"0.9% NaCl = 9 g/L; 9 ÷ 58.5 g/mol = 0.154 mol/L, and each NaCl gives 2 particles (Na⁺ + Cl⁻), so osmolarity = 2 × 154 = 308 mOsm/L. Answering 154 mOsm/L forgets the van't Hoff factor, 462 uses i = 3 (that is CaCl₂), and 77 divides by 2 instead of multiplying. The ideal value of 308 is slightly above plasma (285–295 mOsm/kg) because NaCl's osmotic coefficient is <1 (effective ≈ 286 mOsm/kg), which is why normal saline is still classified as isotonic."
     },
     {
       q:"Using the plasma osmolality formula, calculate Posm for a patient with Na⁺ = 140 mEq/L, glucose = 90 mg/dL, BUN = 14 mg/dL:",
@@ -38,7 +38,7 @@ A patient with severe hyponatremia (Na⁺ = 118 mEq/L) is given 3% saline at a c
         "Posm = 140/2 + 90/18 + 14/2.8 = 80 mOsm/kg"
       ],
       ans:0,
-      exp:"Posm = 2[Na⁺] + glucose/18 + BUN/2.8 = 2(140) + 90/18 + 14/2.8 = 280 + 5 + 5 = 290 mOsm/kg. Normal range 285-295 → this patient is normal. The factor 18 converts glucose from mg/dL to mOsm (MW of glucose = 180 g/mol; 90 mg/dL ÷ 18 = 5 mOsm/kg). The factor 2.8 converts BUN to mOsm (MW of urea = 28 g/mol; 14 mg/dL ÷ 2.8 = 5 mOsm/kg). Forgetting to double Na⁺ (it stands in for its accompanying anions) is the most common error. In hyperglycemia, each 100 mg/dL rise in glucose adds ~5.5 mOsm/kg and draws water out of cells, lowering measured Na⁺ by ~1.6 mEq/L (translocational hyponatremia)."
+      exp:"Posm = 2[Na⁺] + glucose/18 + BUN/2.8 = 2(140) + 90/18 + 14/2.8 = 280 + 5 + 5 = 290 mOsm/kg. Normal range 285-295 → this patient is normal. The factor 18 converts glucose from mg/dL to mOsm (MW of glucose = 180 g/mol; 90 mg/dL ÷ 18 = 5 mOsm/kg). The factor 2.8 converts BUN to mOsm (MW of urea = 28 g/mol; 14 mg/dL ÷ 2.8 = 5 mOsm/kg). Forgetting to double Na⁺ (it stands in for its accompanying anions) is the most common error; adding the raw values (244, 384) skips the ÷18 and ÷2.8 conversions, and halving Na⁺ (80) is backwards. In hyperglycemia, each 100 mg/dL rise in glucose adds ~5.5 mOsm/kg and draws water out of cells, lowering measured Na⁺ by ~1.6 mEq/L (translocational hyponatremia)."
     },
     {
       subj:'biology',
@@ -50,7 +50,7 @@ A patient with severe hyponatremia (Na⁺ = 118 mEq/L) is given 3% saline at a c
         "Overshoot hypernatremia triggers complement-mediated destruction of oligodendrocytes"
       ],
       ans:1,
-      exp:"In chronic hyponatremia (>48 h), brain cells export organic osmolytes (glutamine, taurine, myo-inositol) to avoid swelling; when plasma osmolality is raised quickly, they cannot re-accumulate these osmolytes fast enough, so water leaves the cells and they shrink, injuring oligodendrocytes and myelin, especially in the pons (central pontine myelinolysis). The cerebral edema choice describes the opposite water shift, which is the danger of untreated hyponatremia or of correcting hypernatremia too fast. This is why chronic hyponatremia is corrected by no more than ~8–10 mEq/L per 24 h."
+      exp:"In chronic hyponatremia (>48 h), brain cells export organic osmolytes (glutamine, taurine, myo-inositol) to avoid swelling; when plasma osmolality is raised quickly, they cannot re-accumulate these osmolytes fast enough, so water leaves the cells and they shrink, injuring oligodendrocytes and myelin, especially in the pons (central pontine myelinolysis). The cerebral edema choice describes the opposite water shift, which is the danger of untreated hyponatremia or of correcting hypernatremia too fast. Na⁺ is not directly toxic to myelin, and complement-mediated destruction of oligodendrocytes is not the mechanism. This is why chronic hyponatremia is corrected by no more than ~8–10 mEq/L per 24 h."
     },
     {
       subj:'biochemistry',
@@ -62,7 +62,7 @@ A patient with severe hyponatremia (Na⁺ = 118 mEq/L) is given 3% saline at a c
         "The liver converts it to glucose, so LR is a primary treatment for hypoglycemia"
       ],
       ans:1,
-      exp:"Infused lactate is taken up mainly by the liver and oxidized or used for gluconeogenesis; each lactate⁻ metabolized consumes one H⁺, which is equivalent to generating one HCO₃⁻, so LR is mildly alkalinizing. Lactate itself is a very weak base (pKa of lactic acid 3.9) and does not buffer plasma directly, so the effect depends on hepatic metabolism and is lost in severe liver failure or shock, when lactate accumulates. This is also why LR causes less hyperchloremic acidosis than large volumes of normal saline."
+      exp:"Infused lactate is taken up mainly by the liver and oxidized or used for gluconeogenesis; each lactate⁻ metabolized consumes one H⁺, which is equivalent to generating one HCO₃⁻, so LR is mildly alkalinizing. Lactate itself is a very weak base (pKa of lactic acid 3.9) and does not buffer plasma directly, so the effect depends on hepatic metabolism and is lost in severe liver failure or shock, when lactate accumulates. This is also why LR causes less hyperchloremic acidosis than large volumes of normal saline. Lactate is metabolized, not excreted unchanged, and LR contains no glucose, so it is not a treatment for hypoglycemia."
     }
   ]
 },
@@ -93,7 +93,7 @@ Gadolinium contrast agents shorten T1 of adjacent protons by providing magnetic 
         "It halves, because a stronger field slows proton precession"
       ],
       ans:1,
-      exp:"Larmor frequency ω₀ = γB₀. Since γ is a physical constant for ¹H (42.58 MHz/T), ω₀ is directly proportional to B₀. 1.5T: ω₀ = 42.58 × 1.5 = 63.87 MHz. 3.0T: ω₀ = 42.58 × 3.0 = 127.74 MHz. Doubling B₀ doubles ω₀. This has important consequences: (1) Higher SNR at higher field (more protons align, stronger signal); (2) The RF pulse must be tuned to the new Larmor frequency; (3) Specific absorption rate (tissue heating from RF) increases with B₀²; (4) Susceptibility artifacts worsen at higher field."
+      exp:"Larmor frequency ω₀ = γB₀. Since γ is a physical constant for ¹H (42.58 MHz/T), ω₀ is directly proportional to B₀. 1.5T: ω₀ = 42.58 × 1.5 = 63.87 MHz. 3.0T: ω₀ = 42.58 × 3.0 = 127.74 MHz. Doubling B₀ doubles ω₀. The Larmor frequency depends on field strength, not tissue type; it does not scale as √B₀, and a stronger field speeds precession rather than slowing it. This has important consequences: (1) Higher SNR at higher field (more protons align, stronger signal); (2) The RF pulse must be tuned to the new Larmor frequency; (3) Specific absorption rate (tissue heating from RF) increases with B₀²; (4) Susceptibility artifacts worsen at higher field."
     },
     {
       q:"A T2-weighted brain MRI shows a bright lesion in the white matter of a patient with multiple sclerosis. What does T2 signal brightness indicate about this lesion?",
@@ -104,7 +104,7 @@ Gadolinium contrast agents shorten T1 of adjacent protons by providing magnetic 
         "Calcification, which raises proton density and therefore T2 signal"
       ],
       ans:1,
-      exp:"T2-weighted images: tissues with long T2 appear bright. Normal white matter has relatively short T2 (~70 ms at 3T) because myelin creates a structured, restricted water environment (promotes rapid dephasing). MS plaques: (1) Demyelination removes the hydrophobic myelin sheath → more free water in the lesion; (2) Inflammation brings additional extracellular water; (3) Free water has longer T2 → appears bright on T2-WI. This is why T2-WI is the primary sequence for detecting MS plaques, cerebral edema, and most white matter pathology — water content is the dominant contrast mechanism. T1 hypointensity ('black holes') reflects irreversible axonal damage in chronic lesions."
+      exp:"T2-weighted images: tissues with long T2 appear bright. Normal white matter has relatively short T2 (~70 ms at 3T) because myelin creates a structured, restricted water environment (promotes rapid dephasing). MS plaques: (1) Demyelination removes the hydrophobic myelin sheath → more free water in the lesion; (2) Inflammation brings additional extracellular water; (3) Free water has longer T2 → appears bright on T2-WI. This is why T2-WI is the primary sequence for detecting MS plaques, cerebral edema, and most white matter pathology — water content is the dominant contrast mechanism. T1 hypointensity ('black holes') reflects irreversible axonal damage in chronic lesions. Myelin loss lengthens, not shortens, T2; gadolinium is a T1 agent that shortens T1; and calcification usually looks dark, not bright, on T2."
     },
     {
       subj:'biology',
@@ -127,7 +127,7 @@ Gadolinium contrast agents shorten T1 of adjacent protons by providing magnetic 
         "The choroid plexus secretes paramagnetic solutes into CSF that slow relaxation"
       ],
       ans:1,
-      exp:"Paramagnetic species shorten, not lengthen, relaxation times (that is how gadolinium works). Relaxation time determinants:T1 and T2 depend critically on molecular motion. Bulk water (CSF, free water): molecules tumble very rapidly → motional narrowing → T1 is long (rapid tumbling is inefficient at Larmor frequency for energy transfer to lattice) AND T2 is long (rapid tumbling averages out local field variations → slow dephasing). Structured water (bound to macromolecules, myelin): restricted motion → T1 shorter, T2 very short. Intermediate: brain parenchyma with mixed free and structured water → intermediate T1, T2. This is why CSF is the brightest structure on T2-WI, darkest on T1-WI (very long T1 means slow recovery → less signal with short TR). FLAIR (Fluid Attenuated Inversion Recovery) nulls CSF signal to reveal periventricular lesions."
+      exp:"Paramagnetic species shorten, not lengthen, relaxation times (that is how gadolinium works). Relaxation time determinants: T1 and T2 depend critically on molecular motion. Bulk water (CSF, free water): molecules tumble very rapidly → motional narrowing → T1 is long (rapid tumbling is inefficient at Larmor frequency for energy transfer to lattice) AND T2 is long (rapid tumbling averages out local field variations → slow dephasing). Structured water (bound to macromolecules, myelin): restricted motion → T1 shorter, T2 very short. Intermediate: brain parenchyma with mixed free and structured water → intermediate T1, T2. This is why CSF is the brightest structure on T2-WI, darkest on T1-WI (very long T1 means slow recovery → less signal with short TR). FLAIR (Fluid Attenuated Inversion Recovery) nulls CSF signal to reveal periventricular lesions. CSF has a high, not low, proton density, and the choroid plexus does not secrete paramagnetic solutes."
     }
   ]
 },
@@ -158,7 +158,7 @@ Chiral separation techniques (chiral HPLC, asymmetric synthesis) and chiral swit
         "Substituents are ranked by the total molecular weight of each whole group"
       ],
       ans:1,
-      exp:"CIP rules rank substituents by the atomic number of the atom bonded directly to the stereocenter; ties are broken by moving outward and comparing the sets of attached atoms at the first point of difference, with multiply bonded atoms duplicated (C=O counts as C bonded to two O's). With priority 4 pointing away, 1→2→3 clockwise = R and counterclockwise = S. For example, at the α-carbon of L-alanine the order is –NH₂ > –COOH > –CH₃ > –H, which makes L-alanine S; ranking by whole-group mass is a common error, because only the first point of difference in atomic number matters."
+      exp:"CIP rules rank substituents by the atomic number of the atom bonded directly to the stereocenter; ties are broken by moving outward and comparing the sets of attached atoms at the first point of difference, with multiply bonded atoms duplicated (C=O counts as C bonded to two O's). With priority 4 pointing away, 1→2→3 clockwise = R and counterclockwise = S. For example, at the α-carbon of L-alanine the order is –NH₂ > –COOH > –CH₃ > –H, which makes L-alanine S; ranking by whole-group mass is a common error, because only the first point of difference in atomic number matters. Alphabetical order and the number of bonds to the stereocenter play no part in CIP ranking."
     },
     {
       q:"Why is selling pure S-ibuprofen rather than the racemate unlikely to improve clinical outcomes?",
@@ -169,7 +169,7 @@ Chiral separation techniques (chiral HPLC, asymmetric synthesis) and chiral swit
         "Pure S-ibuprofen is absorbed more slowly than the racemate, delaying pain relief"
       ],
       ans:1,
-      exp:"The R→S in vivo conversion (unidirectional chiral inversion via an acyl-CoA thioester) means that racemic ibuprofen is a prodrug for S-ibuprofen: you administer 50% S (immediately active) + 50% R (converted to S in liver) → effective S-ibuprofen concentration is nearly as high from the racemate as from pure S-ibuprofen. Unlike naproxen (where R-enantiomer is toxic and no racemization occurs, making chiral switch clinically necessary), the ibuprofen R-enantiomer is non-toxic and is pharmacologically converted to the active form. The chiral switch to S-ibuprofen (dexibuprofen) is commercially available but provides minimal clinical advantage. This contrasts with drugs where the 'wrong' enantiomer is toxic and does not racemize."
+      exp:"The R→S in vivo conversion (unidirectional chiral inversion via an acyl-CoA thioester) means that racemic ibuprofen is a prodrug for S-ibuprofen: you administer 50% S (immediately active) + 50% R (converted to S in liver) → effective S-ibuprofen concentration is nearly as high from the racemate as from pure S-ibuprofen. Unlike naproxen (where R-enantiomer is toxic and no racemization occurs, making chiral switch clinically necessary), the ibuprofen R-enantiomer is non-toxic and is pharmacologically converted to the active form. The chiral switch to S-ibuprofen (dexibuprofen) is commercially available but provides minimal clinical advantage. This contrasts with drugs where the 'wrong' enantiomer is toxic and does not racemize. R-ibuprofen has no COX activity of its own, the inversion runs R→S only (the single enantiomer does not racemize before absorption), and nothing in the passage suggests slower absorption of pure S-ibuprofen."
     },
     {
       q:"Thalidomide undergoes in vivo racemization via enolization. Giving only the R-enantiomer to pregnant women would not prevent teratogenicity because of this racemization. What structural feature enables thalidomide's chiral center to racemize under physiological conditions?",
@@ -180,7 +180,7 @@ Chiral separation techniques (chiral HPLC, asymmetric synthesis) and chiral swit
         "An adjacent aromatic ring stabilizes a planar carbocation formed at the stereocenter"
       ],
       ans:1,
-      exp:"Thalidomide's chiral center is C3 of the glutarimide ring: it is α to a glutarimide C=O and bonded to the electron-withdrawing phthalimide nitrogen, so its C–H is unusually acidic. At physiological pH, removal of this proton gives a planar sp² enolate that is reprotonated equally from either face, producing the racemate; amino-acid α-carbons racemize by the same deprotonation route. A carbocation route is implausible because loss of hydride is not favorable, and because thalidomide racemizes quickly, giving a single enantiomer offers no therapeutic benefit."
+      exp:"Thalidomide's chiral center is C3 of the glutarimide ring: it is α to a glutarimide C=O and bonded to the electron-withdrawing phthalimide nitrogen, so its C–H is unusually acidic. At physiological pH, removal of this proton gives a planar sp² enolate that is reprotonated equally from either face, producing the racemate; amino-acid α-carbons racemize by the same deprotonation route. A carbocation route is implausible because loss of hydride is not favorable, and because thalidomide racemizes quickly, giving a single enantiomer offers no therapeutic benefit. Thalidomide has no tertiary amine or disulfide at its stereocenter."
     },
     {
       q:"Two enantiomers have identical melting points and solubilities. A pharmacologist claims she can distinguish them without using polarimetry. Which method could accomplish this?",
@@ -233,7 +233,7 @@ A third resistance mechanism involved downregulation of the reduced folate carri
         "Excess DHFR diverts MTX away from thymidylate synthase, its main lethal target"
       ],
       ans:1,
-      exp:"Resistance by gene amplification: Total Vmax = 20 × Vmax_per_molecule. MTX at a given concentration inhibits a fixed fraction of all DHFR molecules. If MTX inhibits 95% of DHFR → 5% remains active → total active enzyme = 0.05 × 20 × Vmax = 1 × Vmax (same as uninhibited wild-type). The cell therefore maintains approximately wild-type DHFR activity despite near-saturating MTX. This is a quantitative resistance mechanism: more enzyme molecules means more MTX required for equivalent inhibition (and because MTX binds so tightly, the extra enzyme also binds up much of the intracellular drug). The passage states that Km and Vmax per molecule are unchanged, which rules out altered kinetics. DHFR amplification is a well-documented clinical resistance mechanism in MTX-treated cancers (especially ALL and osteosarcoma), detectable by FISH or comparative genomic hybridization."
+      exp:"Resistance by gene amplification: Total Vmax = 20 × Vmax_per_molecule. MTX at a given concentration inhibits a fixed fraction of all DHFR molecules. If MTX inhibits 95% of DHFR → 5% remains active → total active enzyme = 0.05 × 20 × Vmax = 1 × Vmax (same as uninhibited wild-type). The cell therefore maintains approximately wild-type DHFR activity despite near-saturating MTX. This is a quantitative resistance mechanism: more enzyme molecules means more MTX required for equivalent inhibition (and because MTX binds so tightly, the extra enzyme also binds up much of the intracellular drug). The passage states that Km and Vmax per molecule are unchanged, which rules out altered kinetics. Overexpression does not change MTX affinity (Ki is unchanged), and DHFR itself is MTX's lethal target, so the extra enzyme does not divert drug from thymidylate synthase. DHFR amplification is a well-documented clinical resistance mechanism in MTX-treated cancers (especially ALL and osteosarcoma), detectable by FISH or comparative genomic hybridization."
     },
     {
       q:"The Phe31→Ile DHFR mutation reduces MTX affinity 500-fold (Ki_mutant = 5 nM) but increases Km for DHF from 5.0 to 12 μM. This trade-off illustrates which principle?",
@@ -244,7 +244,7 @@ A third resistance mechanism involved downregulation of the reduced folate carri
         "Competitive exclusion: Ile fills the active site more tightly and blocks both ligands"
       ],
       ans:1,
-      exp:"This is a classic structure-activity trade-off. Phe31 makes van der Waals contact with the pteridine ring of BOTH MTX and DHF (they share structural similarity — MTX is a DHF analog). Mutating Phe31→Ile (smaller, less aromatic) disrupts these hydrophobic contacts: (1) MTX binding drops 500-fold (Ki 0.01→5 nM) — resistance; (2) DHF affinity also decreases (Km 5→12 μM) — fitness cost. The mutant enzyme is resistant but less catalytically efficient. This explains why resistance mutations in drug targets are often 'costly' and may revert when drug pressure is removed. The trade-off between drug resistance and enzymatic fitness is a fundamental concept in evolutionary pharmacology."
+      exp:"This is a classic structure-activity trade-off. Phe31 makes van der Waals contact with the pteridine ring of BOTH MTX and DHF (they share structural similarity — MTX is a DHF analog). Mutating Phe31→Ile (smaller, less aromatic) disrupts these hydrophobic contacts: (1) MTX binding drops 500-fold (Ki 0.01→5 nM) — resistance; (2) DHF affinity also decreases (Km 5→12 μM) — fitness cost. The mutant enzyme is resistant but less catalytically efficient. This explains why resistance mutations in drug targets are often 'costly' and may revert when drug pressure is removed. The trade-off between drug resistance and enzymatic fitness is a fundamental concept in evolutionary pharmacology. This is one active-site substitution, not random mutation that improves specificity or a distant allosteric change, and Ile does not bind both ligands more tightly (Km rose, so DHF binding got weaker)."
     },
     {
       q:"The third resistance mechanism involves downregulation of RFC, the MTX importer, reducing intracellular [MTX] 10-fold. If intracellular [MTX] drops from 0.12 nM to 0.012 nM, what is the new apparent Km (Ki = 0.01 nM, Km = 5.0 μM)?",
@@ -255,7 +255,7 @@ A third resistance mechanism involved downregulation of the reduced folate carri
         "Apparent Km = 5.0/10 = 0.5 μM — reduced by same factor as [MTX]"
       ],
       ans:0,
-      exp:"Apparent Km = Km(1 + [I]/Ki) = 5.0(1 + 0.012/0.01) = 5.0(1 + 1.2) = 5.0 × 2.2 = 11 μM. Compare to 65 μM with [I] = 0.12 nM. Reducing intracellular [MTX] 10-fold dramatically reduces apparent Km (11 vs 65 μM) → DHFR function is much less impaired → THF production restored → resistance. Simply dividing Km by 10 is wrong because [I] enters the formula inside (1 + [I]/Ki). This shows that pharmacokinetic resistance (less drug reaching the target) can confer resistance even when the drug-target interaction is unchanged. Reduced RFC-mediated uptake is a well-documented MTX resistance mechanism; upregulated ABC efflux pumps (MRPs, BCRP) lower intracellular MTX by the same principle."
+      exp:"Apparent Km = Km(1 + [I]/Ki) = 5.0(1 + 0.012/0.01) = 5.0(1 + 1.2) = 5.0 × 2.2 = 11 μM. Compare to 65 μM with [I] = 0.12 nM. Reducing intracellular [MTX] 10-fold dramatically reduces apparent Km (11 vs 65 μM) → DHFR function is much less impaired → THF production restored → resistance. Simply dividing Km by 10 is wrong because [I] enters the formula inside (1 + [I]/Ki). This shows that pharmacokinetic resistance (less drug reaching the target) can confer resistance even when the drug-target interaction is unchanged. Reduced RFC-mediated uptake is a well-documented MTX resistance mechanism; upregulated ABC efflux pumps (MRPs, BCRP) lower intracellular MTX by the same principle. Dropping the '1 +' term (6 μM) or keeping the old 65 μM ignores the lower [MTX]."
     }
   ]
 },
@@ -286,7 +286,7 @@ At high altitude (Denver, 1,600 m, Patm = 630 mmHg), healthy individuals have PA
         "45.6 mmHg, from a PAO₂ of 0.21(760) − 52 = 107.6 mmHg"
       ],
       ans:1,
-      exp:"Must use the patient's actual PaCO₂ to calculate their PAO₂: PAO₂ = FiO₂(Patm−PH₂O) − PaCO₂/RQ = 0.21(760−47) − 52/0.8 = 0.21(713) − 65 = 149.7 − 65 = 84.7 mmHg. A-a gradient = PAO₂ − PaO₂ = 84.7 − 62 = 22.7 mmHg. This is elevated (normal <15 mmHg for a 45-year-old), indicating an intrinsic lung problem (V/Q mismatch, diffusion impairment, shunt) rather than pure hypoventilation. If A-a gradient were normal, hypoxia would be explained by hypoventilation alone (elevated PaCO₂ displacing O₂ in alveoli)."
+      exp:"Must use the patient's actual PaCO₂ to calculate their PAO₂: PAO₂ = FiO₂(Patm−PH₂O) − PaCO₂/RQ = 0.21(760−47) − 52/0.8 = 0.21(713) − 65 = 149.7 − 65 = 84.7 mmHg. A-a gradient = PAO₂ − PaO₂ = 84.7 − 62 = 22.7 mmHg. This is elevated (normal <15 mmHg for a 45-year-old), indicating an intrinsic lung problem (V/Q mismatch, diffusion impairment, shunt) rather than pure hypoventilation. If A-a gradient were normal, hypoxia would be explained by hypoventilation alone (elevated PaCO₂ displacing O₂ in alveoli). Using the textbook PAO₂ of 99.7 (37.7) ignores her PaCO₂ of 52, 12 is just a PaCO₂ difference, and 0.21(760) − 52 (45.6) skips water vapor pressure and the RQ."
     },
     {
       q:"The patient's ABG shows pH 7.30, PaCO₂ 52 mmHg, HCO₃⁻ 25 mEq/L. What acid-base disorder does this represent?",
@@ -297,7 +297,7 @@ At high altitude (Denver, 1,600 m, Patm = 630 mmHg), healthy individuals have PA
         "Compensated respiratory alkalosis, because HCO₃⁻ is within the normal range"
       ],
       ans:1,
-      exp:"Primary disorder: pH 7.30 (acidosis); PaCO₂ = 52 mmHg (elevated) → respiratory acidosis. Compensation check: Acute respiratory acidosis: HCO₃⁻ rises 1 mEq/L per 10 mmHg rise in PaCO₂. ΔPaCO₂ = 52 − 40 = 12 mmHg → expected ΔHCO₃⁻ = 1.2 mEq/L → expected HCO₃⁻ = 24 + 1.2 = 25.2 mEq/L. Actual = 25 mEq/L ✓ → appropriate acute compensation. If chronic: expected ΔHCO₃⁻ = 3.5 × 1.2 = 4.2 → HCO₃⁻ ≈ 28 mEq/L. The near-normal HCO₃⁻ confirms this is acute respiratory acidosis, not chronic. Combined with the elevated A-a gradient, this suggests acute cardiopulmonary pathology (e.g., acute exacerbation of COPD, pneumonia)."
+      exp:"Primary disorder: pH 7.30 (acidosis); PaCO₂ = 52 mmHg (elevated) → respiratory acidosis. Compensation check: Acute respiratory acidosis: HCO₃⁻ rises 1 mEq/L per 10 mmHg rise in PaCO₂. ΔPaCO₂ = 52 − 40 = 12 mmHg → expected ΔHCO₃⁻ = 1.2 mEq/L → expected HCO₃⁻ = 24 + 1.2 = 25.2 mEq/L. Actual = 25 mEq/L ✓ → appropriate acute compensation. If chronic: expected ΔHCO₃⁻ = 3.5 × 1.2 = 4.2 → HCO₃⁻ ≈ 28 mEq/L. The near-normal HCO₃⁻ confirms this is acute respiratory acidosis, not chronic. Combined with the elevated A-a gradient, this suggests acute cardiopulmonary pathology (e.g., acute exacerbation of COPD, pneumonia). Metabolic acidosis would need a clearly low HCO₃⁻, a combined disorder would need HCO₃⁻ off the predicted value, and no alkalosis fits a pH of 7.30."
     },
     {
       q:"At Denver altitude (Patm = 630 mmHg), a healthy person's PAO₂ is ~72 mmHg. Over 6 weeks at altitude, the person's red cell mass and hemoglobin rise (14 → 17 g/dL). Which physiological principle best explains this adaptation?",
@@ -308,7 +308,7 @@ At high altitude (Denver, 1,600 m, Patm = 630 mmHg), healthy individuals have PA
         "Cold exposure stimulates marrow erythropoiesis through thermoreceptor signaling"
       ],
       ans:1,
-      exp:"Altitude acclimatization — erythropoietic response: Reduced PaO₂ → reduced renal oxygen delivery → HIF (mainly HIF-2α) is stabilized in renal peritubular interstitial cells (it is normally hydroxylated by prolyl hydroxylases and degraded when O₂ is adequate) → HIF transactivates the EPO gene → EPO binds receptors on erythroid progenitors in bone marrow → increased RBC production. The fraction of N₂ and O₂ in air is the same at altitude; only total pressure falls. Early plasma-volume loss raises hemoglobin concentration within days, but a sustained rise in red cell mass over weeks requires EPO. This is the same pathway exploited by EPO doping in athletes. Additional acclimatization mechanisms: increased 2,3-BPG (rightward shift of O₂-Hb curve → better O₂ unloading), hyperventilation (increases PAO₂), pulmonary vascular remodeling."
+      exp:"Altitude acclimatization — erythropoietic response: Reduced PaO₂ → reduced renal oxygen delivery → HIF (mainly HIF-2α) is stabilized in renal peritubular interstitial cells (it is normally hydroxylated by prolyl hydroxylases and degraded when O₂ is adequate) → HIF transactivates the EPO gene → EPO binds receptors on erythroid progenitors in bone marrow → increased RBC production. The fraction of N₂ and O₂ in air is the same at altitude; only total pressure falls. Early plasma-volume loss raises hemoglobin concentration within days, but a sustained rise in red cell mass over weeks requires EPO. This is the same pathway exploited by EPO doping in athletes. Additional acclimatization mechanisms: increased 2,3-BPG (rightward shift of O₂-Hb curve → better O₂ unloading), hyperventilation (increases PAO₂), pulmonary vascular remodeling. Cold exposure is not the trigger for the erythropoietic response."
     },
     {
       q:"On FiO₂ = 0.40, the patient's PaO₂ improves to 88 mmHg. Calculate the new PAO₂ (PaCO₂ = 54 mmHg) and A-a gradient:",
@@ -319,7 +319,7 @@ At high altitude (Denver, 1,600 m, Patm = 630 mmHg), healthy individuals have PA
         "PAO₂ = 0.40 × 100 = 40 mmHg, because FiO₂ directly sets PAO₂"
       ],
       ans:0,
-      exp:"PAO₂ = FiO₂(Patm − PH₂O) − PaCO₂/RQ = 0.40(713) − 54/0.8 = 285.2 − 67.5 = 217.7 mmHg, and the A-a gradient = 217.7 − 88 = 129.7 mmHg; the 236.5 choice forgets to subtract water vapor pressure before multiplying by FiO₂. The A-a gradient rises with FiO₂ even in healthy lungs, so 129.7 cannot be compared directly with the room-air 22.7; a FiO₂-independent index such as PaO₂/FiO₂ (88/0.40 = 220, abnormal) shows the impaired gas exchange more clearly. The good PaO₂ response to O₂ (62 → 88 mmHg) fits V/Q mismatch rather than true shunt, which responds poorly to supplemental O₂."
+      exp:"PAO₂ = FiO₂(Patm − PH₂O) − PaCO₂/RQ = 0.40(713) − 54/0.8 = 285.2 − 67.5 = 217.7 mmHg, and the A-a gradient = 217.7 − 88 = 129.7 mmHg; the 236.5 choice forgets to subtract water vapor pressure before multiplying by FiO₂. The A-a gradient rises with FiO₂ even in healthy lungs, so 129.7 cannot be compared directly with the room-air 22.7; a FiO₂-independent index such as PaO₂/FiO₂ (88/0.40 = 220, abnormal) shows the impaired gas exchange more clearly. The good PaO₂ response to O₂ (62 → 88 mmHg) fits V/Q mismatch rather than true shunt, which responds poorly to supplemental O₂. The other choices use Patm without subtracting PH₂O, drop the 1/RQ factor on CO₂, or treat FiO₂ as the PAO₂."
     }
   ]
 },
@@ -351,7 +351,7 @@ The combustion of tripalmitin: C₅₁H₉₈O₆ + 72.5O₂ → 51CO₂ + 49H�
         "q = 4.184 × 1.39 = 5.82 J/g"
       ],
       ans:0,
-      exp:"q = mcΔT = 2,500 g × 4.184 J/g·°C × 1.39°C = 2,500 × 5.816 = 14,539 J = 14.54 kJ per gram of glucose. This is close to the known value of ~15.6 kJ/g for glucose (4 kcal/g using the Atwater factor, but bomb calorimetry gives gross energy before accounting for metabolic losses). The Atwater system assigns: carbohydrates = 4 kcal/g, protein = 4 kcal/g, fat = 9 kcal/g — these are metabolizable energy values, slightly lower than gross combustion values because of urinary losses (especially for protein where urea nitrogen represents incompletely oxidized nitrogen)."
+      exp:"q = mcΔT = 2,500 g × 4.184 J/g·°C × 1.39°C = 2,500 × 5.816 = 14,539 J = 14.54 kJ per gram of glucose. This is close to the textbook gross heat of combustion of glucose, ~15.6 kJ/g (3.7 kcal/g). Dividing by 180 mixes grams with moles, and leaving out the mass of water or the specific heat gives the wrong units and size. The Atwater system assigns carbohydrates = 4 kcal/g, protein = 4 kcal/g, fat = 9 kcal/g; these are rounded metabolizable-energy values, and protein's is far below its gross combustion value (~5.65 kcal/g) because urea nitrogen is incompletely oxidized."
     },
     {
       q:"Calculate the heat released per gram of tripalmitin (ΔT = 3.75°C) and compare to glucose:",
@@ -416,7 +416,7 @@ The degree of carotid stenosis is estimated from PSV: PSV 125-230 cm/s = 50-69% 
         "Δf = 2(7.5)(3.4)(0.5) = 25.5 Hz"
       ],
       ans:0,
-      exp:"Omitting cos θ gives 33.1 kHz, and omitting the factor of 2 (the shift occurs once on reception by the moving cells and again on reflection) gives 8.3 kHz.Δf = 2f₀v_blood cosθ/v_sound = 2 × (7.5 × 10⁶ Hz) × (3.4 m/s) × cos60° / 1,540 m/s. cos60° = 0.5. Δf = 2 × 7.5×10⁶ × 3.4 × 0.5 / 1,540 = (7.5×10⁶ × 3.4) / 1,540 = 25,500,000/1,540 = 16,558 Hz ≈ 16.6 kHz. This is within audible/electronic detection range. The Doppler shift is proportional to flow velocity — higher PSV at stenosis → larger Δf → detectable velocity increase. The cos θ factor explains why θ = 0° (parallel) gives maximum sensitivity, while θ = 90° (perpendicular) gives Δf = 0 (no detectable Doppler shift)."
+      exp:"Omitting cos θ gives 33.1 kHz, and omitting the factor of 2 (the shift occurs once on reception by the moving cells and again on reflection) gives 8.3 kHz. Δf = 2f₀v_blood cosθ/v_sound = 2 × (7.5 × 10⁶ Hz) × (3.4 m/s) × cos60° / 1,540 m/s. cos60° = 0.5. Δf = 2 × 7.5×10⁶ × 3.4 × 0.5 / 1,540 = (7.5×10⁶ × 3.4) / 1,540 = 25,500,000/1,540 = 16,558 Hz ≈ 16.6 kHz. This is within audible/electronic detection range. The Doppler shift is proportional to flow velocity — higher PSV at stenosis → larger Δf → detectable velocity increase. The cos θ factor explains why θ = 0° (parallel) gives maximum sensitivity, while θ = 90° (perpendicular) gives Δf = 0 (no detectable Doppler shift)."
     },
     {
       q:"If the Doppler examination were performed with θ = 90° (beam perpendicular to vessel), what Doppler shift would be measured?",
@@ -438,7 +438,7 @@ The degree of carotid stenosis is estimated from PSV: PSV 125-230 cm/s = 50-69% 
         "Loss of color signal in the jet; switch to a higher-frequency transducer"
       ],
       ans:1,
-      exp:"Nyquist theorem for pulsed Doppler: maximum measurable frequency = PRF/2 (Nyquist limit). If Doppler shift > Nyquist limit → aliasing: high velocities are undersampled and 'wrap around' to the opposite end of the velocity scale, appearing as the wrong direction/color. On color Doppler: a high-velocity stenotic jet that should appear red (toward transducer) aliases to show blue in the center (exceeds scale, wraps to negative/blue). Fix: (1) Increase PRF (raises Nyquist limit); (2) Increase velocity scale; (3) Use continuous-wave (CW) Doppler (no PRF limitation, but loses depth resolution); (4) Lower transducer frequency (reduces absolute Doppler shift). Aliasing is not an artifact of pathology — it is a sampling artifact."
+      exp:"Nyquist theorem for pulsed Doppler: maximum measurable frequency = PRF/2 (Nyquist limit). If Doppler shift > Nyquist limit → aliasing: high velocities are undersampled and 'wrap around' to the opposite end of the velocity scale, appearing as the wrong direction/color. On color Doppler: a high-velocity stenotic jet that should appear red (toward transducer) aliases to show blue in the center (exceeds scale, wraps to negative/blue). Fix: (1) Increase PRF (raises Nyquist limit); (2) Increase velocity scale; (3) Use continuous-wave (CW) Doppler (no PRF limitation, but loses depth resolution); (4) Lower transducer frequency (reduces absolute Doppler shift). Aliasing is not an artifact of pathology — it is a sampling artifact. Shadowing, speckle and signal loss are different phenomena, and raising gain or moving to a higher frequency (a larger shift) would not cure aliasing."
     },
     {
       q:"Sound travels faster in bone (v ≈ 3,500 m/s) than in soft tissue (v ≈ 1,540 m/s). When an ultrasound beam crosses from soft tissue into bone, which statement correctly describes refraction?",
@@ -480,7 +480,7 @@ A firefighter exposed to smoke (containing CO and NO₂) is brought to the ED. P
         "Fe goes +3 → +2 (reduced); N goes +3 → +5 as NO₂⁻ is oxidized to NO₃⁻"
       ],
       ans:0,
-      exp:"Redox reaction: Fe²⁺ → Fe³⁺ = oxidation (loss of 1 electron, increase in oxidation state). The electron must go somewhere (conservation of charge) — NO₂⁻ is reduced: NO₂⁻ (+3 nitrogen) + e⁻ → NO (+2 nitrogen). Nitrogen goes from +3 (in NO₂⁻) to +2 (in NO): reduction of nitrogen. Overall: Fe²⁺ (reducing agent, gets oxidized) donates electron to NO₂⁻ (oxidizing agent, gets reduced). This is the definition of oxidation-reduction: substance that increases in oxidation state = oxidized (reducing agent); substance that decreases = reduced (oxidizing agent). MetHb Fe³⁺ cannot bind O₂ because Fe³⁺ lacks the electron needed to form the O₂ coordination bond."
+      exp:"Redox reaction: Fe²⁺ → Fe³⁺ = oxidation (loss of 1 electron, increase in oxidation state). The electron must go somewhere (conservation of charge) — NO₂⁻ is reduced: NO₂⁻ (+3 nitrogen) + e⁻ → NO (+2 nitrogen). Nitrogen goes from +3 (in NO₂⁻) to +2 (in NO): reduction of nitrogen. Overall: Fe²⁺ (reducing agent, gets oxidized) donates electron to NO₂⁻ (oxidizing agent, gets reduced). This is the definition of oxidation-reduction: substance that increases in oxidation state = oxidized (reducing agent); substance that decreases = reduced (oxidizing agent). Fe³⁺ in MetHb holds water or hydroxide at its sixth coordination site and cannot reversibly bind O₂. Calling Fe²⁺ → Fe³⁺ a reduction, starting from Fe³⁺, or leaving Fe unchanged misstates the direction; nitrogen is reduced (+3 → +2), not oxidized to nitrate."
     },
     {
       q:"Pulse oximetry reads ~86% while co-oximetry reveals MetHb 32% (functional O₂ saturation ~65%). Why does standard pulse oximetry misrepresent oxygenation in methemoglobinemia?",
@@ -503,7 +503,7 @@ A firefighter exposed to smoke (containing CO and NO₂) is brought to the ED. P
         "Reduced LMB precipitates out of solution, which removes the color"
       ],
       ans:1,
-      exp:"MB's blue color comes from an extended conjugated π system across its cationic phenothiazinium rings (it absorbs ~665 nm); two-electron reduction adds H to the central ring nitrogen, breaking the continuous conjugation, so the HOMO–LUMO gap widens and absorption moves into the UV. A sulfone would require oxidation, not reduction, and no heavy atom is added. LMB then donates its electrons to MetHb (Fe³⁺ → Fe²⁺), regenerating MB, which therefore acts catalytically at low doses (1–2 mg/kg)."
+      exp:"MB's blue color comes from an extended conjugated π system across its cationic phenothiazinium rings (it absorbs ~665 nm); two-electron reduction adds H to the central ring nitrogen, breaking the continuous conjugation, so the HOMO–LUMO gap widens and absorption moves into the UV. A sulfone would require oxidation, not reduction, and no heavy atom is added. LMB then donates its electrons to MetHb (Fe³⁺ → Fe²⁺), regenerating MB, which therefore acts catalytically at low doses (1–2 mg/kg). LMB stays dissolved, so loss of color is not due to precipitation."
     },
     {
       subj:'biochemistry',
@@ -535,7 +535,7 @@ Ionizing radiation causes DNA damage through direct ionization of DNA atoms and 
 
 A CT scan of the chest delivers approximately 7 mGy to the chest, with effective dose ~7 mSv. A chest X-ray delivers ~0.1 mSv. Background radiation in the US averages ~3 mSv/year. Linear no-threshold (LNT) model assumes cancer risk is proportional to dose with no safe threshold; critics argue for a threshold below which radiation is harmless or possibly beneficial (hormesis).
 
-A radiation worker receives annual occupational exposure of 18 mSv. The regulatory limit is 50 mSv/year (equivalent to ~16× background).`,
+A radiation worker receives annual occupational exposure of 18 mSv. The regulatory limit is 50 mSv/year (equivalent to ~17× background).`,
   questions:[
     {
       q:"A patient receives both X-ray radiation (2 Gy absorbed dose, wR = 1) and alpha particle irradiation (0.05 Gy absorbed dose, wR = 20) to the same tissue. What is the total equivalent dose in Sv?",
@@ -580,7 +580,7 @@ A radiation worker receives annual occupational exposure of 18 mSv. The regulato
         "Internal alpha damage escapes immune detection, while external damage triggers repair"
       ],
       ans:1,
-      exp:"Alpha particles have very short range (~3-7 cm in air, ~40-60 μm in tissue, stopped by a sheet of paper). External alpha: stopped by dead skin keratinocytes → no exposure to living, radiosensitive cells → relatively harmless externally. Internal alpha: deposited directly in radiosensitive tissue (lung epithelium for radon, blood cells for Po-210). The high LET (dense ionization track) + proximity to living cells = very high biological damage. Radon (#2 cause of lung cancer after smoking): decays to alpha-emitting daughters that deposit in bronchial epithelium. Po-210 (used to assassinate Alexander Litvinenko): alpha emitter in blood → irradiates bone marrow and GI tract → radiation syndrome. The distinction external vs. internal is critical in radiation protection."
+      exp:"Alpha particles have very short range (~3-7 cm in air, ~40-60 μm in tissue, stopped by a sheet of paper). External alpha: stopped by dead skin keratinocytes → no exposure to living, radiosensitive cells → relatively harmless externally. Internal alpha: deposited directly in radiosensitive tissue (lung epithelium for radon, blood cells for Po-210). The high LET (dense ionization track) + proximity to living cells = very high biological damage. Radon (#2 cause of lung cancer after smoking): decays to alpha-emitting daughters that deposit in bronchial epithelium. Po-210 (used to assassinate Alexander Litvinenko): alpha emitter in blood → irradiates bone marrow and GI tract → radiation syndrome. The distinction external vs. internal is critical in radiation protection. Alpha emitters do not produce penetrating bremsstrahlung X-rays or switch to beta decay inside the body, and their damage is not hidden from repair."
     }
   ]
 },
@@ -602,7 +602,7 @@ A stone-former has 24-hour urine: Ca²⁺ = 8.2 mM, oxalate = 0.7 mM. A control 
 
 Uric acid stones (~5-10% of kidney stones) form in acidic urine. Uric acid (HA, pKa = 5.4) is poorly soluble in its protonated form but its urate anion (A⁻) is more soluble. At urine pH 5.0: fraction as urate = 10^(5.0−5.4)/(1+10^(5.0−5.4)) ≈ 28.5% urate, 71.5% uric acid. At pH 7.0: fraction as urate ≈ 98%.
 
-Treatment: increased fluid intake (dilutes urine), potassium citrate (provides citrate inhibitor, alkalinizes urine), dietary calcium restriction (counterintuitively often worsens oxalate stones by reducing gut Ca²⁺-oxalate binding).`,
+Treatment: increased fluid intake (dilutes urine), potassium citrate (provides citrate inhibitor, alkalinizes urine). Dietary calcium restriction, once commonly advised, counterintuitively often worsens oxalate stones by reducing gut Ca²⁺-oxalate binding.`,
   questions:[
     {
       q:"Calculate the ion product Q for the stone-former's urine (Ca²⁺ = 8.2 × 10⁻³ M, oxalate = 7.0 × 10⁻⁴ M) and determine if CaOx precipitation will occur:",
@@ -647,7 +647,7 @@ Treatment: increased fluid intake (dilutes urine), potassium citrate (provides c
         "Low-calcium diets are high in protein, raising purine load and uric acid risk"
       ],
       ans:1,
-      exp:"The calcium-oxalate paradox: Oxalate is absorbed from the intestinal lumen. When dietary calcium is adequate, Ca²⁺ in the gut lumen binds oxalate (forming insoluble CaC₂O₄ → excreted in stool → NOT absorbed). Low dietary calcium → insufficient intraluminal Ca²⁺ → more free oxalate available for absorption → absorbed oxalate enters blood → excreted by kidneys → high urine [oxalate] → supersaturation. Since Ksp involves both Ca²⁺ and Ox²⁻, and oxalate concentrations in supersaturated urine are often the limiting factor, reducing urine oxalate has a proportionally greater effect on reducing Q than the small increase in Ca²⁺. Meta-analyses confirm normal dietary calcium with low oxalate diet reduces recurrence better than calcium restriction."
+      exp:"The calcium-oxalate paradox: Oxalate is absorbed from the intestinal lumen. When dietary calcium is adequate, Ca²⁺ in the gut lumen binds oxalate (forming insoluble CaC₂O₄ → excreted in stool → NOT absorbed). Low dietary calcium → insufficient intraluminal Ca²⁺ → more free oxalate available for absorption → absorbed oxalate enters blood → excreted by kidneys → high urine [oxalate] → supersaturation. Since Ksp involves both Ca²⁺ and Ox²⁻, and oxalate concentrations in supersaturated urine are often the limiting factor, reducing urine oxalate has a proportionally greater effect on reducing Q than the small increase in Ca²⁺. Meta-analyses confirm normal dietary calcium with low oxalate diet reduces recurrence better than calcium restriction. Low dietary calcium raises, not suppresses, PTH, and neither vitamin D deficiency nor protein-driven uric acid is the oxalate mechanism."
     }
   ]
 }
@@ -750,7 +750,7 @@ const EXAM2_CP_DISCRETES = [
       "Loading dose = Cp_target × 70 kg = 350 mg — based on body weight"
     ],
     ans:0,
-    exp:"Loading dose = target concentration × volume of distribution. LD = Cp × Vd = 5 mg/L × 40 L = 200 mg. Vd is an apparent volume — it reflects how extensively a drug distributes into tissues. Low Vd (3-5 L, plasma volume): drug stays in blood (e.g., warfarin, heparin). High Vd (>40 L): drug extensively distributes into tissues (e.g., amiodarone Vd ~5,000 L; chloroquine ~500 L). The loading dose formula is one of the most clinically important PK calculations. Maintenance dose = Cl × Cp_target, where Cl = clearance. Weight-based dosing is used for some drugs but not when Vd is given directly."
+    exp:"Loading dose = target concentration × volume of distribution. LD = Cp × Vd = 5 mg/L × 40 L = 200 mg. Vd is an apparent volume — it reflects how extensively a drug distributes into tissues. Low Vd (3-5 L, plasma volume): drug stays in blood (e.g., warfarin, heparin). High Vd (>40 L): drug extensively distributes into tissues (e.g., amiodarone Vd ~5,000 L; chloroquine >10,000 L). The loading dose formula is one of the most clinically important PK calculations. Maintenance dose = Cl × Cp_target, where Cl = clearance. Weight-based dosing is used for some drugs but not when Vd is given directly."
   },
   {
     subj:'organic_chem', id:'e2cp_d_9', type:'discrete', topic:'C/P',
@@ -798,7 +798,7 @@ const EXAM2_CP_DISCRETES = [
       "A methyl fragment (15 mass units)"
     ],
     ans:0,
-    exp:"The mass lost is M⁺ − fragment = 88 − 59 = 29, which matches C₂H₅ (ethyl) or CHO (formyl); the complementary m/z 29 peak is the same piece carrying the charge. For example, methyl propanoate (CH₃CH₂COOCH₃, MW 88) undergoes α-cleavage next to the carbonyl, losing the ethyl group to give the acylium ion CH₃O–C≡O⁺ at m/z 59. Loss of methoxy (31) would instead give m/z 57, a common competing fragment for methyl esters."
+    exp:"The mass lost is M⁺ − fragment = 88 − 59 = 29, which matches C₂H₅ (ethyl) or CHO (formyl); the complementary m/z 29 peak is the same piece carrying the charge. For example, 2-methyl-2-butanol (C₅H₁₂O, MW 88) loses its ethyl group by α-cleavage to give (CH₃)₂C=OH⁺ at m/z 59, its base peak. The other choices would give fragments at m/z 57 (loss of 31), 45 (loss of 43) or 73 (loss of 15)."
   },
   {
     subj:'biochemistry', id:'e2cp_d_13', type:'discrete', topic:'C/P',
