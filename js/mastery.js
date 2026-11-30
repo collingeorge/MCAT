@@ -595,8 +595,10 @@ function masteryDeckHtml(s, kind, noun) {
   if (!deck || !deck.length) return '';
   const from = masteryDeckFrom(masteryLoad(), s, kind);
   const mem = typeof loadMem === 'function' ? loadMem() : {}, done = deck.filter(q => masteryStudiedSince(mem[q.id], from)).length;
+  // Today (the user, 2026-11-30: show the deck total and how many were done today): each card answered today, once.
+  const day = typeof localDay === 'function' ? localDay() : '', today = deck.filter(q => mem[q.id] && mem[q.id].seen && Number.isFinite(mem[q.id].last) && localDay(new Date(mem[q.id].last)) === day).length;
   const since = from ? ' since you started over on ' + new Date(from).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
-  return '<p class="deck-count"><b>Deck: ' + deck.length + ' ' + noun + '</b> · ' + done + ' studied' + since + ' · <b>' + (deck.length - done) + ' not studied yet</b>' + (deck.length - done ? ' (Another set brings these in first)' : ' · every card studied; Another set now reviews') + '</p>'
+  return '<p class="deck-count"><b>Deck: ' + deck.length + ' ' + noun + '</b> · <b>Today: ' + today + ' studied</b> · ' + done + ' studied' + (from ? '' : ' in all') + since + ' · <b>' + (deck.length - done) + ' not studied yet</b>' + (deck.length - done ? ' (Another set brings these in first)' : ' · every card studied; Another set now reviews') + '</p>'
     + (done ? '<button class="micro-btn" data-click="masteryResetDeck(\'' + s + '\',\'' + kind + '\')">↺ Start this deck over</button>' : '');
 }
 // Starts a deck over: the count goes back to 0 studied and Another set brings every card in again, in order. The
