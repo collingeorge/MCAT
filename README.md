@@ -1,4 +1,4 @@
-[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
+[![Software: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/Software-PolyForm%20Noncommercial%201.0.0-lightgrey.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0) [![Content: CC BY-NC 4.0](https://img.shields.io/badge/Content-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
 ![Version](https://img.shields.io/badge/Version-2.18-blue.svg)
 ![Last Updated](https://img.shields.io/badge/Updated-Nov_2026-purple.svg)
 
@@ -162,7 +162,11 @@ Guest progress stays on this browser. Optional accounts use Supabase Auth for em
 For MCAT study only. This is not medical, clinical or psychological advice. Content is provided as is, and errors are possible. Score estimates are study aids, not predictions of official scores. The full text is on the app's **About & disclaimers** page.
 
 ## License
-The app's code and original content are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): free to share and adapt with attribution, but not for commercial use.
+Copyright (c) 2026 Collin B. George. Source-available, not open source:
+- **Software** (code, pages, tools): [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (see `LICENSE`).
+- **Study content** (cards, questions, explanations, passages, figures): [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (see `LICENSE-CONTENT`).
+
+Personal and other noncommercial use, sharing and adapting are allowed with credit to Collin B. George and a link to this repository; keep `NOTICE` in every copy. **Commercial use** (selling the app or its content, or building a paid product or service from either) requires a separate written license: contact via [collinbgeorge.com](https://collinbgeorge.com).
 
 ## Citation
 George, C. B. (2026). *MCAT Study App* (Version 2.6). https://github.com/collingeorge/MCAT
