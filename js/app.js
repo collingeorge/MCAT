@@ -271,7 +271,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.29-reset-2026-11-30';
+const ASSET_V = '?v=mcat-v3.30-norepeat-2026-11-30';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1932,7 +1932,7 @@ function setConfidence(c) {
 //  • a miss enters the mastery loop: it returns a few questions later, in a different
 //    form each time, until answered correctly LOOP_TARGET times in a row;
 //  • the wrong choice you picked, if it is another card's answer, is taught next;
-//  • a right answer you weren't sure of comes back once more to confirm it stuck.
+//  • a right answer is not asked again in the set.
 function commitPending() {
   const p = quiz.pending;
   if (!p) return;
@@ -1980,11 +1980,8 @@ function commitPending() {
     if (!upcoming(baseId)) insert(5, nextForm(), 'loop', { loopStreak: loop.streak });
     return;
   }
-  const shaky = p.conf === 'guess' || p.conf === 'unsure' || (!p.conf && p.ms > 30000);
-  if (shaky && !quiz.shakyDone.has(baseId) && !upcoming(baseId)) {
-    quiz.shakyDone.add(baseId);
-    insert(6, nextForm(), 'shaky');
-  }
+  // A right answer is never asked again in the set, sure or not (the user, 2026-11-30: "If I got a card right the
+  // first time it shouldn't repeat"). Its confidence still goes to the memory model above.
 }
 function explanationBox(right, answerText, exp, reportUrl, note) {
   return `<div class="explanation-box ${right ? 'is-right' : 'is-wrong'}" role="status">

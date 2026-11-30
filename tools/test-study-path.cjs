@@ -102,22 +102,24 @@ assert.equal(run('masteryLoad().days[localDay()].prac'), undefined, 'passage ans
   run('goHome()'); }
 
 // ── Regressions from the code review ──
-// 1.1: every card done but lessons short → "Continue" opens today's cards whose lesson isn't finished.
+// 1.1: every card done but lessons short → "Continue" brings new cards, each with its lesson, never today's cards
+// again (the user, 2026-11-30).
 { const d = run('localDay()'), pool = JSON.parse(run('JSON.stringify(masteryPracticePool("cp").map(q=>q.id))'));
   run(`(() => { const m = masteryLoad(); const row = masteryDayRow(m, 'cp'); const t = row.topics; row.guidedT = Object.fromEntries(masteryPlanNow().steps.find(s=>s.id==='guided').topics.map(x => [x.code, x.need])); row.lessonsN = 10;
     row.guidedIds = ${JSON.stringify(pool.slice(0, 20))}; row.lessonIds = ${JSON.stringify(pool.slice(0, 10))}; masterySave(m); })()`);
   let g = JSON.parse(run('JSON.stringify(masteryPlanNow().steps.find(s=>s.id==="guided"))'));
   assert(!g.done && g.progress === 20 && g.lessons === 10, 'stuck state: 20/20 cards, 10/20 lessons (C/P: up to 20 guided cards a day)');
   run('startMasteryGuided()');
-  assert.equal(run('quiz.mastery'), 'lessons'); assert.equal(run('quiz.items.length'), 10, 'the 10 cards whose lesson is unfinished');
-  assert(run(`quiz.items.every(v => ${JSON.stringify(pool.slice(10, 20))}.includes(v.q.id))`));
+  assert.equal(run('quiz.mastery'), 'guided', 'new Practice Exam cards, not a replay of today\'s');
+  assert.match(run('quiz.label'), /another set/);
   run('while (quiz.items[quiz.idx].teachCur < teachOf(quiz.items[quiz.idx].q).length) teachStep(1); pick(quiz.items[0].ans)');
   g = JSON.parse(run('JSON.stringify(masteryPlanNow().steps.find(s=>s.id==="guided"))'));
   assert.equal(g.lessons, 11, 'finishing a lesson counts'); assert.equal(g.progress, 20, 'finishing lessons adds no cards');
   run('teachStep(0)'); // replaying a lesson on the same card never counts twice
   run('goHome()');
   // Cards 20/20 with lessons still open: Continue (finishes the lessons) and Another set, as on the flashcards.
-  run(`(() => { const m = masteryLoad(); const row = masteryDayRow(m, 'cp'); row.lessonsN = 0; row.lessonIds = []; masterySave(m); })()`);
+  // (Continue's new card above counted beyond the set: back to exactly the set.)
+  run(`(() => { const m = masteryLoad(); const row = masteryDayRow(m, 'cp'); row.lessonsN = 0; row.lessonIds = []; row.guidedT = Object.fromEntries(masteryPlanNow().steps.find(s=>s.id==='guided').topics.map(x => [x.code, x.need])); masterySave(m); })()`);
   run('renderHome()'); { const html = el('today-plan').innerHTML, gi = html.indexOf('Guided Practice Exam cards'), gs = html.slice(gi, html.indexOf('</li>', gi));
     assert.match(gs, /20 \/ 20 cards · 0 \/ 20 lessons/); assert.match(gs, /class="new-quiz-btn today-start" data-click="startMasteryGuided\(\)">Continue</, 'Continue stays the primary button');
     assert.match(gs, /data-click="startMasteryGuided\(true\)">Another set \(20\)</, 'Another set (20) beside it'); assert.doesNotMatch(gs, /more done today/, 'nothing beyond the set yet'); }

@@ -734,6 +734,13 @@ function masteryBegin(plan, step, pool, catOf, label, mode, more) {
   const m = masteryLoad(), row = masteryDayRow(m, plan.subj); masterySave(m);
   // "Another set" (the user, 2026-11-29: it kept repeating cards): cards never studied on any day come first, then
   // cards not seen today; earlier days' cards come back only when the deck has no new ones left for a category.
+  // A card answered right every time since the deck started over never comes back (the user, 2026-11-30: "If I got a
+  // card right the first time it shouldn't repeat"); missed cards still return. ↺ Start this deck over brings all back.
+  if (['flashcards', 'guided'].includes(step.id)) {
+    const from0 = masteryDeckFrom(m, plan.subj, step.id), mem0 = typeof loadMem === 'function' ? loadMem() : {};
+    const mastered = q => { const r = mem0[q.baseId || q.id]; return masteryStudiedSince(r, from0) && r.right >= r.seen; };
+    pool = Array.isArray(pool[0]) ? pool.map(pl => pl.filter(q => !mastered(q))) : pool.filter(q => !mastered(q));
+  }
   let avoid = new Set(row.seen || []);
   if (more) {
     const from = masteryDeckFrom(m, plan.subj, step.id === 'guided' ? 'guided' : 'flashcards');
@@ -742,7 +749,8 @@ function masteryBegin(plan, step, pool, catOf, label, mode, more) {
     avoid = new Set([...avoid, ...flat.filter(studied).map(q => q.id)]);
     const fresh = nested ? pool.map(pl => pl.filter(q => !studied(q))) : pool.filter(q => !studied(q));
     step = { ...step, topics: step.topics.map(t => ({ ...t, progress: 0 })) };
-    if ((nested ? fresh.flat() : fresh).length >= step.count) pool = fresh;
+    // Only cards not studied yet, even when fewer than a full set are left (no repeats).
+    if ((nested ? fresh.flat() : fresh).length) pool = fresh;
     label += ' · another set';
   }
   // Cards not seen (today, or for "Another set" ever) first; the AAMC discipline mix over the day's whole set
@@ -760,7 +768,7 @@ function masteryBegin(plan, step, pool, catOf, label, mode, more) {
     list = masteryWholePassages(list, CPTQ.filter(q => /^cart-/.test(q.id)), step.count || list.length);
     list.forEach(q => { topicOf[q.id] = topicOf[q.id] || catOf(q); });
   }
-  if (!list.length) { masteryNotice('Nothing left to practice in this step today. Choose “Another set” for more.'); return; }
+  if (!list.length) { masteryNotice('No new cards left in this step. Tap ↺ Start this deck over to see them again.'); return; }
   masteryStartQuiz(list, masterySection(plan.subj).abbrev + ' · ' + label, mode);
   quiz.topicOf = topicOf;
 }
@@ -901,17 +909,9 @@ function startMasteryGuided(more) {
   const pool = masteryPracticePool(plan.subj).filter(q => masteryTierOk(q, mem));
   if (!pool.length) { startMasteryFlashcards(more); return; }
   const step = plan.steps.find(s => s.id === 'guided');
-  if (!more && step && !step.done && step.topics.every(t => t.progress >= t.need) && step.lessons < step.lessonCount) {
-    const m = masteryLoad(), row = masteryDayRow(m, plan.subj), done = new Set(row.lessonIds || []);
-    const byId = new Map(pool.map(q => [q.id, q])), need = step.lessonCount - step.lessons;
-    let list = (row.guidedIds || []).filter(id => !done.has(id)).map(id => byId.get(id)).filter(Boolean);
-    // Older saved days have no card list: any card from today's topics whose lesson isn't done.
-    if (list.length < need) { const topics = new Set(step.topics.map(t => t.code)), have = new Set(list.map(q => q.id)); list = list.concat(pickQuestions(pool.filter(q => topics.has(q.aamc) && !done.has(q.id) && !have.has(q.id)), need - list.length)); }
-    list = list.slice(0, need);
-    if (!list.length) { masteryNotice('Every card today already has its lesson. Choose “Another set” for more.'); return; }
-    masteryStartQuiz(list, masterySection(plan.subj).abbrev + ' · Practice Exam cards · finish the lessons', 'lessons');
-    return;
-  }
+  // Cards done but lessons short: Continue goes on with new cards, each opening its lesson, never today's cards again
+  // (the user, 2026-11-30: "it continues showing me the same flashcard set instead of new ones").
+  if (!more && step && !step.done && step.topics.every(t => t.progress >= t.need) && step.lessons < step.lessonCount) more = true;
   masteryBegin(plan, step, pool, q => q.aamc, 'Practice Exam cards', 'guided', more);
 }
 // Regular flashcards for today's sub-topics.
