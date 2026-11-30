@@ -72,7 +72,7 @@ The sulfonamide –SO₂NH₂ group coordinates directly to the active site Zn²
         "Vmax falls in proportion to [I] because the inhibitor is noncompetitive"
       ],
       ans:1,
-      exp:"For a **competitive** inhibitor, v = Vmax[S]/(Km(1 + [I]/Ki) + [S]); as [S] becomes very large, v approaches Vmax whatever [I] is. A very small Ki means tight but still reversible binding, so it raises the substrate needed but does not make inhibition insurmountable. A small Ki does not mean the inhibitor is displaced easily; it means the opposite."
+      exp:"For a **competitive** inhibitor, v = Vmax[S]/(Km(1 + [I]/Ki) + [S]); as [S] becomes very large, v approaches Vmax whatever [I] is. A very small Ki means tight but still reversible binding, so it raises the substrate needed but does not make inhibition insurmountable. A small Ki does not mean the inhibitor is displaced easily; it means the opposite. Nothing in the passage suggests covalent (irreversible) binding, and a sulfonamide competing at the Zn²⁺ site is competitive, not noncompetitive, so Vmax does not fall."
     }
   ]
 },
@@ -297,7 +297,7 @@ The critical angle (θ_c) for total internal reflection is given by: sin(θ_c) =
 
 The bronchoscope also incorporates a working channel for bronchoalveolar lavage (BAL) and biopsy forceps. A xenon light source (λ = 400-700 nm, visible spectrum) transmits through the fiber bundle. The glass used in these fibers absorbs strongly at wavelengths shorter than about 300 nm. Tissue fluorescence can be detected by switching to a narrow-band UV source; dysplastic bronchial tissue shows reduced autofluorescence at 480 nm compared to normal tissue.
 
-During the procedure, the bronchoscopist notices that when a laser pointer (λ = 632 nm) is shone directly through the working channel at a shallow angle relative to the fiber axis, the beam undergoes total internal reflection and is successfully transmitted. However, a beam directed at a steep angle (nearly perpendicular to the fiber axis) partially escapes through the cladding.`,
+During the procedure, the bronchoscopist notices that when a laser pointer (λ = 632 nm) is shone into the end of one fiber at a shallow angle relative to the fiber axis, the beam undergoes total internal reflection and is successfully transmitted. However, a beam directed at a steep angle (nearly perpendicular to the fiber axis) partially escapes through the cladding.`,
   questions:[
     {
       q:"Calculate the critical angle for total internal reflection at the core-cladding interface:",
@@ -589,7 +589,7 @@ A patient's pacing threshold increases due to fibrosis at the lead tip. The devi
         "1×, because energy depends only on pulse duration"
       ],
       ans:1,
-      exp:"For a fixed load and pulse width, energy delivered is E = V²t/R (and a capacitor stores ½CV²), so **E ∝ V²**. Doubling voltage from 2.5 to 5.0 V quadruples energy per pulse, which by the passage's longevity relationship cuts pacing-related battery life to about a quarter. Assuming energy ∝ V (2×) overlooks that current also doubles."
+      exp:"For a fixed load and pulse width, energy delivered is E = V²t/R (and a capacitor stores ½CV²), so **E ∝ V²**. Doubling voltage from 2.5 to 5.0 V quadruples energy per pulse, which by the passage's longevity relationship cuts pacing-related battery life to about a quarter. Assuming energy ∝ V (2×) overlooks that current also doubles; no relation in the passage makes energy ∝ V³, and energy cannot be independent of voltage."
     },
     {
       q:"A pacemaker battery holds 1.0 Ah at 3.2 V. If pacing pulses alone (2.0 μJ per pulse at 60 ppm) drained the battery, approximately how long would it last?",
@@ -614,7 +614,7 @@ A patient's pacing threshold increases due to fibrosis at the lead tip. The devi
   type:'passage',
   topic:'C/P',
   title:'PET Scanning and Positron-Electron Annihilation',
-  passage:`Positron emission tomography (PET) exploits β⁺ decay of isotopes such as ¹⁸F (t₁/₂ = 109.8 min). ¹⁸F is incorporated into fluorodeoxyglucose (FDG), which accumulates in metabolically active tissues. The ¹⁸F nucleus undergoes β⁺ decay: ¹⁸F → ¹⁸O + e⁺ + ν_e. The positron (e⁺) travels a few millimeters in tissue before annihilating with an electron, producing two 511 keV gamma rays emitted in exactly opposite directions (180°).
+  passage:`Positron emission tomography (PET) exploits β⁺ decay of isotopes such as ¹⁸F (t₁/₂ = 109.8 min). ¹⁸F is incorporated into fluorodeoxyglucose (FDG), which accumulates in metabolically active tissues. The ¹⁸F nucleus undergoes β⁺ decay: ¹⁸F → ¹⁸O + e⁺ + ν_e. The positron (e⁺) travels up to about 2 mm in tissue before annihilating with an electron, producing two 511 keV gamma rays emitted in almost exactly opposite directions (~180°).
 
 The PET scanner uses coincidence detection: only events where two detectors fire simultaneously (~nanosecond window) are recorded. The line between the two fired detectors defines the line of response (LOR), and filtered back-projection reconstructs the 3D distribution of ¹⁸F-FDG.
 
@@ -634,7 +634,7 @@ The annihilation photons have energy 511 keV because the rest mass of an electro
       exp:"A = A₀(½)^(t/t½) = 370 × (½)^(60/109.8) = 370 × (½)^0.546 ≈ 370 × 0.685 ≈ **253 MBq**. Sixty minutes is about 0.55 half-lives, so somewhat more than half remains; 185 MBq would require a full 109.8 minutes. Decay is exponential and continuous, so activity is never unchanged over any interval."
     },
     {
-      q:"Why are the two annihilation gamma rays emitted at exactly 180° to each other?",
+      q:"Why are the two annihilation gamma rays emitted at almost exactly 180° to each other?",
       choices:[
         "Conservation of charge — the photons carry opposite charges",
         "Conservation of momentum — the pair has nearly zero net momentum",
@@ -653,7 +653,7 @@ The annihilation photons have energy 511 keV because the rest mass of an electro
         "2044 keV"
       ],
       ans:1,
-      exp:"E = mc² = (9.11 × 10⁻³¹ kg)(3 × 10⁸ m/s)² = 8.2 × 10⁻¹⁴ J; dividing by 1.6 × 10⁻¹⁶ J/keV gives ≈ **511 keV**. The pair's total rest energy is 2 × 511 = 1022 keV, shared equally between two photons, so each photon carries 511 keV. Choosing 1022 keV gives one photon the energy of both."
+      exp:"E = mc² = (9.11 × 10⁻³¹ kg)(3 × 10⁸ m/s)² = 8.2 × 10⁻¹⁴ J; dividing by 1.6 × 10⁻¹⁶ J/keV gives ≈ **511 keV**. The pair's total rest energy is 2 × 511 = 1022 keV, shared equally between two photons, so each photon carries 511 keV. Choosing 1022 keV gives one photon the energy of both; 256 keV halves it again, and 2044 keV doubles the pair total."
     },
     {
       subj:'biochemistry',
@@ -1208,7 +1208,7 @@ The R248W mutation changes arginine to tryptophan at a DNA contact residue, prev
 
 Medium-chain acyl-CoA dehydrogenase (MCAD) catalyzes the first step of β-oxidation for C6-C12 fatty acids: FAD-dependent oxidation of acyl-CoA to trans-2-enoyl-CoA. The most common MCAD deficiency mutation is K304E, reducing protein stability and causing misfolding. Affected patients cannot oxidize medium-chain fatty acids during fasting, presenting with hypoketotic hypoglycemia, lethargy, hepatic steatosis, and risk of sudden death.
 
-Researchers analyzed urine from an MCAD-deficient patient and found elevated levels of octanoylcarnitine (C8-carnitine) and hexanoylcarnitine (C6-carnitine). Plasma acylcarnitine profiling (C8:0/C10:0 ratio elevated) is now used for newborn screening. A healthy adult fasting for 72 hours showed elevated plasma β-hydroxybutyrate (3.5 mM) and acetoacetate (0.8 mM), with blood glucose maintained at 72 mg/dL.
+Researchers analyzed blood from an MCAD-deficient patient and found elevated levels of octanoylcarnitine (C8-carnitine) and hexanoylcarnitine (C6-carnitine). Plasma acylcarnitine profiling (C8:0/C10:0 ratio elevated) is now used for newborn screening. A healthy adult fasting for 72 hours showed elevated plasma β-hydroxybutyrate (3.5 mM) and acetoacetate (0.8 mM), with blood glucose maintained at 72 mg/dL.
 
 Treatment consists of avoiding fasting >8 hours, high carbohydrate intake during illness, and L-carnitine supplementation.`,
   questions:[
@@ -1969,7 +1969,7 @@ The researchers noted 15% dropout in the CBT group vs. 8% in TAU. They conducted
       q:"The p-value of 0.0001 means that:",
       choices:[
         "There is a 0.01% probability that the null hypothesis is true",
-        "If the groups truly did not differ, a gap this large would occur 0.01% of the time",
+        "If the groups truly did not differ, a gap at least this large would occur 0.01% of the time",
         "There is a 99.99% probability that CBT is more effective than TAU",
         "CBT reduces PHQ-9 scores by 0.01% more than TAU"
       ],
@@ -2286,7 +2286,7 @@ McEwen's concept of allostatic load describes the cumulative physiological cost 
 In a longitudinal study of 1,200 adults in a high-poverty urban neighborhood, allostatic load was measured at baseline and 10 years later. High allostatic load at baseline predicted cardiovascular disease (HR 2.4, 95% CI 1.7-3.4), cognitive decline (HR 1.9), and all-cause mortality (HR 1.6). Dispositional optimism (measured by the LOT-R scale) was negatively associated with allostatic load progression (β = -0.31, p < 0.001), even after controlling for income, age, and baseline health.`,
   questions:[
     {
-      q:"A patient with chronic back pain begins an exercise program to strengthen core muscles (primary appraisal: challenging) and practices mindfulness meditation when pain flares (emotion-focused). This represents:",
+      q:"A patient with chronic back pain begins an exercise program to strengthen core muscles and practices mindfulness meditation when pain flares. This represents:",
       choices:[
         "Exclusively problem-focused coping",
         "Both problem-focused and emotion-focused coping",
@@ -2404,7 +2404,7 @@ A longitudinal study followed 450 children from age 1 to 25. Secure attachment a
   type:'passage',
   topic:'P/S',
   title:'Health Belief Model and Culturally Competent Care',
-  passage:`The Health Belief Model (HBM, Rosenstock 1966) identifies six constructs that influence health behavior: perceived susceptibility (does the person believe they can get the condition?), perceived severity (how serious do they think it would be?), perceived benefits (do they believe the recommended action will work?), perceived barriers (what obstacles prevent action?), cues to action (events that trigger behavior), and self-efficacy (belief in one's ability to perform the action).
+  passage:`The Health Belief Model (HBM; Rosenstock 1966, with self-efficacy added in 1988) identifies six constructs that influence health behavior: perceived susceptibility (does the person believe they can get the condition?), perceived severity (how serious do they think it would be?), perceived benefits (do they believe the recommended action will work?), perceived barriers (what obstacles prevent action?), cues to action (events that trigger behavior), and self-efficacy (belief in one's ability to perform the action).
 
 Cultural factors systematically influence all HBM constructs. A study of breast cancer screening utilization among Chinese-American women found lower mammography rates compared to non-Hispanic white women, despite similar insurance coverage. Focus groups identified culturally specific barriers: (1) fatalism (illness as predetermined destiny, reducing perceived benefit of screening); (2) stigma of cancer diagnosis within the community (social consequences exceeding the physical threat); (3) modesty norms affecting willingness to undergo examination; (4) mistrust of the medical system based on immigration status concerns; and (5) collectivistic decision-making (health decisions require family consultation, which delays individual action).
 

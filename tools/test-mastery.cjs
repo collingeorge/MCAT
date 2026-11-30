@@ -227,4 +227,13 @@ assert(src.includes("studied = q => masteryStudiedSince(mem[q.baseId || q.id], f
   const got = JSON.parse(JSON.stringify(vm.runInContext('masteryWeekMissCards(m, n)', Object.assign(c2, { m, n: Date.UTC(2026, 10, 29) })))).map(q => q.id);
   assert.deepEqual(got, ['bbt-pe1-113a', 'cart-pe1-060a', 'cpt-pe1-001a'], 'the last 7 days only, cards and test twins, every section');
 }
+// Unseen AAMC checks (2026-11-29): self-reported first looks at unseen AAMC questions; a check counts at the goal.
+{
+  const rows = [{ t: 1, day: '2026-11-28', subj: 'cp', source: 'Section Bank', n: 50, c: 45, first: true }, { t: 2, day: '2026-11-28', subj: 'cp', source: 'Question Pack Vol. 1', n: 40, c: 20, first: true },
+    { t: 3, day: '2026-11-28', subj: 'cp', source: 'Section Bank', n: 50, c: 48, first: false }, { t: 4, day: 'x', subj: 'cp', source: 'a', n: 5, c: 5, first: true }, { t: 5, day: '2026-11-28', subj: 'cp', source: 'b', n: 5, c: 9, first: true }];
+  const c3 = vm.createContext({ Object, Array, Number, MASTERY: vm.runInContext('MASTERY', ctx), KEYS: { unseenChecks: 'u' }, store: { get: () => rows }, rawToScaled: p => (p >= 84 ? 128 : 121) });
+  vm.runInContext(src.slice(src.indexOf('const UNSEEN_NEED'), src.indexOf('function unseenLine')), c3);
+  assert.equal(vm.runInContext('unseenChecks().length', c3), 3, 'bad rows are dropped');
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(unseenPassed("cp", 128).map(r => r.t))', c3)), [1], 'only a first look at goal counts');
+}
 console.log('Section mastery passed: C/P → B/B → P/S, each with its AAMC outline; diagnostic first, then the same day: 50 Practice Test flashcards → up to 20 guided Practice Exam cards → 30-question quiz (unlocked by the first two) → done at goal or practice the weak spots compared with the last; goal 128/129 on 2 separate days moves to the next subject and its diagnostic; manual subject choice; corrupt data tolerated.');
