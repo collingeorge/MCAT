@@ -791,6 +791,77 @@ function startWeekMisses() {
   if (!list.length) { masteryNotice('No misses in the last 7 days. Nice work.'); return; }
   beginQuiz(list, 'This week’s misses', { adaptive: false });
 }
+// ── ⚑ Flagged cards (the user, 2026-11-29): see every card you flagged, copy the list to send it for a fix, or study them.
+function masteryFlagList() {
+  const ids = Object.keys(typeof flaggedIds === 'function' ? flaggedIds() : {});
+  return ids.map(id => {
+    const q = (typeof CPTQ_BY_ID !== 'undefined' && CPTQ_BY_ID.get(id)) || null;
+    return { id, q, label: q ? (subjLabel(q) || '') : '', text: q ? String(q.q).replace(/\s+/g, ' ').slice(0, 90) : '' };
+  });
+}
+function showFlags() {
+  if (!bankReady('cpt')) { withBank('cpt', showFlags); return; }
+  const list = masteryFlagList(), txt = list.map(f => f.id + (f.text ? ' · ' + f.text : '')).join('\n');
+  show('screen-results');
+  $('results-body').innerHTML = '<div class="results-hero"><div class="r-label">⚑ Flagged cards</div></div><div class="results-card">' +
+    (list.length ? '<p><b>' + list.length + ' flagged.</b> Copy the list and paste it to Claude to get them checked and fixed.</p>' +
+      '<textarea id="flag-list" class="flag-list" readonly rows="' + Math.min(12, list.length + 1) + '">' + esc(txt) + '</textarea>' +
+      '<p><button class="new-quiz-btn" data-click="copyFlags()">Copy the list</button> <button class="micro-btn" data-click="studyFlags()">Study these cards</button></p><p id="flag-copied" class="muted-note" role="status"></p>'
+      : '<p>No flagged cards. Tap ⚑ Flag on any card that looks wrong.</p>') +
+    '</div><button class="text-btn" data-click="goHome()">← Home</button>';
+}
+function copyFlags() {
+  const el = $('flag-list'); if (!el) return;
+  const done = ok => { const n = $('flag-copied'); if (n) n.textContent = ok ? 'Copied. Paste it into your chat with Claude.' : 'Select the list above and copy it.'; };
+  el.select();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value).then(() => done(true), () => done(false)); else done(false);
+}
+function studyFlags() {
+  const cards = masteryFlagList().map(f => f.q).filter(Boolean);
+  if (!cards.length) { masteryNotice('None of your flags are Practice Test flashcards.'); return; }
+  beginQuiz(cards, 'Flagged cards', { adaptive: false });
+}
+
+// ── Unseen AAMC checks (the user's plan, 2026-11-29): before moving on, confirm the level twice on AAMC questions never
+// seen before (not the Practice Exams or Sample Test the cards are built from). Self-reported: {t, day, subj, source,
+// n, c, first}. A check counts when it was a first look and its estimated score reaches the goal. Nothing is locked.
+const UNSEEN_NEED = 2;
+function unseenChecks() {
+  const rows = store.get(KEYS.unseenChecks, []);
+  return (Array.isArray(rows) ? rows : []).filter(r => r && MASTERY.order.includes(r.subj) && typeof r.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.day)
+    && typeof r.source === 'string' && r.source.length <= 60 && Number.isInteger(r.n) && r.n > 0 && r.n <= 300 && Number.isInteger(r.c) && r.c >= 0 && r.c <= r.n);
+}
+const unseenScaled = r => (typeof rawToScaled === 'function' ? rawToScaled(r.c / r.n * 100) : null);
+function unseenPassed(subj, goal) { return unseenChecks().filter(r => r.subj === subj && r.first === true && unseenScaled(r) >= goal); }
+function unseenLine(plan) {
+  if (!plan.subj) return '';
+  const k = unseenPassed(plan.subj, plan.goal).length;
+  return '<p class="today-unseen">' + (k >= UNSEEN_NEED ? '✓ ' : '') + '<b>Unseen AAMC checks for ' + esc(masterySectionName(plan.subj)) + ': ' + Math.min(k, UNSEEN_NEED) + ' / ' + UNSEEN_NEED + ' at goal</b> ' +
+    '<button class="micro-btn" data-click="showUnseenChecks()">Log a check</button></p>';
+}
+function showUnseenChecks() {
+  const plan = masteryPlanNow(), goal = plan.goal, rows = unseenChecks().slice().sort((a, b) => b.t - a.t);
+  const secs = MASTERY.order.map(s => '<li><b>' + esc(masterySectionName(s)) + '</b>: ' + Math.min(unseenPassed(s, goal).length, UNSEEN_NEED) + ' / ' + UNSEEN_NEED + ' at ' + goal + '</li>').join('');
+  show('screen-results');
+  $('results-body').innerHTML = '<div class="results-hero"><div class="r-label">Unseen AAMC checks</div></div><div class="results-card">' +
+    '<p>Before moving to the next section, check your level twice on AAMC questions you have <b>never seen</b>: the Section Bank or Question Packs, not the Practice Exams or Sample Test (the app’s cards are built from those).</p><ul>' + secs + '</ul>' +
+    '<p class="muted-note">A check counts when it was your first look and its estimated score reaches your goal (' + goal + '). The estimate uses the app’s % right → score table, not an AAMC score.</p></div>' +
+    '<form class="results-card" data-submit="saveUnseenCheck()"><label>Section <select id="unseen-subj">' + MASTERY.order.map(s => '<option value="' + s + '"' + (s === plan.subj ? ' selected' : '') + '>' + esc(masterySectionName(s)) + '</option>').join('') + '</select></label> ' +
+    '<label>Source <input id="unseen-source" list="unseen-sources" maxlength="60" required placeholder="e.g. Section Bank C/P set 1"></label><datalist id="unseen-sources"><option value="Section Bank"><option value="Question Pack Vol. 1"><option value="Question Pack Vol. 2"></datalist> ' +
+    '<label>Questions <input id="unseen-n" type="number" min="1" max="300" required></label> <label>Right <input id="unseen-c" type="number" min="0" max="300" required></label> ' +
+    '<label>Date <input id="unseen-day" type="date" max="' + localDay() + '" value="' + localDay() + '" required></label><br><label><input id="unseen-first" type="checkbox" checked> First time I saw these questions</label>' +
+    '<p id="unseen-error" role="alert"></p><button class="new-quiz-btn" type="submit">Save check</button></form>' +
+    (rows.length ? '<div class="results-card"><ul>' + rows.map(r => '<li>' + esc(r.day) + ' · ' + esc(masterySectionName(r.subj)) + ' · ' + esc(r.source) + ' · ' + r.c + '/' + r.n + ' (' + Math.round(r.c / r.n * 100) + '%, ~' + unseenScaled(r) + ')' + (r.first ? '' : ' · seen before') + ' <button class="text-btn" data-click="deleteUnseenCheck(' + r.t + ')">Remove</button></li>').join('') + '</ul></div>' : '') +
+    '<button class="text-btn" data-click="goHome()">← Home</button>';
+}
+function saveUnseenCheck() {
+  const subj = $('unseen-subj').value, source = $('unseen-source').value.trim(), n = Number($('unseen-n').value), c = Number($('unseen-c').value), day = $('unseen-day').value;
+  if (!MASTERY.order.includes(subj) || !source || source.length > 60 || !Number.isInteger(n) || n < 1 || n > 300 || !Number.isInteger(c) || c < 0 || c > n || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day > localDay()) {
+    $('unseen-error').textContent = 'Enter a source, the number of questions, how many you got right (no more than the questions), and a date up to today.'; return; }
+  const rows = unseenChecks(); rows.push({ t: Date.now(), day, subj, source, n, c, first: $('unseen-first').checked });
+  store.set(KEYS.unseenChecks, rows.slice(-200)); showUnseenChecks();
+}
+function deleteUnseenCheck(t) { store.set(KEYS.unseenChecks, unseenChecks().filter(r => r.t !== t)); showUnseenChecks(); }
 function masteryStartQuiz(list, label, mode) {
   beginQuiz(list, label, { mastery: mode });
   quiz.masteryDay = localDay(); quiz.masteryCounted = new Set();
@@ -1321,6 +1392,6 @@ function masteryCard() {
   const sections = MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && masteryPoolSets(sj).length !== 0 || (MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && !bankReady('cp')) ? '<div class="today-sections"><b>Untimed practice sections</b> <span class="muted-note">' + secQ + ' questions each, in the exam’s layout, no timer; not counted toward the goal.</span><div>' + [1, 2, 3].map(k => { const s = masterySavedSection(k, sj), rs = sj === 'cp' ? '' : ",'" + sj + "'"; return s ? btn('Resume Section ' + k + ' at Q' + (Math.min(s.idx, secQ - 1) + 1), 'startCpSection(' + k + sa + ')', false) + ' ' + btn('Restart Section ' + k, 'startCpSection(' + k + ',true' + rs + ')', false) : btn('Section ' + k, 'startCpSection(' + k + sa + ')', false); }).join(' ') + '</div>' + masterySectionRulesBlock(sj) + (typeof tellMovesHtml === 'function' ? '<details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drills</summary>' + tellMovesHtml() + '</details>' : '') + '</div>' : ['bb', 'ps'].includes(sj) && plan.status === 'study' && typeof tellMovesHtml === 'function' ? '<div class="today-sections"><details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drill</summary>' + tellMovesHtml() + '</details></div>' : '';
   // One tap for every card missed this week, all sections (the user, 2026-11-29), and the full-length exams.
   const wk = typeof CPTQ !== 'undefined' && CPTQ.length ? masteryWeekMissCards().length : null;
-  const todayLinks = plan.status === 'study' ? '<div class="today-extras">' + (wk !== 0 ? btn('🔁 This week’s misses' + (wk ? ' (' + wk + ')' : ''), 'startWeekMisses()', false) + ' ' : '') + (typeof FULL_EXAMS !== 'undefined' && FULL_EXAMS.length ? '<a class="micro-btn today-start" href="exams.html">📝 Full-length exams (' + FULL_EXAMS.length + ')</a>' : '') + '<p class="muted-note">Misses: every flashcard you missed in the last 7 days, all sections. Full-length: all four sections, timed, with the real breaks.</p></div>' : '';
-  return head + latest + weak + mastered + body + todayLinks + sections + masteryPastHtml(masteryLoad()) + controls;
+  const todayLinks = plan.status === 'study' ? '<div class="today-extras">' + (wk !== 0 ? btn('🔁 This week’s misses' + (wk ? ' (' + wk + ')' : ''), 'startWeekMisses()', false) + ' ' : '') + (typeof FULL_EXAMS !== 'undefined' && FULL_EXAMS.length ? '<a class="micro-btn today-start" href="exams.html">📝 Full-length exams (' + FULL_EXAMS.length + ')</a>' : '') + ' ' + btn('⚑ Flagged cards' + (typeof flaggedIds === 'function' && Object.keys(flaggedIds()).length ? ' (' + Object.keys(flaggedIds()).length + ')' : ''), 'showFlags()', false) + '<p class="muted-note">Misses: every flashcard you missed in the last 7 days, all sections. Full-length: all four sections, timed, with the real breaks.</p></div>' : '';
+  return head + latest + weak + mastered + body + todayLinks + (plan.status === 'study' ? unseenLine(plan) : '') + sections + masteryPastHtml(masteryLoad()) + controls;
 }
