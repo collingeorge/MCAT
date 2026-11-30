@@ -39,4 +39,4 @@ This material is provided **"as is" and "as available," without warranties of an
 Errors can be reported with **Report a problem** under any explanation, or through GitHub Issues. Reports open as public issues, so do not include personal information. Review work is recorded in the `docs/` audit and editorial files.
 
 ---
-© 2026 Collin B. George · Licensed under CC BY-NC 4.0 (see LICENSE) · Third-party material, including the original MileDown cards, remains subject to its owners' terms.
+© 2026 Collin B. George · Software under PolyForm Noncommercial 1.0.0 (see LICENSE) · Study content under CC BY-NC 4.0 (see LICENSE-CONTENT) · No commercial use without a written license (see NOTICE) · Third-party material, including the original MileDown cards, remains subject to its owners' terms.
