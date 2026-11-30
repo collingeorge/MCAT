@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Install RDKit
         # Pinned (2026-11-29 security review): this job can push, so install one known release only.
-        run: python3 -m pip install --user --only-binary=:all: rdkit==2026.9.2
+        run: python3 -m pip install --user rdkit==2026.9.2
       - name: Draw and check every structure
         run: python3 tools/draw-structures.py
       - name: Commit data/structures.js if it changed
