@@ -271,7 +271,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.24-security-2026-11-29';
+const ASSET_V = '?v=mcat-v3.25-license-2026-11-29';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -3211,7 +3211,7 @@ function showAbout() {
     <div class="results-hero"><div class="r-label">About &amp; disclaimers</div></div>
     <div class="results-card about">
       <h2>About this app</h2>
-      <p>MCAT Study App is a free, open-source study tool by Collin B. George. It offers a daily study plan, AAMC-concept flashcards, AAMC-style Chem/Phys passages and timed full-length practice exams. Accounts are optional; guest study remains available, with no ads or study fees. The source code and content are on ${link(REPO_URL, 'GitHub')}.</p>
+      <p>MCAT Study App is a free, source-available study tool by Collin B. George. It offers a daily study plan, AAMC-concept flashcards, AAMC-style Chem/Phys passages and timed full-length practice exams. Accounts are optional; guest study remains available, with no ads or study fees. The source code and content are on ${link(REPO_URL, 'GitHub')}.</p>
 
       <h2>Not affiliated with the AAMC</h2>
       <p>MCAT® is a registered trademark of the Association of American Medical Colleges (AAMC). This app is independent: it is not affiliated with, sponsored by or endorsed by the AAMC. It contains no official AAMC exam questions. Section formats, timing and content shares follow the AAMC's public descriptions of the exam. For official information and practice materials, go to ${link('https://students-residents.aamc.org/taking-mcat-exam/take-mcat-exam', 'the AAMC MCAT website')}.</p>
@@ -3237,7 +3237,7 @@ function showAbout() {
       </ul>
 
       <h2>License</h2>
-      <p>The app's code and original content are licensed under ${link('https://creativecommons.org/licenses/by-nc/4.0/', 'Creative Commons BY-NC 4.0')}. You may share and adapt them for non-commercial purposes with attribution.</p>
+      <p>The app's software is licensed under ${link('https://polyformproject.org/licenses/noncommercial/1.0.0', 'PolyForm Noncommercial 1.0.0')} and its study content under ${link('https://creativecommons.org/licenses/by-nc/4.0/', 'Creative Commons BY-NC 4.0')}. You may use, share and adapt them for noncommercial purposes with credit to Collin B. George. Commercial use needs a separate written license.</p>
 
       <p class="muted-note">Version 2.7 · Last updated October 2026</p>
     </div>
