@@ -593,6 +593,8 @@ const masteryStudiedSince = (r, from) => !!(r && r.seen && (!from || r.last >= f
 // The deck's bank loads on demand (the user, 2026-11-30: the guided line was missing before the Practice Exam cards
 // had been opened): TODAY starts the load once and draws the line when it arrives.
 const masteryDeckLoads = {};
+// The deck whose ↺ Start this deck over was tapped once and waits for the confirming second tap.
+let masteryResetPending = null;
 function masteryDeckHtml(s, kind, noun) {
   const deck = masteryDeck(s, kind);
   if (!deck) {
@@ -608,15 +610,24 @@ function masteryDeckHtml(s, kind, noun) {
   const day = typeof localDay === 'function' ? localDay() : '', today = deck.filter(q => mem[q.id] && mem[q.id].seen && Number.isFinite(mem[q.id].last) && localDay(new Date(mem[q.id].last)) === day).length;
   const since = from ? ' since you started over on ' + new Date(from).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
   return '<p class="deck-count"><b>Deck: ' + deck.length + ' ' + noun + '</b> · <b>Today: ' + today + ' studied</b> · ' + done + ' studied' + (from ? '' : ' in all') + since + ' · <b>' + (deck.length - done) + ' not studied yet</b>' + (deck.length - done ? ' (Another set brings these in first)' : ' · every card studied; Another set now reviews') + '</p>'
-    + (done ? '<button class="micro-btn" data-click="masteryResetDeck(\'' + s + '\',\'' + kind + '\')">↺ Start this deck over</button>' : '');
+    + (done ? '<button class="micro-btn" data-click="masteryResetDeck(\'' + s + '\',\'' + kind + '\')">' + (masteryResetPending === s + ':' + kind ? '⚠ Tap again to start over (scores are kept)' : '↺ Start this deck over') + '</button>' : '');
 }
 // Starts a deck over: the count goes back to 0 studied and Another set brings every card in again, in order. The
 // cards' memory (spacing, misses, weak topics) is kept, so nothing else changes.
 function masteryResetDeck(s, kind) {
   if (!MASTERY.order.includes(s) || !['flashcards', 'guided'].includes(kind)) return;
-  if (!confirm('Start this deck over? The count goes back to 0 studied and Another set brings in every card again. Your scores and review history are kept.')) return;
+  const key = s + ':' + kind;
+  // A second tap in the page instead of a browser pop-up: some app windows block pop-ups, so the old confirm()
+  // silently cancelled (the user, 2026-11-30). The first tap arms the button for 8 seconds.
+  if (masteryResetPending !== key) {
+    masteryResetPending = key;
+    setTimeout(() => { if (masteryResetPending === key) { masteryResetPending = null; renderHome(); } }, 8000);
+    renderHome();
+    return;
+  }
+  masteryResetPending = null;
   const m = masteryLoad();
-  m.deckFrom = { ...m.deckFrom, [s + ':' + kind]: Date.now() };
+  m.deckFrom = { ...m.deckFrom, [key]: Date.now() };
   masterySave(m);
   renderHome();
 }
