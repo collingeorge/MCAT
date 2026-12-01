@@ -906,7 +906,10 @@ function startMasteryGuided(more) {
   const plan = masteryPlanNow();
   // A rare guided card is shown once in total; a common one up to MASTERY.commonShows times.
   const mem = typeof loadMem === 'function' ? loadMem() : {};
-  const pool = masteryPracticePool(plan.subj).filter(q => masteryTierOk(q, mem));
+  // Cards not studied since the deck started over always stay in (the user, 2026-11-30: Another set kept showing the same
+  // cards while 193 were still "not studied yet"); the shown-once/common caps apply only to cards studied since then.
+  const from = masteryDeckFrom(masteryLoad(), plan.subj, 'guided');
+  const pool = masteryPracticePool(plan.subj).filter(q => masteryTierOk(q, mem) || !masteryStudiedSince(mem[q.baseId || q.id], from));
   if (!pool.length) { startMasteryFlashcards(more); return; }
   const step = plan.steps.find(s => s.id === 'guided');
   // Cards done but lessons short: Continue goes on with new cards, each opening its lesson, never today's cards again
