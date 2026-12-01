@@ -128,7 +128,12 @@ assert.equal(run('masteryLoad().days[localDay()].prac'), undefined, 'passage ans
   run('quiz.items.forEach(v => masteryNoteAnswer(v.q, true))'); run('goHome(); renderHome()');
   assert.equal(run('masteryPlanNow().steps.find(s=>s.id==="guided").extra'), 20, 'the second set counts beyond the set');
   { const html = el('today-plan').innerHTML, gi = html.indexOf('Guided Practice Exam cards'), gs = html.slice(gi, html.indexOf('</li>', gi));
-    assert.match(gs, /\+20 more done today, beyond the set\./); assert.match(gs, /startMasteryGuided\(\)">Continue</); }
+    // Answers alone add nothing (the user, 2026-11-30: "count actual new cards, not repeated answers").
+    assert.doesNotMatch(gs, /more done today/, 'tallies without new cards studied add nothing beyond the set'); assert.match(gs, /startMasteryGuided\(\)">Continue</); }
+  // Different cards studied today count once each, beyond the set.
+  run(`(() => { const mem = store.get(KEYS.mem, {}) || {}; masteryDeck('cp', 'guided').slice(0, 30).forEach(q => { mem[q.id] = { ...(mem[q.id] || {}), seen: 1, right: 1, last: Date.now() }; }); store.set(KEYS.mem, mem); })()`); run('renderHome()');
+  { const html = el('today-plan').innerHTML, gi = html.indexOf('Guided Practice Exam cards'), gs = html.slice(gi, html.indexOf('</li>', gi)), x = run('masteryTodayN("cp", "guided")') - 20;
+    assert.ok(x >= 10, 'at least 30 different cards today'); assert.match(gs, new RegExp('\\+' + x + ' more done today, beyond the set\\.'), 'different cards past the set, each once'); }
   // A step already done today starts another set (nothing locks).
   run(`(() => { const m = masteryLoad(); const row = masteryDayRow(m, 'cp'); row.flashT = Object.fromEntries(masteryPlanNow().steps.find(s=>s.id==='flashcards').topics.map(x => [x.code, x.need])); masterySave(m); })()`);
   el('page-notice').hidden = true; run("(() => { const m = masteryLoad(), r = masteryDayRow(m, masteryPlanNow().subj); r.rulesOk = ['r-a','r-b','r-c','r-d','r-e','r-f','r-g','r-h','r-i','r-j']; masterySave(m); })(); startMasteryFlashcards()");
