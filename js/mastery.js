@@ -906,7 +906,10 @@ function startMasteryGuided(more) {
   const plan = masteryPlanNow();
   // A rare guided card is shown once in total; a common one up to MASTERY.commonShows times.
   const mem = typeof loadMem === 'function' ? loadMem() : {};
-  const pool = masteryPracticePool(plan.subj).filter(q => masteryTierOk(q, mem));
+  // Cards not studied since the deck started over always stay in (the user, 2026-11-30: Another set kept showing the same
+  // cards while 193 were still "not studied yet"); the shown-once/common caps apply only to cards studied since then.
+  const from = masteryDeckFrom(masteryLoad(), plan.subj, 'guided');
+  const pool = masteryPracticePool(plan.subj).filter(q => masteryTierOk(q, mem) || !masteryStudiedSince(mem[q.baseId || q.id], from));
   if (!pool.length) { startMasteryFlashcards(more); return; }
   const step = plan.steps.find(s => s.id === 'guided');
   // Cards done but lessons short: Continue goes on with new cards, each opening its lesson, never today's cards again
@@ -1073,20 +1076,21 @@ function masteryRunSet(subj, kind, set, saved) {
     targetMs: (set.timeMin ? set.timeMin * 60 : items.length * MASTERY.secondsPerItem) * 1000, errPending: null, warned: {}, hiddenAt: null });
   if (set.untimed) pq.mini.untimed = true;
   if (set.sectionN) pq.mini.sectionN = set.sectionN;
-  let pending = null;
   if (saved && set.sectionN) {
-    const answers = saved.answers.slice(0, pq.views.length);
-    pq.results = answers.map((a, i) => { const v = pq.views[i], c = a.c == null ? null : v.order.indexOf(a.c), o = a.o == null ? null : v.order.indexOf(a.o);
-      return { view: v, chosen: c < 0 ? null : c, other: o < 0 ? null : o, right: c === v.ans, ms: a.ms || 0 }; });
-    pq.idx = Math.min(Math.max(0, saved.idx | 0), pq.views.length - 1, pq.results.length);
-    // The question on screen was answered but Next was not pressed: show it answered again.
-    if (pq.results.length > pq.idx) { pending = pq.results[pq.idx]; pq.results = pq.results.slice(0, pq.idx); }
+    // Answers are kept by question (skipped ones are empty), with the marks and the question on screen.
+    pq.results = [];
+    saved.answers.slice(0, pq.views.length).forEach((a, i) => {
+      if (!a || a.c == null) return;
+      const v = pq.views[i], c = v.order.indexOf(a.c), o = a.o == null ? -1 : v.order.indexOf(a.o);
+      if (c >= 0) pq.results[i] = { view: v, chosen: c, other: o < 0 ? null : o, right: c === v.ans, ms: a.ms || 0 };
+    });
+    pq.idx = Math.min(Math.max(0, saved.idx | 0), pq.views.length - 1);
+    if (Array.isArray(saved.marked)) pq.mini.marked = Object.fromEntries(saved.marked.filter(k => Number.isInteger(k) && k >= 0 && k < pq.views.length).map(k => [k, true]));
     pq.startedAt = Date.now() - (saved.elapsed || 0);
     if (saved.day) pq.mini.day = saved.day;
   }
   show('screen-passage');
   renderPassageQuestion();
-  if (pending && pending.chosen != null) miniAnswer(pending.chosen, pending.other, pending.ms);
   pq.timer = setInterval(updatePassageTimer, 1000);
   updatePassageTimer();
 }
@@ -1114,7 +1118,8 @@ function masterySaveSection() {
   const mini = pq.mini;
   if (!mini || !mini.sectionN || mini.completed) return;
   store.set(KEYS.cpSection, { n: mini.sectionN, subj: mini.subj || 'cp', day: mini.day, idx: pq.idx, elapsed: Math.max(0, (pq.hiddenAt || Date.now()) - pq.startedAt),
-    answers: pq.results.map(r => ({ c: r.chosen == null ? null : r.view.order[r.chosen], o: r.other == null ? null : r.view.order[r.other], ms: Math.round(r.ms || 0) })) });
+    marked: Object.keys(mini.marked || {}).map(Number),
+    answers: Array.from(pq.views, (_, i) => { const r = pq.results[i]; return r ? { c: r.chosen == null ? null : r.view.order[r.chosen], o: r.other == null ? null : r.view.order[r.other], ms: Math.round(r.ms || 0) } : null; }) });
 }
 // Pause & exit: the clock stops, the place is saved, and TODAY shows "Resume" for this section.
 function pauseCpSection() {

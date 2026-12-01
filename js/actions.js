@@ -18,7 +18,7 @@
     // recall quiz
     'pick', 'revealChoices', 'showHint', 'teachStep', 'howStep', 'howToggle', 'howReplay', 'showLesson', 'ruleOut', 'spotTell', 'startTellDrill', 'startMasteryRules', 'setConfidence', 'setErrType', 'setPendingNote', 'setWrongAlternative', 'nextQ', 'endQuiz', 'flagCurrent', 'togglePeriodicTable',
     // passages and mini tests
-    'startPassage', 'answerPassage', 'nextPassageQ', 'setPassageErr', 'setMiniReviewAlternative', 'leaveMiniForRecall',
+    'startPassage', 'answerPassage', 'nextPassageQ', 'setPassageErr', 'setMiniReviewAlternative', 'leaveMiniForRecall', 'miniGo', 'miniMark', 'miniReview', 'miniEnd',
     // full-length exams
     'startExam', 'abandonExam', 'beginSection', 'examPick', 'examNav', 'jumpTo', 'toggleMark', 'openSectionReview', 'confirmEndSection', 'continueAfterBreak',
     'openLastExamReview', 'setExamReview', 'setExamReviewAlternative', 'studyExamMistakes',

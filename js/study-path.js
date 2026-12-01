@@ -1,20 +1,63 @@
 // Subject progression uses transparent study heuristics, not validated MCAT cutoffs.
-// Until Next is pressed, a new pick replaces the old one, and the picked choice is shown in blue.
+// Test mode (diagnostic, quizzes, untimed sections) moves like the real exam (the user, 2026-11-30: "skip ahead and
+// revisit the question if they don't have time to calculate or they want to get the easy ones first"): answer in any
+// order, change an answer until the end, skip, go back, mark for review, and a Review screen before ending.
+// pq.results[i] is question i's answer, a hole until answered; finishSubjectMini scores the holes as unanswered.
 function miniAnswer(chosen, other, ms) {
-  const view = pq.views[pq.idx], last = pq.results.at(-1);
-  if (pq.answered) {
-    if (!last || last.view !== view || pq.mini?.completed) return;
-    Object.assign(last, { chosen, other, right: chosen === view.ans });
-    miniMarkChoice(chosen); masterySaveSection(); return;
-  }
+  if (!pq.mini || pq.mini.completed) return;
+  const i = pq.idx, view = pq.views[i], prev = pq.results[i];
+  pq.results[i] = { view, chosen, other, right: chosen === view.ans, ms: prev ? prev.ms || 0 : ms };
   pq.answered = true;
-  pq.results.push({ view, chosen, other, right: chosen === view.ans, ms });
-  miniMarkChoice(chosen); masterySaveSection();
-  $('pp-next').innerHTML = '<p class="muted-note">Answer recorded. Feedback follows the complete mini test.</p><button class="next-btn" id="pp-next-btn" data-click="nextPassageQ()">' + (pq.idx + 1 === pq.views.length ? 'Finish mini test' : 'Next question →') + '</button>';
-  $('pp-next-btn').focus({ preventScroll: true });
+  miniMarkChoice(chosen); masterySaveSection(); miniNav();
 }
 function miniMarkChoice(chosen) {
   pq.views[pq.idx].choices.forEach((_, i) => { const b = $('pc-' + i); if (!b) return; b.classList.toggle('selected', i === chosen); b.setAttribute('aria-pressed', i === chosen ? 'true' : 'false'); });
+}
+const miniAnsweredN = () => pq.results.filter(Boolean).length;
+function miniNav() {
+  const el = $('pp-next');
+  if (!el || !pq.mini || pq.mini.completed) return;
+  const i = pq.idx, n = pq.views.length, marked = !!(pq.mini.marked && pq.mini.marked[i]);
+  $('pp-score').textContent = miniAnsweredN() + '/' + n + ' answered · feedback at end';
+  el.innerHTML = '<p class="muted-note">' + (pq.results[i] ? 'Answer recorded. You can change it until you end the test.' : 'Not answered yet: you can skip it and come back.') + ' Feedback follows the complete test.</p>' +
+    '<div class="exam-nav mini-nav"><button class="next-btn secondary" data-click="miniGo(' + (i - 1) + ')"' + (i === 0 ? ' disabled' : '') + '>← Previous</button>' +
+    '<button class="next-btn secondary" data-click="miniMark()" aria-pressed="' + marked + '">⚑ ' + (marked ? 'Marked' : 'Mark') + '</button>' +
+    '<button class="next-btn secondary" data-click="miniReview()">Review</button>' +
+    '<button class="next-btn" id="pp-next-btn" data-click="nextPassageQ()">' + (i + 1 === n ? 'Review &amp; end →' : 'Next →') + '</button></div>';
+}
+function miniGo(i) {
+  if (!pq.mini || pq.mini.completed || !(i >= 0 && i < pq.views.length)) return;
+  pq.idx = i; masterySaveSection(); renderPassageQuestion();
+  const box = $('pp-question-box'); if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start' });
+}
+function miniMark() {
+  if (!pq.mini || pq.mini.completed) return;
+  const m = pq.mini.marked = pq.mini.marked || {};
+  if (m[pq.idx]) delete m[pq.idx]; else m[pq.idx] = true;
+  masterySaveSection(); miniNav();
+}
+let miniEndArmed = false;
+function miniReview() {
+  if (!pq.mini || pq.mini.completed) return;
+  miniEndArmed = false;
+  const n = pq.views.length, marks = pq.mini.marked || {}, un = n - miniAnsweredN(), box = $('pp-passage-box');
+  $('pp-counter').textContent = 'Review';
+  box.innerHTML = '<p class="muted-note">Review: select a number to go back to that question.</p>';
+  if (box.dataset) box.dataset.shown = '';
+  $('pp-question-box').innerHTML = '<div class="interstitial left"><h2>Review</h2><p>' + (n - un) + ' answered · <b>' + un + ' unanswered</b> · ' + Object.keys(marks).length + ' marked. Select a number to go to that question.</p>' +
+    '<div class="nav-grid">' + pq.views.map((_, i) => '<button class="nav-cell' + (pq.results[i] ? ' answered' : '') + (marks[i] ? ' marked' : '') + '" data-click="miniGo(' + i + ')" aria-label="Question ' + (i + 1) + (pq.results[i] ? ', answered' : ', unanswered') + (marks[i] ? ', marked' : '') + '">' + (i + 1) + '</button>').join('') + '</div>' +
+    '<div class="legend"><span class="nav-cell answered">1</span> answered <span class="nav-cell">1</span> unanswered <span class="nav-cell marked">1</span> marked</div>' +
+    (un ? '<p>No penalty for guessing: answer every question before you end.</p>' : '') +
+    '<div class="btn-row"><button class="new-quiz-btn secondary" data-click="miniGo(' + pq.idx + ')">Return to question ' + (pq.idx + 1) + '</button>' +
+    '<button class="new-quiz-btn" id="mini-end-btn" data-click="miniEnd()">End test and see results</button></div></div>';
+}
+// Ending with questions unanswered takes a second tap in the page (no browser pop-up: some app windows block them).
+function miniEnd() {
+  if (!pq.mini || pq.mini.completed) return;
+  const un = pq.views.length - miniAnsweredN();
+  if (un && !miniEndArmed) { miniEndArmed = true; const b = $('mini-end-btn'); if (b) b.textContent = '⚠ ' + un + ' unanswered · tap again to end'; return; }
+  miniEndArmed = false;
+  finishSubjectMini();
 }
 function logStudyWork(subj, kind, correct, total) {
   const history = store.get(KEYS.studyPath, []);
@@ -30,7 +73,9 @@ function finishSubjectMini() {
   stopPassageTimer();
   if (typeof document !== 'undefined' && document.body) document.body.classList.remove('exam-mode');
   // A timed-out test includes all unattempted items as misses, once.
-  for (let i = pq.results.length; i < pq.views.length; i++) pq.results.push({ view: pq.views[i], chosen: null, other: null, right: false, ms: 0 });
+  // A timed-out or ended test scores every question not answered (skipped or not reached) as a miss, once.
+  for (let i = 0; i < pq.views.length; i++) if (!pq.results[i]) pq.results[i] = { view: pq.views[i], chosen: null, other: null, right: false, ms: 0 };
+  pq.results.length = pq.views.length;
   store.batch(() => {
   const ps = store.get(KEYS.passages, {});
   pq.results.forEach((r, i) => {

@@ -271,7 +271,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.30-norepeat-2026-11-30';
+const ASSET_V = '?v=mcat-v3.31-testnav-2026-11-30';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -2657,15 +2657,17 @@ function renderPassageQuestion() {
   if (pq.mini) {
     const passage = pq.mini.items[pq.idx].passage;
     if (passage) fillPassageBox(passage); else { $('pp-passage-box').innerHTML = '<p class="muted-note">Discrete question · no passage</p>'; if ($('pp-passage-box').dataset) $('pp-passage-box').dataset.shown = ''; }
-    $('pp-score').textContent = pq.results.length + '/' + tot + ' answered · feedback at end';
+    $('pp-score').textContent = pq.results.filter(Boolean).length + '/' + tot + ' answered · feedback at end';
   }
   // Practice Exam questions can show a molecule, answer-choice drawings or a graph: load the drawings once.
-  if (typeof STRUCT_SVG === 'undefined' && needsStructs(view.q)) ensureStructs().then(() => { if (activeScreen === 'screen-passage' && pq.views[pq.idx] === view && !pq.answered) renderPassageQuestion(); }).catch(() => {});
+  if (typeof STRUCT_SVG === 'undefined' && needsStructs(view.q)) ensureStructs().then(() => { if (activeScreen === 'screen-passage' && pq.views[pq.idx] === view && (pq.mini || !pq.answered)) renderPassageQuestion(); }).catch(() => {});
   $('pp-question-box').innerHTML = `
     <div class="question-box"><div class="q-toolbar"><span class="q-tag">Question ${pq.idx + 1} of ${tot}${view.q.skill ? ` · ${esc(SKILL_LABEL[view.q.skill] || view.q.skill)}` : ''}</span>${pq.mini && pq.mini.sectionN ? '<button class="micro-btn q-pause" data-click="pauseCpSection()" title="Saves your answers and place; resume from TODAY">⏸ Pause &amp; exit</button>' : ''}</div>
       <div class="question-text">${fmt(view.q.q)}</div>${stemFigs(view.q)}${view.q.chart ? figureHtml(view.q.chart) : ''}</div>
     <div class="choices">${choiceButtons(view.choices, 'answerPassage', { prefix: 'pc', view })}</div>
     <div id="pp-exp"></div><div id="pp-next"></div>`;
+  // Test mode: the saved answer shows again, with Previous / Mark / Review / Next (study-path.js).
+  if (pq.mini && !pq.mini.completed) { const r = pq.results[pq.idx]; pq.answered = !!r; if (r) miniMarkChoice(r.chosen); miniNav(); }
 }
 function finishPassageAnswer(chosen, other = null, answerMs = null) {
   if (pq.mini) {
@@ -2709,6 +2711,8 @@ function flushPassageErr() {
   pq.errPending = null;
 }
 function nextPassageQ() {
+  // Test mode: Next works without an answer (skip and come back); after the last question comes the Review screen.
+  if (pq.mini && !pq.mini.completed) { if (pq.idx + 1 >= pq.views.length) miniReview(); else miniGo(pq.idx + 1); return; }
   if (!pq.answered || pq.completed || pq.mini?.completed) return;
   flushPassageErr();
   if (pq.idx + 1 >= pq.views.length) { showPassageResults(); return; }
@@ -2969,6 +2973,7 @@ function examNav(dir) {
 function openSectionReview() { exam.phase = 'review'; saveExam(); renderSectionReview(); }
 function jumpTo(qi) { exam.phase = 'question'; exam.qi = qi; saveExam(); renderExamQuestion(); window.scrollTo(0, 0); }
 function renderSectionReview() {
+  endSectionArmed = false;
   const ans = exam.answers[exam.si], marks = exam.marked[exam.si];
   const unanswered = ans.filter(a => a == null).length;
   $('ex-counter').textContent = 'Section review';
@@ -2979,14 +2984,23 @@ function renderSectionReview() {
     <div class="legend"><span class="nav-cell answered">1</span> answered <span class="nav-cell">1</span> unanswered <span class="nav-cell marked">1</span> marked</div>
     <div class="btn-row">
       <button class="new-quiz-btn secondary" data-click="jumpTo(${exam.qi})">Return to question ${exam.qi + 1}</button>
-      <button class="new-quiz-btn" data-click="confirmEndSection()">End section</button>
+      <button class="new-quiz-btn" id="end-section-btn" data-click="confirmEndSection()">End section</button>
     </div>
   </div>`;
 }
+// Ending a section takes a second tap in the page, not a browser pop-up: some app windows block pop-ups, so confirm()
+// cancelled silently (the user, 2026-11-30, on the same pop-up for Start this deck over).
+let endSectionArmed = false;
 function confirmEndSection() {
   const unanswered = exam.answers[exam.si].filter(a => a == null).length;
-  const msg = unanswered ? `You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. There's no penalty for guessing. End the section anyway?` : 'End this section? You cannot return to it.';
-  if (confirm(msg)) endSection();
+  if (!endSectionArmed) {
+    endSectionArmed = true;
+    const b = $('end-section-btn');
+    if (b) b.textContent = unanswered ? `⚠ ${unanswered} unanswered (no penalty for guessing) · tap again to end` : '⚠ Tap again to end: you cannot return to it';
+    return;
+  }
+  endSectionArmed = false;
+  endSection();
 }
 function endSection() {
   setTimeout(() => window.McatAccount?.flush?.(), 0);   // a finished section or session goes to the cloud now
