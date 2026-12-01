@@ -595,6 +595,13 @@ const masteryStudiedSince = (r, from) => !!(r && r.seen && (!from || r.last >= f
 const masteryDeckLoads = {};
 // The deck whose ↺ Start this deck over was tapped once and waits for the confirming second tap.
 let masteryResetPending = null;
+// Different cards of a deck answered today, each once (null: the deck's bank is not loaded yet).
+function masteryTodayN(s, kind) {
+  const deck = masteryDeck(s, kind);
+  if (!deck || !deck.length) return null;
+  const mem = typeof loadMem === 'function' ? loadMem() : {}, day = typeof localDay === 'function' ? localDay() : '';
+  return deck.filter(q => mem[q.id] && mem[q.id].seen && Number.isFinite(mem[q.id].last) && localDay(new Date(mem[q.id].last)) === day).length;
+}
 function masteryDeckHtml(s, kind, noun) {
   const deck = masteryDeck(s, kind);
   if (!deck) {
@@ -607,7 +614,7 @@ function masteryDeckHtml(s, kind, noun) {
   const from = masteryDeckFrom(masteryLoad(), s, kind);
   const mem = typeof loadMem === 'function' ? loadMem() : {}, done = deck.filter(q => masteryStudiedSince(mem[q.id], from)).length;
   // Today (the user, 2026-11-30: show the deck total and how many were done today): each card answered today, once.
-  const day = typeof localDay === 'function' ? localDay() : '', today = deck.filter(q => mem[q.id] && mem[q.id].seen && Number.isFinite(mem[q.id].last) && localDay(new Date(mem[q.id].last)) === day).length;
+  const today = masteryTodayN(s, kind) || 0;
   const since = from ? ' since you started over on ' + new Date(from).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
   return '<p class="deck-count"><b>Deck: ' + deck.length + ' ' + noun + '</b> · <b>Today: ' + today + ' studied</b> · ' + done + ' studied' + (from ? '' : ' in all') + since + ' · <b>' + (deck.length - done) + ' not studied yet</b>' + (deck.length - done ? ' (Another set brings these in first)' : ' · every card studied; Another set now reviews') + '</p>'
     + (done ? '<button class="micro-btn" data-click="masteryResetDeck(\'' + s + '\',\'' + kind + '\')">' + (masteryResetPending === s + ':' + kind ? '⚠ Tap again to start over (scores are kept)' : '↺ Start this deck over') + '</button>' : '');
@@ -1367,7 +1374,10 @@ function masteryCard() {
   // Short steps (the user, 2026-11-29: friendlier, less text): one plain line shows; the full explanation folds away.
   const why = t => '<details class="today-why"><summary>How this step works</summary>' + t + '</details>';
   const secQ = (masteryDiagSet(plan.subj) && masterySetItems(masteryDiagSet(plan.subj)).length) || (plan.subj === 'cars' ? 53 : MASTERY.diagSize);
-  const more = (fn, s) => (s.extra ? '<p class="muted-note">+' + s.extra + ' more done today, beyond the set.</p>' : '') + btn('Another set (' + s.count + ')', fn, false);
+  // Beyond the set (the user, 2026-11-30: "count actual new cards, not repeated answers"): the different cards done today
+  // past the set, each once; answering a card again adds nothing.
+  const beyond = s => { const n = s.id === 'flashcards' || s.id === 'guided' ? masteryTodayN(plan.subj, s.id) : null; return n == null ? s.extra : Math.max(0, n - s.progress); };
+  const more = (fn, s) => { const x = beyond(s); return (x ? '<p class="muted-note">+' + x + ' more done today, beyond the set.</p>' : '') + btn('Another set (' + s.count + ')', fn, false); };
   // Blueprint days: each step's per-category targets as compact chips (✓ when met; weak categories marked "weak",
   // their counts still the AAMC weight), and any category whose pool was too small, with where its shortfall went.
   const bp = plan.split !== 'topics';
