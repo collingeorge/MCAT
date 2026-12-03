@@ -118,7 +118,7 @@ const discW = call('masteryWeights', 'cp', 'discs');
   assert.equal(r.list.filter(q => seen26.includes(q.id)).length, 25 - 2 - 4, 'cards seen today only once the unseen ones run out');
   assert.equal(new Set(r.list.map(q => q.id)).size, r.list.length);
   r = setOf({ st: { topics: [{ code: '5C', need: 5, progress: 0 }] }, pl: cards.filter(q => q.cat === '5C'), dw: discW, sn: [] });
-  assert.equal(r.list.length, 5, 'repeats only when the whole pool is used'); assert.equal(new Set(r.list.map(q => q.id)).size, 2);
+  assert.equal(r.list.length, 2, 'a short pool stays short: no card twice (the user, 2026-12-03)'); assert.equal(new Set(r.list.map(q => q.id)).size, 2);
 
   // The day's disciplines are chosen over the whole step (masteryDiscQuota): category counts stay exact, and a
   // category with one discipline (5A: general chemistry only) is offset in a category that has both, directly or
