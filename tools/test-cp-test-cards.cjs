@@ -349,7 +349,8 @@ assert(run("masteryFlashPool('ps').length > 0 && masteryFlashPool('ps').every(q 
 const sampleSrc = FL.find(q => /^sample-cp:/.test(q.src)).src, qbSrc = run('AQB_QBANK.find(q => q.src && /^[45][A-E]$/.test(q.aamc)).src');
 const peList = [...new Set(CARDS.flatMap(c => c.from.map(r => r.split('#')[0])))];
 const today = run('localDay()');
-let frontSeen = 0;
+// No repeats (the user, 2026-12-03): each set is the deck's next cards not answered yet, in deck order.
+const deckOrder = pool => `(() => { const mem = loadMem(), ids = quiz.items.map(v => v.q.id), next = ${pool}.filter(q => !(mem[q.baseId || q.id] && mem[q.baseId || q.id].seen)).map(q => q.id); return ids.length > 0 && ids.every((id, i) => id === next[i]); })()`;
 for (let day = 0; day < 200; day++) {
   const pe = peList[day % peList.length];
   run(`store.set(KEYS.mem, {}); store.set(KEYS.subjectPath, { tests: [
@@ -377,16 +378,14 @@ for (let day = 0; day < 200; day++) {
   const flash = JSON.parse(run('JSON.stringify(quiz.items.map(v => ({ id: v.q.id, from: v.q.from || [] })))'));
   assert(flash.length > 0 && flash.every(x => ids.has(x.id)), 'day ' + day + ': flashcards are Practice Test flashcards only');
   assert(run('quiz.items.every(v => !AQB_BY_ID.has(v.q.id) && !(v.q.src && /^sample-cp:/.test(v.q.src)))'), 'day ' + day + ': no QBank or Sample Test card among the flashcards');
-  if (run(`(() => { const f = masteryTwinFront(masteryPlanNow()), it = quiz.items.map(v => v.q), i = it.findIndex(q => masteryIsFront(q, f)); return i >= 0 && (i === 0 || it[i - 1].aamc !== it[i].aamc); })()`)) frontSeen++;
-  assert(run(inOrder), 'day ' + day + ': the flashcards run weakest category first; in each, the missed twin\'s cards, then test order; a passage\'s cards back to back');
+  assert(run(deckOrder("masteryFlashPool('cp')")), 'day ' + day + ': the flashcards are the deck\'s next cards, in order (no repeats)');
   run('goHome()');
   run('startMasteryGuided(true)');
   const guided = JSON.parse(run('JSON.stringify(quiz.items.map(v => v.q.src || ""))'));
   assert(guided.length > 0 && guided.every(s => /^pe\d-cp:\d+$/.test(s)), 'day ' + day + ': guided cards are Practice Exam 1/3/4/5/6 cards only');
-  assert(run(inOrder), 'day ' + day + ': the guided cards run weakest category first; in each, the missed twin, then test order');
+  assert(run(deckOrder("masteryPracticePool('cp')")), 'day ' + day + ': the guided cards are the deck\'s next cards, in order (no repeats)');
   run('goHome()');
 }
-assert(frontSeen > 0, 'the flashcards built from a missed twin led their category on some days');
 // What the MCAT tests most gets repeated; rare things are asked once. A rare card, once shown, never comes back (not
 // even as a miss or due); a common card at most MASTERY.commonShows times; a core card stays in the pool (spaced review
 // and misses bring it back). The guided step holds 20 cards or fewer, the twins of the last quiz's misses first.
@@ -409,9 +408,8 @@ assert(frontSeen > 0, 'the flashcards built from a missed twin led their categor
   assert(g.count <= 20 && g.count === Math.min(20, run('masteryLoad().perDay')), 'the guided step has 20 cards or fewer (' + g.count + ')');
   run('startMasteryGuided(true)');
   const gl = JSON.parse(run('JSON.stringify(quiz.items.map(v => v.q.src))'));
-  assert(gl.length <= 20 && gl.includes('pe3-cp:11'), 'the guided set (' + gl.length + ') holds the missed question\'s twin');
-  const cat = run("FLQ.find(q => q.src === 'pe3-cp:11').aamc"), first = gl.findIndex(x => run(`FLQ.find(q => q.src === '${x}').aamc`) === cat);
-  assert.equal(gl[first], 'pe3-cp:11', 'within its category, the missed question\'s twin comes first');
+  assert(gl.length > 0 && gl.length <= 20, 'up to 20 guided cards (' + gl.length + ')');
+  assert.deepEqual(gl, JSON.parse(run('JSON.stringify(masteryPracticePool("cp").slice(0, ' + gl.length + ').map(q => q.src))')), 'the guided set is the deck\'s first cards, in order');
   run('goHome()');
   run(`store.set(KEYS.mem, { [FLQ.find(q => q.src === '${run("CPTQ.find(q => q.tier === 'rare' && /^pe/.test(q.twinOf[0])).twinOf[0]")}').id]: { S: 1, D: 5, last: ${old}, seen: 1, right: 1, lapses: 0 } })`);
   assert(!run(`(() => { const mem = loadMem(); return masteryPracticePool('cp').filter(q => masteryTierOk(q, mem)).some(q => q.src === '${run("CPTQ.find(q => q.tier === 'rare' && /^pe/.test(q.twinOf[0])).twinOf[0]")}'); })()`), 'a rare guided card is shown once in total');
@@ -423,14 +421,9 @@ assert(frontSeen > 0, 'the flashcards built from a missed twin led their categor
   const want = ['4A', '5A', '4D', '5E'], untested = JSON.parse(run("JSON.stringify(masteryWeights('cp', 'cats').map(([c]) => c))")).filter(c => !want.includes(c) && c !== '5D');
   const expect = [...want, ...untested, '5D'];
   assert.deepEqual(Object.keys(JSON.parse(run('JSON.stringify(masteryCatRank(masteryPlanNow()))'))), expect, 'category rank: weak by % right, untested by AAMC weight, then the strong 5D');
-  for (const fn of ['startMasteryFlashcards(true)', 'startMasteryGuided(true)']) {
+  for (const [fn, pool] of [['startMasteryFlashcards(true)', "masteryFlashPool('cp')"], ['startMasteryGuided(true)', "masteryPracticePool('cp')"]]) {
     run(fn);
-    // A passage's cards run back to back (one shared twin passage): the run counts once, under its weakest category.
-    const items = JSON.parse(run('JSON.stringify(quiz.items.map(v => ({ c: v.q.aamc, pid: v.q.pid || null })))')), cats = [];
-    items.forEach((x, i) => { if (x.pid && i && items[i - 1].pid === x.pid) { const k = cats.length - 1; if (expect.indexOf(x.c) < expect.indexOf(cats[k])) cats[k] = x.c; } else cats.push(x.c); });
-    const runs = cats.filter((c, i) => !i || cats[i - 1] !== c);
-    assert.deepEqual(runs, expect.filter(c => cats.includes(c)), fn + ': one run per category, weakest first (' + runs.join(' ') + ')');
-    assert.equal(cats[0], '4A', fn + ': the day opens with 4A cards');
+    assert(run(deckOrder(pool)), fn + ': the deck in its own order, whatever the weak categories');
     run('goHome()');
   }
   const html = run('masteryCard()');
@@ -502,7 +495,7 @@ assert(frontSeen > 0, 'the flashcards built from a missed twin led their categor
     assert(/Rules sheet/.test(step) && ['Opposites? Answer is one of them.', 'Way off in size? Cut it.', 'Formula has ½? Take the smaller twin.'].every(k => step.includes(k)), 'the rules sheet (the six glance rules) sits in the rules warm-up step');
     assert(step.indexOf('<summary>More</summary>') > step.indexOf('Formula has ½') && step.indexOf('Wrong fact') > step.indexOf('<summary>More</summary>') && step.indexOf('Anchor fact') > step.indexOf('<summary>More</summary>'), 'the earlier checks and shortcut moves fold under "More"');
     assert(html.indexOf('<b>Rules warm-up') < html.indexOf('<b>Flashcards'), 'the rules warm-up comes before the flashcards'); }
-  assert(html.includes('flashcards built from the C/P questions of AAMC Practice Exams 1, 3, 4, 5 and 6') && html.includes('Help me / Show me how') && html.includes('Split exactly like the exam') && html.includes('Weakest categories first'), 'step 1 says what it does now');
+  assert(html.includes('flashcards built from the C/P questions of AAMC Practice Exams 1, 3, 4, 5 and 6') && html.includes('Help me / Show me how') && html.includes('In deck order, card 1 to the last'), 'step 1 says what it does now');
 }
 // A full day: on a fresh day the flashcard step plans exactly 50 at the AAMC split, with no shortfall moved between
 // categories, and the session holds 50 different Practice Test flashcards, each from the category it counts for.
@@ -516,8 +509,9 @@ assert(frontSeen > 0, 'the flashcards built from a missed twin led their categor
   const day = JSON.parse(run('JSON.stringify(quiz.items.map(v => ({ id: v.q.id, cat: masteryCategory(v.q), topic: quiz.topicOf[v.q.id] })))'));
   assert.equal(day.length, 50, 'a day holds 50 flashcards');
   assert.equal(new Set(day.map(x => x.id)).size, 50, 'no card twice');
-  assert(day.every(x => ids.has(x.id) && x.cat === x.topic), 'every card is a Practice Test flashcard from the category it counts for');
-  assert.deepEqual(day.reduce((o, x) => (o[x.cat] = (o[x.cat] || 0) + 1, o), {}), want, 'the day\'s set is exactly the AAMC split');
+  assert(day.every(x => ids.has(x.id)), 'every card is a Practice Test flashcard');
+  assert(run(deckOrder("masteryFlashPool('cp')")), 'the deck\'s first 50 cards, in order');
+  assert.deepEqual(day.reduce((o, x) => (o[x.topic] = (o[x.topic] || 0) + 1, o), {}), want, 'the 50 fill the day\'s AAMC counts');
   run('goHome()'); }
 
 // ── Report ──
