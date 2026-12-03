@@ -271,7 +271,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.32-newcards-2026-11-30';
+const ASSET_V = '?v=mcat-v3.33-scoretable-2026-12-02';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -356,14 +356,16 @@ const TOTAL_PERCENTILE = [
   [510, 79], [511, 82], [512, 84], [513, 86], [514, 89], [515, 91], [516, 92], [517, 94], [518, 95], [519, 96], [520, 97], [521, 98], [522, 99], [523, 99], [524, 99], [525, 100], [526, 100], [527, 100], [528, 100],
 ];
 const TOTAL_PERCENTILE_MAP = Object.fromEntries(TOTAL_PERCENTILE);
-// Approximate raw-% → scaled conversion, modeled on published AAMC practice-exam curves
-const RAW_TO_SCALED = [[0, 118], [38, 118], [45, 119], [50, 120], [55, 121], [60, 122], [64, 123], [68, 124], [72, 125], [76, 126], [80, 127], [84, 128], [88, 129], [92, 130], [95, 131], [98, 132], [100, 132]];
+// Approximate raw-% → scaled conversion on the compiled AAMC practice-exam curve. Out of 59: 17–20 → 120,
+// 21–24 → 121, 25–28 → 122, 29–32 → 123, 33–37 → 124, 38–40 → 125, 41–43 → 126, 44–46 → 127, 47–49 → 128,
+// 50–51 → 129, 52–54 → 130, 55–56 → 131, 57–59 → 132. An estimate: the AAMC scales each form on its own.
+const RAW_TO_SCALED = [[0, 118], [22, 119], [28.5, 120], [35, 121], [42, 122], [49, 123], [55.5, 124], [64, 125], [69, 126], [74, 127], [79, 128], [84, 129], [87.5, 130], [93, 131], [96, 132], [100, 132]];
 function rawToScaled(p) {
   for (let i = 1; i < RAW_TO_SCALED.length; i++) {
     const [p1, s1] = RAW_TO_SCALED[i];
     if (p <= p1) {
       const [p0, s0] = RAW_TO_SCALED[i - 1];
-      // The table's points are thresholds (84% is the first score that earns 128), so round down between them.
+      // The table's points are thresholds (79% is the first score that earns 128), so round down between them.
       return Math.floor(s0 + ((p - p0) / (p1 - p0 || 1)) * (s1 - s0) + 1e-9);
     }
   }
