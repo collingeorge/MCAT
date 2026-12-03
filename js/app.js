@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.35-giveaway-2026-12-03';
+const ASSET_V = '?v=mcat-v3.36-no-repeats-2026-12-03';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -577,20 +577,13 @@ function toggleFlag(id) {
   store.set(KEYS.flags, flags);
   return !!flags[id];
 }
-// Due reviews first, then unseen cards, then the soonest-due seen cards
+// No repeats (the user, 2026-12-03): cards never answered, in the pool's own order. Cards already answered come back
+// only once every card in the pool has been answered (the longest-unseen first).
 function pickQuestions(pool, n) {
-  if (n >= pool.length) return shuffled(pool);
-  const mem = loadMem();
-  const now = Date.now();
-  const due = [], fresh = [], later = [];
-  pool.forEach(q => {
-    const R = retrievability(mem[q.id], now);
-    if (R == null) fresh.push(q);
-    else if (R < TARGET_RETENTION) due.push(q);
-    else later.push({ q, R });
-  });
-  later.sort((a, b) => a.R - b.R);
-  return shuffled([...shuffled(due), ...shuffled(fresh), ...later.map(x => x.q)].slice(0, n));
+  const mem = loadMem(), seen = q => !!(mem[q.id] && mem[q.id].seen);
+  const fresh = pool.filter(q => !seen(q));
+  if (fresh.length) return fresh.slice(0, n);
+  return pool.slice().sort((a, b) => (mem[a.id].last || 0) - (mem[b.id].last || 0)).slice(0, n);
 }
 // The one definition of a weak topic, used by every feature (Drill weak topics, priorities, Smart
 // Session, TODAY new facts, passage preference): at least WEAK_RULE.minAttempts answers and
@@ -1287,14 +1280,16 @@ function missedResults() {
 }
 function retryMissed() {
   const missed = missedResults().map(r => lookupQ(r.view.q.baseId || r.view.q.id) || r.view.q);
-  if (missed.length) beginQuiz(shuffled(missed), 'Retry missed');
+  if (missed.length) beginQuiz(missed, 'Retry missed');
 }
 // questions: plain question objects, or {q, reason} items from the Smart Session
 function beginQuiz(questions, label, opts = {}) {
   pq.mini = null; stopPassageTimer(); 
   const items = questions.map(x => (x && x.q && x.choices === undefined ? makeView(x.q, x.reason) : makeView(x)));
-  // Reinforcement (mastery loop, shaky repeats, confusion follow-ups) is on for every study session
-  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: opts.adaptive !== false, speed: opts.speed || 0, tellDrill: !!opts.tellDrill, extras: 0, pending: null, mastery: opts.mastery || null,
+  // No card comes back inside a session (the user, 2026-12-03: "Do not repeat old flashcards or missed flashcards
+  // until the student is done with the session"): no mastery loop, shaky repeats or confusion follow-ups. The
+  // results screen counts the misses and asks whether to retry them.
+  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: false, speed: opts.speed || 0, tellDrill: !!opts.tellDrill, extras: 0, pending: null, mastery: opts.mastery || null,
     loop: new Map(), shakyDone: new Set(), lastForm: new Map(), cleared: 0, masteryDay: null, masteryCounted: null, topicOf: null });
   show('screen-quiz');
   startQuizTimer();
@@ -2100,6 +2095,10 @@ function showQuizResults() {
       ${quiz.speed ? `<div class="score-sub reinforce">⚡ Median ${(median(res.filter(r => r.right).map(r => r.ms)) / 1000).toFixed(1)}s on correct answers · ${res.filter(r => r.timedOut).length} timed out. Missed and timed-out facts are now due for review.</div>` : ''}
       ${quiz.cleared || quiz.loop.size ? `<div class="score-sub reinforce">Reinforced: <b>${quiz.cleared}</b> missed ${quiz.cleared === 1 ? 'fact' : 'facts'} drilled to ${LOOP_TARGET} correct in a row${quiz.loop.size ? ` · <b>${quiz.loop.size}</b> still shaky (they'll come back soon in review)` : ''}</div>` : ''}
     </div>
+    ${missed.length ? `<div class="results-card retry-ask"><div class="section-label">You missed ${missed.length} of ${tot}</div>
+      <p>Go over the ${plural(missed.length, 'missed card')} now?</p>
+      <div class="btn-row"><button class="new-quiz-btn" data-click="retryMissed()">Yes, retry ${plural(missed.length, 'missed card')}</button>
+      <button class="new-quiz-btn secondary" data-click="goHome()">No, home</button></div></div>` : ''}
     <div class="results-card">
       <div class="section-label">This session by subject</div>
       ${Object.entries(bySubj).map(([s, v]) => barRow(s, v.c, v.t)).join('')}
@@ -2108,7 +2107,6 @@ function showQuizResults() {
     ${studyTip()}
     ${scoreStrip()}
     <div class="btn-row">
-      ${missed.length ? `<button class="new-quiz-btn" data-click="retryMissed()">Retry ${plural(missed.length, 'missed question')}</button>` : ''}
       <button class="new-quiz-btn secondary" data-click="goHome()">Home</button>
     </div>
     <div class="results-card">

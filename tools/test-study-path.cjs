@@ -56,13 +56,15 @@ run(`(() => { const m = masteryLoad(); masteryDayRow(m, 'cp').misses = ['${tier0
 assert.equal(run(`retrievability(loadMem()['${tier0[2]}']) < TARGET_RETENTION`), true, 'the card is due');
 // Flashcards: Practice Test flashcards only, each category's target count, no card twice.
 run("(() => { const m = masteryLoad(), r = masteryDayRow(m, masteryPlanNow().subj); r.rulesOk = ['r-a','r-b','r-c','r-d','r-e','r-f','r-g','r-h','r-i','r-j']; masterySave(m); })(); startMasteryFlashcards()");
-{ const ids = JSON.parse(run('JSON.stringify(quiz.items.map(v => v.q.id))')), bio = ids.filter(id => p5D.some(q => q.id === id));
-  assert(tier0.every(id => ids.includes(id)), 'missed today, missed on the latest test and due: all picked first in 5D');
-  assert.equal(bio.filter(id => !tier0.includes(id)).filter(id => weakIds.includes(id)).length, Math.min(weakIds.length, bio.length - 3), 'then every card of the weakest sub-topic (20%)'); }
+{ const ids = JSON.parse(run('JSON.stringify(quiz.items.map(v => v.q.id))'));
+  const next = JSON.parse(run("JSON.stringify(masteryFlashPool('cp').filter(q => !loadMem()[q.id]).slice(0, 50).map(q => q.id))"));
+  // No repeats (the user, 2026-12-03): the deck in its own order; a card answered before never comes back.
+  assert.deepEqual(ids, next, 'the next 50 cards not answered yet, in deck order');
+  assert(!ids.includes(tier0[2]), 'a card answered before never comes back, even missed and due'); }
 assert(run('quiz.items.length') === 50 && run('quiz.items.every(v=>CPTQ_BY_ID.has(v.q.id))'), '50 Practice Test flashcards');
 assert.deepEqual(JSON.parse(run("JSON.stringify(quiz.items.reduce((o,v)=>{const c=quiz.topicOf[v.q.id]; o[c]=(o[c]||0)+1; return o;},{}))")),
   Object.fromEntries(plan.steps.find(s => s.id === 'flashcards').topics.filter(t => t.need).map(t => [t.code, t.need])), 'each category gets its AAMC target, weak or not');
-assert(run('quiz.items.every(v=>masteryCategory(v.q)===quiz.topicOf[v.q.id])'), 'every card is from the category it counts for');
+assert(run('quiz.items.every(v=>quiz.topicOf[v.q.id])'), 'every card counts toward one of the day\'s categories');
 assert.equal(run('new Set(quiz.items.map(v=>v.q.id)).size'), 50, 'no card twice');
 run('goHome()');
 

@@ -465,7 +465,7 @@ function masteryTopicSet(step, pool, catOf, pick, o = {}) {
       const cards = pl.filter(q => !used.has(q.id) && !got.includes(q) && seen.has(q.id) !== fresh && (c === null ? !order.includes(catOf(q)) : catOf(q) === c));
       got = got.concat(quota && c === t.code ? masteryQuotaPick(cards, need - got.length, left(), o.discOf, pk) : take(cards, need - got.length));
     }
-    while (got.length < need && all.length) got.push(all[(list.length + got.length) % all.length]);
+    // No fill from cards already picked: a short category stays short (no card twice).
     got.forEach(q => { used.add(q.id); topicOf[q.id] = topicOf[q.id] || t.code; list.push(q); });
   }
   return { list, topicOf };
@@ -738,49 +738,48 @@ function masteryNotice(msg) {
   const el = typeof document !== 'undefined' && document.getElementById && document.getElementById('page-notice');
   if (el) { el.textContent = msg; el.hidden = false; if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0); }
 }
-// more: another full set from today's sub-topics after the day's set is done, cards not seen today first.
+// more: another full set after the day's set is done.
 function masteryBegin(plan, step, pool, catOf, label, mode, more) {
   if (!plan.subj || !step) { masteryNotice('This step is not available right now.'); return; }
   // Nothing locks (the user, 2026-11-20): a step already done today just starts another set.
   if (step.done && !more) more = true;
   const m = masteryLoad(), row = masteryDayRow(m, plan.subj); masterySave(m);
-  // "Another set" (the user, 2026-11-29: it kept repeating cards): cards never studied on any day come first, then
-  // cards not seen today; earlier days' cards come back only when the deck has no new ones left for a category.
-  // A card answered right every time since the deck started over never comes back (the user, 2026-11-30: "If I got a
-  // card right the first time it shouldn't repeat"); missed cards still return. ↺ Start this deck over brings all back.
-  if (['flashcards', 'guided'].includes(step.id)) {
-    const from0 = masteryDeckFrom(m, plan.subj, step.id), mem0 = typeof loadMem === 'function' ? loadMem() : {};
-    const mastered = q => { const r = mem0[q.baseId || q.id]; return masteryStudiedSince(r, from0) && r.right >= r.seen; };
-    pool = Array.isArray(pool[0]) ? pool.map(pl => pl.filter(q => !mastered(q))) : pool.filter(q => !mastered(q));
+  // No repeats, ever (the user, 2026-12-03: "Do not allow flashcards to be repeated"): a card answered once since the
+  // deck started over, right or wrong, on any day, never comes back in a set. Missed cards come back only when the
+  // student picks "Retry missed" at the end of a session. ↺ Start this deck over brings every card back, from card 1.
+  const from = masteryDeckFrom(m, plan.subj, mode === 'guided' || /^Practice Exam/.test(label) ? 'guided' : 'flashcards');
+  // Today's Practice Exam cards count too ("Continue" never replays them).
+  const mem = typeof loadMem === 'function' ? loadMem() : {}, avoid = new Set([...(row.seen || []), ...(mode === 'guided' ? row.guidedIds || [] : [])]);
+  const studied = q => masteryStudiedSince(mem[q.baseId || q.id], from) || avoid.has(q.id);
+  const nested = Array.isArray(pool[0]);
+  pool = nested ? pool.map(pl => pl.filter(q => !studied(q))) : pool.filter(q => !studied(q));
+  if (more) { step = { ...step, topics: step.topics.map(t => ({ ...t, progress: 0 })) }; label += ' · another set'; }
+  let list = [], topicOf = {};
+  if (mode === 'flashcards' || mode === 'guided') {
+    // The deck in its own order, card 1 to the last (the user, 2026-12-03: "sequential 1 through 354 ... all the way
+    // through"): each set is the next cards not answered yet.
+    const n = step.topics.reduce((a, t) => a + Math.max(0, t.need - t.progress), 0) || step.count || m.perDay;
+    const deck = [...new Set(nested ? pool.flat() : pool)];
+    list = deck.slice(0, n);
+    // CARS: every card reads a ~570-word passage, so a set takes whole passages (the cards of it not answered yet).
+    if (plan.subj === 'cars' && list.length) list = masteryWholePassages(list, deck.filter(q => /^cart-/.test(q.id)), n);
+    // Each card counts toward its own category while that one still needs cards today, else toward one that does, so
+    // a set of n cards fills the step's n.
+    const room = Object.fromEntries(step.topics.map(t => [t.code, Math.max(0, t.need - t.progress)]));
+    list.forEach(q => { const c = catOf(q), t = room[c] > 0 ? c : Object.keys(room).find(k => room[k] > 0) || c; if (room[t] > 0) room[t]--; topicOf[q.id] = t; });
+  } else {
+    // The follow-up after a quiz: its weak categories, the missed questions' twin cards first, among cards not
+    // answered yet; the AAMC discipline mix (blueprint days), then the weakest sub-topics.
+    const discW = plan.split !== 'topics' ? masteryWeights(plan.subj, 'discs') : null;
+    const r = masteryTopicSet(step, pool, catOf, pickQuestions, { seen: avoid, discOf: disciplineOfRecall, discW, tierOf: masteryTierOf(m, plan, row) });
+    topicOf = r.topicOf;
+    list = masteryDayOrder(r.list, catOf, masteryCatRank(plan), masteryTierOf(m, plan, row));
+    if (plan.subj === 'cars' && list.length) {
+      list = masteryWholePassages(list, CPTQ.filter(q => /^cart-/.test(q.id) && !studied(q)), step.count || list.length);
+      list.forEach(q => { topicOf[q.id] = topicOf[q.id] || catOf(q); });
+    }
   }
-  let avoid = new Set(row.seen || []);
-  if (more) {
-    const from = masteryDeckFrom(m, plan.subj, step.id === 'guided' ? 'guided' : 'flashcards');
-    const mem = typeof loadMem === 'function' ? loadMem() : {}, studied = q => masteryStudiedSince(mem[q.baseId || q.id], from) || avoid.has(q.id);
-    const nested = Array.isArray(pool[0]), flat = nested ? pool.flat() : pool;
-    avoid = new Set([...avoid, ...flat.filter(studied).map(q => q.id)]);
-    const fresh = nested ? pool.map(pl => pl.filter(q => !studied(q))) : pool.filter(q => !studied(q));
-    step = { ...step, topics: step.topics.map(t => ({ ...t, progress: 0 })) };
-    // Only cards not studied yet, even when fewer than a full set are left (no repeats).
-    if ((nested ? fresh.flat() : fresh).length) pool = fresh;
-    label += ' · another set';
-  }
-  // Cards not seen (today, or for "Another set" ever) first; the AAMC discipline mix over the day's whole set
-  // (blueprint days) and, within each discipline, missed and due cards, then the weakest sub-topics, then the rest.
-  const discW = plan.split !== 'topics' ? masteryWeights(plan.subj, 'discs') : null;
-  const { list: picked, topicOf } = masteryTopicSet(step, pool, catOf, pickQuestions, { seen: avoid, discOf: disciplineOfRecall, discW, tierOf: masteryTierOf(m, plan, row) });
-  // Then the day runs weakest category first (masteryCatRank: % right on the latest test); within each category the
-  // missed questions' twin cards (the Practice Exam twin in the guided step, the Practice Test flashcards built from
-  // it in the flashcard step), then missed and due cards, then test order. The picking above decides which cards,
-  // never their order.
-  let list = masteryDayOrder(picked, catOf, masteryCatRank(plan), masteryTierOf(m, plan, row));
-  // CARS (the user's review, 2026-11-29): every CARS card reads a ~570-word passage, so a set takes whole passages,
-  // each read once with all its cards back to back, in the order the picking above put their first card.
-  if (plan.subj === 'cars' && list.length) {
-    list = masteryWholePassages(list, CPTQ.filter(q => /^cart-/.test(q.id)), step.count || list.length);
-    list.forEach(q => { topicOf[q.id] = topicOf[q.id] || catOf(q); });
-  }
-  if (!list.length) { masteryNotice('No new cards left in this step. Tap ↺ Start this deck over to see them again.'); return; }
+  if (!list.length) { masteryNotice('You have answered every card in this deck. Tap ↺ Start this deck over to go through it again from card 1.'); return; }
   masteryStartQuiz(list, masterySection(plan.subj).abbrev + ' · ' + label, mode);
   quiz.topicOf = topicOf;
 }
@@ -1392,7 +1391,7 @@ function masteryCard() {
   const rank = masteryCatRank(plan), byRank = ts => [...ts].sort((a, b) => (a.code in rank ? rank[a.code] : 99) - (b.code in rank ? rank[b.code] : 99));
   const chips = ts => '<div class="mastery-path mastery-mix">' + byRank(ts).filter(t => t.need > 0 || t.raw > 0).map(t => chip(t.code, t.progress + '/' + t.need, t.progress >= t.need, AAMC_CAT_LABEL(t.code), t.weak || weakShown.has(t.code))).join('') + '</div>';
   const shortNote = (ts, unit) => { const sh = ts.filter(t => t.short); return sh.length ? '<p class="muted-note">Shortfall: ' + sh.map(t => esc(t.code) + ' has too few ' + unit + ', so ' + t.short + (t.to.length ? ' moved to ' + t.to.map(esc).join(', ') : ' could not be placed')).join('; ') + '.</p>' : ''; };
-  const bpNote = 'Split exactly like the exam: every content category by how often AAMC tests it. Weakest categories first (from your latest test, marked <b>weak</b>; each keeps its AAMC count); within each category, twins of questions you missed, then missed and due cards, then the rest in test order.';
+  const bpNote = 'In deck order, card 1 to the last. A card you have answered never comes back in a set. At the end of a session, retry the ones you missed.';
   // cp: the section uses Practice Test flashcards (C/P, B/B); only C/P has guided Practice Exam cards and its own quiz sets so far.
   const cp = MASTERY_TEST_CARDS.includes(plan.subj), cpOnly = plan.subj === 'cp', fromPE = plan.subj === 'bb' ? 'the B/B questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test' : plan.subj === 'ps' ? 'the P/S questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test' : plan.subj === 'cars' ? 'the CARS questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test' : 'the C/P questions of AAMC Practice Exams 1, 3, 4, 5 and 6';
   const targets = (ts, unit) => chips(ts) + shortNote(ts, unit);
