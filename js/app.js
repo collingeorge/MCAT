@@ -119,7 +119,19 @@ const RECORD_FIELDS = {
 function validExamAttempt(a) {
   if (!isRecord(a) || !Number.isInteger(a.ei) || !FULL_EXAMS[a.ei] || !Array.isArray(a.results)) return null;
   const nums = x => x == null || (isRecord(x) && ['correct', 'total', 'pct', 'scaled'].every(k => Number.isFinite(x[k])) && (x.timeMs == null || Number.isFinite(x.timeMs)));
-  return a.results.every(nums) && Array.isArray(a.answers) && Array.isArray(a.orders) ? a : null;
+  if (!(a.results.every(nums) && Array.isArray(a.answers) && Array.isArray(a.orders))) return null;
+  // Saved sections follow the current raw-to-scaled table (the user, 2026-12-02: re-score earlier tests on the AAMC curve).
+  a.results.forEach(x => { if (x) x.scaled = rawToScaled(x.pct); });
+  return a;
+}
+// Full-length history, each section re-scored on the current raw-to-scaled table (totals follow).
+function examHistoryRescored() {
+  return store.get(KEYS.examHistory, []).map(h => {
+    if (!isRecord(h) || !Array.isArray(h.sections)) return h;
+    const sections = h.sections.map(s => isRecord(s) && Number.isFinite(s.pct) ? { ...s, scaled: rawToScaled(s.pct) } : s);
+    const total = h.total != null && sections.every(s => isRecord(s) && Number.isFinite(s.scaled)) ? sections.reduce((n, s) => n + s.scaled, 0) : h.total;
+    return { ...h, sections, total };
+  });
 }
 const store = {
   // batch(fn): writes inside fn are kept in memory and written once per key at the end (a finished test or exam
@@ -271,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.33-scoretable-2026-12-02';
+const ASSET_V = '?v=mcat-v3.34-rescore-2026-12-02';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -2163,7 +2175,7 @@ function trendChart(hist) {
 }
 function scoreReportCards() {
   const est = estimateScores();
-  const lastFL = store.get(KEYS.examHistory, []).filter(h => h.total).slice(-1)[0];
+  const lastFL = examHistoryRescored().filter(h => h.total).slice(-1)[0];
   const sectionTile = s => {
     if (s.scaled == null) {
       const need = s.missing.filter(m => m.need > 0).sort((a, b) => b.w - a.w).slice(0, 2)
@@ -2795,7 +2807,7 @@ function curQuestions() { return sectionQuestions(exam.ei, exam.si); }
 function saveExam() { store.set(KEYS.examProgress(examDef().id), exam); }
 
 function renderExamList() {
-  const history = store.get(KEYS.examHistory, []);
+  const history = examHistoryRescored();
   $('exam-list').innerHTML = `
     <div class="config-card">
       <div class="section-label">How the full-length exams work</div>
@@ -3059,7 +3071,7 @@ function finishExam() {
   exam.phase = 'complete';
   const def = examDef();
   const total = exam.results.length === def.sections.length ? exam.results.reduce((a, r) => a + r.scaled, 0) : null;
-  const history = store.get(KEYS.examHistory, []);
+  const history = examHistoryRescored();
   history.push({ examId: def.id, date: Date.now(), total, sections: def.sections.map((s, i) => ({ id: s.id, scaled: exam.results[i]?.scaled, pct: exam.results[i]?.pct })) });
   store.set(KEYS.examHistory, history);
   store.set(KEYS.examLast(def.id), { ei: exam.ei, answers: exam.answers, alternatives: exam.alternatives, marked: exam.marked, orders: exam.orders, results: exam.results, date: Date.now() });
@@ -3202,7 +3214,7 @@ function renderExamReview() {
     </div>`;
 }
 function examHistoryCard() {
-  const history = store.get(KEYS.examHistory, []);
+  const history = examHistoryRescored();
   if (!history.length) return '';
   return `<div class="results-card"><div class="section-label">Full-length exam history</div>
     ${history.slice().reverse().map(h => {
