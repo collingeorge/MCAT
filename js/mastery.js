@@ -86,7 +86,7 @@ function masteryNormalize(raw) {
   // Saved (and cloud-synced) results reach the page as HTML text, so every number must be a real number.
   const tests = (Array.isArray(m.tests) ? m.tests : []).filter(t => t && MASTERY.order.includes(t.subj) && typeof t.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.day)
     && Number.isInteger(t.scaled) && Number.isInteger(t.correct) && Number.isInteger(t.total) && t.total > 0 && t.correct >= 0 && t.correct <= t.total
-    && Number.isFinite(t.pct) && (t.kind === 'diagnostic' || t.kind === 'daily')).map(masteryCleanReview);
+    && Number.isFinite(t.pct) && (t.kind === 'diagnostic' || t.kind === 'daily')).map(masteryCleanReview).map(masteryRescore);
   const days = m.days && typeof m.days === 'object' && !Array.isArray(m.days) ? m.days : {};
   const passed = m.passed && typeof m.passed === 'object' && !Array.isArray(m.passed) ? m.passed : {};
   const current = MASTERY.order.includes(m.current) ? m.current : null;
@@ -105,6 +105,11 @@ function masteryNormalize(raw) {
 // A test row's review fields (synced text reaches the page, so each is checked): setId, answers [{qid, chosen
 // (original choice index, null = not reached), right, ms, u: true when a backfilled answer is uncertain}], answered,
 // notReached ({category: n}), timedOut, backfilled.
+// Saved scores follow the current raw-to-scaled table (rawToScaled in app.js; the user, 2026-12-02: re-score earlier
+// tests on the AAMC curve). Outside the page (no app.js) the saved score is kept.
+function masteryRescore(t) {
+  return typeof rawToScaled === 'function' ? { ...t, scaled: rawToScaled(100 * t.correct / t.total) } : t;
+}
 function masteryCleanReview(t) {
   const out = { ...t };
   for (const k of ['answers', 'setId', 'answered', 'notReached', 'timedOut', 'backfilled']) delete out[k];
