@@ -67,6 +67,17 @@ async function main() {
   assert.equal(run('rawToScaled(78)'), 127); assert.equal(run('rawToScaled(79)'), 128); assert.equal(run('rawToScaled(78.9)'), 127); assert.equal(run('rawToScaled(100)'), 132);
   // AAMC anchors out of 59: 31 → 123, 38 → 125, 41 → 126, 47 → 128.
   assert.deepEqual([31, 38, 41, 47].map(c => run('rawToScaled(' + (c / 59 * 100) + ')')), [123, 125, 126, 128]);
+// B/B giveaway: every B/B card gets one; one-time ids and lit table cells point at real cards and real cells.
+assert.equal(run('BB_TEST_CARDS.filter(giveawayOf).length'), run('BB_TEST_CARDS.length'));
+run(`(() => { const byId = new Map(BB_TEST_CARDS.map(c => [c.id, c]));
+  for (const id of GIVEAWAY_ONCE) if (!byId.has(id)) throw new Error('giveaway once: ' + id);
+  for (const [id, cells] of Object.entries(GIVEAWAY_CELLS)) { const c = byId.get(id); if (!c) throw new Error('giveaway cells: ' + id);
+    for (const [f, r, k] of cells) { const t = f === 'c' ? c.chart : (c.figures || [])[f];
+      if (!t || !Array.isArray(t.columns) || (r !== -1 && !t.rows[r]) || k < -1 || k >= t.columns.length) throw new Error('giveaway cell: ' + id + ' ' + [f, r, k]); } }
+  return true; })()`);
+assert.match(run("giveawayBox(BB_TEST_CARDS.find(c => c.id === 'bbt-pe1-113a'))"), /Universal rule[\s\S]*Write down:[\s\S]*mutant allele is dominant/);
+assert.match(run("giveawayBox(BB_TEST_CARDS.find(c => c.id === 'bbt-st-149a'))"), /One-time rule/);
+assert.equal(run("giveawayBox({ id: 'cpt-x', q: 'x' })"), '');
   // The score history uses the local calendar day.
   run("store.set(KEYS.evidence,{gen_chem:{passage:{c:40,t:50}},physics:{passage:{c:40,t:50}},biochemistry:{passage:{c:40,t:50}},organic_chem:{passage:{c:40,t:50}},biology:{passage:{c:40,t:50}},psych_soc:{passage:{c:40,t:50}},cars:{passage:{c:40,t:50}}});snapshotEstimate()");
   assert.equal(run('store.get(KEYS.scoreHistory,[]).at(-1).day'), run('localDay()'));
