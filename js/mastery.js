@@ -748,7 +748,8 @@ function masteryBegin(plan, step, pool, catOf, label, mode, more) {
   // deck started over, right or wrong, on any day, never comes back in a set. Missed cards come back only when the
   // student picks "Retry missed" at the end of a session. ↺ Start this deck over brings every card back, from card 1.
   const from = masteryDeckFrom(m, plan.subj, mode === 'guided' || /^Practice Exam/.test(label) ? 'guided' : 'flashcards');
-  const mem = typeof loadMem === 'function' ? loadMem() : {}, avoid = new Set(row.seen || []);
+  // Today's Practice Exam cards count too ("Continue" never replays them).
+  const mem = typeof loadMem === 'function' ? loadMem() : {}, avoid = new Set([...(row.seen || []), ...(mode === 'guided' ? row.guidedIds || [] : [])]);
   const studied = q => masteryStudiedSince(mem[q.baseId || q.id], from) || avoid.has(q.id);
   const nested = Array.isArray(pool[0]);
   pool = nested ? pool.map(pl => pl.filter(q => !studied(q))) : pool.filter(q => !studied(q));
