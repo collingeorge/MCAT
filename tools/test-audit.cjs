@@ -63,8 +63,10 @@ async function main() {
  }
  assert.match(index,/Content-Security-Policy/); assert.match(index,/object-src 'none'/);
   // ── Regressions from the code review (section 3) ──
-  // Scaled scores: table points are thresholds (84% is the first 128); between points the score rounds down.
-  assert.equal(run('rawToScaled(82)'), 127); assert.equal(run('rawToScaled(84)'), 128); assert.equal(run('rawToScaled(83.9)'), 127); assert.equal(run('rawToScaled(100)'), 132);
+  // Scaled scores: table points are thresholds (79% is the first 128); between points the score rounds down.
+  assert.equal(run('rawToScaled(78)'), 127); assert.equal(run('rawToScaled(79)'), 128); assert.equal(run('rawToScaled(78.9)'), 127); assert.equal(run('rawToScaled(100)'), 132);
+  // AAMC anchors out of 59: 31 → 123, 38 → 125, 41 → 126, 47 → 128.
+  assert.deepEqual([31, 38, 41, 47].map(c => run('rawToScaled(' + (c / 59 * 100) + ')')), [123, 125, 126, 128]);
   // The score history uses the local calendar day.
   run("store.set(KEYS.evidence,{gen_chem:{passage:{c:40,t:50}},physics:{passage:{c:40,t:50}},biochemistry:{passage:{c:40,t:50}},organic_chem:{passage:{c:40,t:50}},biology:{passage:{c:40,t:50}},psych_soc:{passage:{c:40,t:50}},cars:{passage:{c:40,t:50}}});snapshotEstimate()");
   assert.equal(run('store.get(KEYS.scoreHistory,[]).at(-1).day'), run('localDay()'));
