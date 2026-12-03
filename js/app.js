@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.34-rescore-2026-12-02';
+const ASSET_V = '?v=mcat-v3.35-giveaway-2026-12-03';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1624,6 +1624,57 @@ function fastLabel(f) { const k = FAST_KIND[f.kind]; return k.icon + ' ' + k.nam
 function fastKindsHtml() {
   return `<div class="elim-checks"><p><b>⚡ Shortcut: the fastest route to the answer.</b> Every card uses one of these six moves.</p><table><tbody>${FAST_KINDS.map((k, i) => `<tr><td>${i + 1}. ${k.icon} <b>${k.name}</b></td><td>${esc(k.ask)} <span class="elim-ex">e.g. ${esc(k.ex)}</span></td></tr>`).join('')}</tbody></table></div>`;
 }
+// ── 🔍 Giveaway (B/B Practice Test flashcards): as soon as a card is answered, right or wrong, the words, table cells and
+// graph lines that gave the answer away light up, and a small box says whether the card's Rule to reuse is universal
+// (it comes back on the MCAT: write it down) or one-time (it only fits this passage's data).
+// GIVEAWAY_ONCE: the cards whose rule is one-time. GIVEAWAY_CELLS: [figure (index in q.figures, or 'c' = q.chart),
+// row (-1 = every row), column (-1 = every column)] of the table cells that hold the answer. Checked by tools/test-audit.cjs.
+const GIVEAWAY_ONCE = new Set(['pe1-154a', 'pe3-114a', 'pe3-133a', 'pe5-113a', 'pe5-114a', 'pe5-121a', 'pe5-122a', 'pe6-171a', 'st-132a', 'st-139a', 'st-149a'].map(s => 'bbt-' + s));
+const GIVEAWAY_CELLS = Object.fromEntries(Object.entries({
+  'pe1-113a': [[1, 2, 1], [1, 3, 1]], 'pe1-114a': [['c', -1, 1]], 'pe1-121a': [['c', 1, 2], ['c', 4, 2]], 'pe3-133a': [['c', 0, -1]],
+  'pe5-115a': [[1, 3, 1]], 'pe5-117a': [['c', 0, 0], ['c', 0, 2]], 'pe5-118a': [['c', -1, 2], ['c', -1, 3]], 'pe5-122a': [['c', 0, 3], ['c', 2, 3], ['c', 4, 3]],
+  'pe5-137a': [['c', 2, 2]], 'pe5-150a': [['c', 0, 1], ['c', 1, 1]], 'pe6-166a': [['c', 3, 3]], 'st-155a': [['c', -1, 2]], 'st-169a': [['c', 0, -1]]
+}).map(([k, v]) => ['bbt-' + k, v]));
+function giveawayOf(q) {
+  if (!q || q.variant || q.baseId || !/^bbt-/.test(q.id || '') || !teachOf(q) || !tellOf(q)) return null;
+  const rule = String(teachOf(q).at(-1).text || '').replace(/^\*\*Rule to reuse:\*\*\s*/, '');
+  const steps = [...teachOf(q), ...(howOf(q) ? howSteps(howOf(q)) : [])];
+  const spots = [...steps.flatMap(st => Array.isArray(st.marks) ? st.marks : []), ...steps.filter(st => st.hl).map(st => ({ t: st.hl, note: '' }))].filter(m => m && m.t);
+  const gs = steps.find(st => st.graph && !st.chart), graph = gs && q.chart && !Array.isArray(q.chart.columns) ? gs.graph : null, cells = GIVEAWAY_CELLS[q.id] || [];
+  const lit = !!graph || cells.length > 0 || spots.some(m => String(q.passage || '').includes(m.t) || String(q.q).includes(m.t));
+  return { kind: GIVEAWAY_ONCE.has(q.id) ? 'once' : 'universal', rule, spots, graph, cells, lit };
+}
+function giveawayBox(q) {
+  const g = giveawayOf(q), t = tellOf(q);
+  if (!g) return '';
+  return `<div class="how-hint giveaway-box giveaway-${g.kind}" id="giveaway-box" role="note"><p><b>🔍 The giveaway:</b> ${fmt(t.spot)}${g.lit ? ' <span class="giveaway-lit">(lit up above)</span>' : ''}</p>` +
+    (g.kind === 'universal'
+      ? `<p><b>🌍 Universal rule.</b> It comes back on the MCAT.</p><p class="giveaway-write"><b>✏️ Write down:</b> ${fmt(g.rule)}</p>`
+      : `<p><b>📍 One-time rule.</b> Only this passage's data. Nothing to write down: next time, look for the same kind of clue.</p>`) + '</div>';
+}
+function giveawayFigure(q, f) {
+  const box = document.querySelector('#quiz-body .question-box');
+  if (!box) return null;
+  if (f === 'c') return [...(box.children || [])].filter(e => e.matches && e.matches('.data-figure:not(.psg-figure)')).pop() || null;
+  const psg = box.querySelectorAll ? [...box.querySelectorAll('.psg-figure')] : [];
+  let k = 0;
+  for (let i = 0; i < (q.figures || []).length; i++) { if (!figureHtml(q.figures[i])) continue; if (i === f) return psg[k] || null; k++; }
+  return null;
+}
+function paintGiveaway(q) {
+  const g = giveawayOf(q);
+  if (!g || typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+  const pEl = q.passage && document.querySelector('#quiz-body .card-passage-text'), pm = g.spots.filter(m => q.passage && q.passage.includes(m.t));
+  if (pEl && pm.length) pEl.innerHTML = markCallouts(q.passage, pm);
+  const qEl = document.querySelector('#quiz-body .question-box .question-text'), qm = g.spots.filter(m => String(q.q).includes(m.t));
+  if (qEl && qm.length) qEl.innerHTML = markCallouts(q.q, qm);
+  if (g.graph) { const cEl = giveawayFigure(q, 'c'); if (cEl) cEl.outerHTML = figureHtml(q.chart, g.graph); }
+  g.cells.forEach(([f, r, c]) => {
+    const el = giveawayFigure(q, f), body = el && el.querySelector && el.querySelector('tbody');
+    if (!body) return;
+    [...(body.rows || [])].forEach((tr, i) => { if (r === -1 || i === r) [...(tr.cells || [])].forEach((td, j) => { if ((c === -1 || j === c) && td.classList) td.classList.add('give-cell'); }); });
+  });
+}
 // ── "Teach me this graph": steps that label and measure the question's own graph before answering ──
 function teachOf(q) { return q && !q.variant && !q.baseId && Array.isArray(q.teach) && q.teach.length ? q.teach : null; }
 function teachHtml(view) {
@@ -1890,7 +1941,7 @@ function finishPick(chosen, other = null, answerMs = null) {
     else if (i === chosen) b.classList.add('wrong');
   });
   $('qm-score').textContent = `✓ ${quiz.results.filter(r => r.right).length}/${quiz.results.length}`;
-  $('exp-area').innerHTML = finalTwoFeedback(view, chosen, other) + explanationBox(right, view.choices[view.ans], view.q.exp, issueUrl(`Recall · ${view.q.s}`, view.q.q),
+  $('exp-area').innerHTML = giveawayBox(view.q) + finalTwoFeedback(view, chosen, other) + explanationBox(right, view.choices[view.ans], view.q.exp, issueUrl(`Recall · ${view.q.s}`, view.q.q),
     timedOut ? `Time ran out (${Math.round((quiz.speed || SPEED_SECONDS * 1000) / 1000)} seconds). A fact you know well should come back faster: this one is now due for review.`
       : confusion ? `You chose <b>${fmt(view.choices[chosen])}</b>. ${fmt(meaningOf(confusion))}` : '') + (isLessonCard(view.q)
       ? `<div id="lesson-slot">${right ? '<button class="micro-btn how-btn" id="show-how-btn" data-click="showLesson()">💡 Show me how</button>' : lessonBox(view.q, { mode: 'recall', view, prefix: 'cb', figure: view.q.chart || null })}</div>`
@@ -1910,6 +1961,8 @@ function finishPick(chosen, other = null, answerMs = null) {
   // Bring the guided walkthrough into view as it starts playing.
   const hb = $('how-box'); if (hb && hb.scrollIntoView) hb.scrollIntoView({ behavior: 'smooth', block: 'start' });
   howSchedule();
+  // B/B cards: the giveaway lights up right away, right or wrong.
+  paintGiveaway(view.q);
 }
 function renderNextArea() {
   const last = quiz.idx + 1 >= quiz.items.length;
