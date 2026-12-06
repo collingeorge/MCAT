@@ -581,9 +581,11 @@ const MASTERY_TEST_CARDS = ['cp', 'bb', 'ps', 'cars'];
 // like "how often they are seen or tested on the MCAT"): about half of each AAMC category, and each method keeps cards in
 // proportion to how often AAMC tests it. Rare cards and one-passage-only cards (GIVEAWAY_ONCE) are left out.
 const MASTERY_CORE_N = { bb: 180 };
+// Rare on the practice tests but universal MCAT content, and a daily quiz tests it: kept in the core deck.
+const MASTERY_CORE_KEEP = new Set(['oxygen–hemoglobin curve shift']);
 function masteryCoreSet(cards, N, catOf) {
   const once = typeof GIVEAWAY_ONCE !== 'undefined' ? GIVEAWAY_ONCE : new Set(), mOf = q => q.method || q.id;
-  const ok = cards.filter(q => q && q.tier !== 'rare' && !once.has(q.id));
+  const ok = cards.filter(q => q && (q.tier !== 'rare' || MASTERY_CORE_KEEP.has(q.method)) && !once.has(q.id));
   if (ok.length <= N) return new Set(ok.map(q => q.id));
   const r = N / ok.length, count = f => ok.reduce((m, q) => m.set(f(q), (m.get(f(q)) || 0) + 1), new Map());
   const byM = count(mOf), byC = count(catOf);
