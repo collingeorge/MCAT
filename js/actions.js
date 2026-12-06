@@ -16,7 +16,7 @@
     // AAMC Prep tab menu and Rules & Passage Prep section
     'openAamc', 'openAamcView', 'startRulesQuiz', 'reviewRulesMissed',
     // recall quiz
-    'pick', 'revealChoices', 'showHint', 'teachStep', 'howStep', 'howToggle', 'howReplay', 'showLesson', 'ruleOut', 'spotTell', 'startTellDrill', 'startMasteryRules', 'setConfidence', 'setErrType', 'setPendingNote', 'setWrongAlternative', 'nextQ', 'endQuiz', 'flagCurrent', 'togglePeriodicTable',
+    'pick', 'revealChoices', 'showHint', 'teachStep', 'howStep', 'howToggle', 'howReplay', 'showLesson', 'ruleOut', 'spotTell', 'startTellDrill', 'startMasteryRules', 'setConfidence', 'setErrType', 'setPendingNote', 'setWrongAlternative', 'nextQ', 'prevQ', 'skipQ', 'reviewMissedList', 'endQuiz', 'flagCurrent', 'togglePeriodicTable',
     // passages and mini tests
     'startPassage', 'answerPassage', 'nextPassageQ', 'setPassageErr', 'setMiniReviewAlternative', 'leaveMiniForRecall', 'miniGo', 'miniMark', 'miniReview', 'miniEnd',
     // full-length exams
