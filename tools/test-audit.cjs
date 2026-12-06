@@ -86,8 +86,19 @@ assert.equal(run("BB_TEST_CARDS.filter(c => quickFactsOf(c) && cardPassageText(c
 run(`(() => { const core = masteryCoreSet(BB_TEST_CARDS, 180, c => c.aamc), full = {}, got = {};
   if (core.size < 170 || core.size > 185) throw new Error('core size ' + core.size);
   for (const c of BB_TEST_CARDS) { full[c.aamc] = (full[c.aamc] || 0) + 1; if (core.has(c.id)) { got[c.aamc] = (got[c.aamc] || 0) + 1;
-    if (c.tier === 'rare' || GIVEAWAY_ONCE.has(c.id)) throw new Error('not core: ' + c.id); } }
+    if ((c.tier === 'rare' && !MASTERY_CORE_KEEP.has(c.method)) || GIVEAWAY_ONCE.has(c.id)) throw new Error('not core: ' + c.id); } }
   for (const k in full) if (Math.abs((got[k] || 0) - full[k] / 2) > 3) throw new Error('core mix ' + k + ' ' + got[k] + '/' + full[k]);
+  return true; })()`);
+// A missed card comes back MISS_GAP cards later until it is right; a right card never comes back.
+run(`(() => { const cards = BB_TEST_CARDS.slice(0, 8);
+  Object.assign(quiz, { items: cards.map(c => makeView(c)), idx: 0, results: [], repeatMisses: true, adaptive: false, extras: 0, pending: null });
+  const pick = right => { const v = quiz.items[quiz.idx]; quiz.results.push({ view: v, right, ms: 1000, chosen: 0 }); quiz.pending = { q: v.q, right, ms: 1000, chosen: 0, answer: 0, other: null }; commitPending(); quiz.idx++; };
+  pick(false); if (quiz.items.length !== 9 || quiz.items[1 + MISS_GAP].q.id !== cards[0].id) throw new Error('miss not re-queued ' + quiz.items.length);
+  pick(true); if (quiz.items.length !== 9) throw new Error('right card re-queued');
+  while (quiz.idx < 1 + MISS_GAP) pick(true);
+  pick(false); if (quiz.items.length !== 10) throw new Error('second miss not re-queued');
+  pick(true); pick(true); pick(true); pick(true);
+  if (quiz.items.length !== 10 || stillMissedResults().length !== 0) throw new Error('right on re-ask: done');
   return true; })()`);
   // The score history uses the local calendar day.
   run("store.set(KEYS.evidence,{gen_chem:{passage:{c:40,t:50}},physics:{passage:{c:40,t:50}},biochemistry:{passage:{c:40,t:50}},organic_chem:{passage:{c:40,t:50}},biology:{passage:{c:40,t:50}},psych_soc:{passage:{c:40,t:50}},cars:{passage:{c:40,t:50}}});snapshotEstimate()");
