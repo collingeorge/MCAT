@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.42-retry-btn-2026-12-06';
+const ASSET_V = '?v=mcat-v3.43-retry-all-2026-12-06';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1285,10 +1285,10 @@ function stillMissedResults() {
   quiz.results.forEach(r => last.set(r.view.q.baseId || r.view.q.id, r.right));
   return missedResults().filter(r => last.get(r.view.q.baseId || r.view.q.id) === false);
 }
-// Retries the cards not yet right; when every miss was fixed in the session, all of them (the user asked for the button back).
-function retryMissed() {
-  const still = stillMissedResults();
-  const missed = (still.length ? still : missedResults()).map(r => lookupQ(r.view.q.baseId || r.view.q.id) || r.view.q);
+// Retries every card missed this session (the user, 2026-12-06: missed 21, but Retry offered only the 4 never fixed).
+// onlyStill: just the cards not yet right by the end of the session.
+function retryMissed(onlyStill) {
+  const missed = (onlyStill ? stillMissedResults() : missedResults()).map(r => lookupQ(r.view.q.baseId || r.view.q.id) || r.view.q);
   if (missed.length) beginQuiz(missed, 'Retry missed');
 }
 // questions: plain question objects, or {q, reason} items from the Smart Session
@@ -2160,8 +2160,9 @@ function showQuizResults() {
       ${quiz.cleared || quiz.loop.size ? `<div class="score-sub reinforce">Reinforced: <b>${quiz.cleared}</b> missed ${quiz.cleared === 1 ? 'fact' : 'facts'} drilled to ${LOOP_TARGET} correct in a row${quiz.loop.size ? ` · <b>${quiz.loop.size}</b> still shaky (they'll come back soon in review)` : ''}</div>` : ''}
     </div>
     ${missed.length ? `<div class="results-card retry-ask"><div class="section-label">You missed ${missed.length} of ${tot}</div>
-      <p>${still.length ? `Go over the ${plural(still.length, 'card')} you have not got right yet?` : '✓ You got each one right before the session ended. Retry them once more?'}</p>
-      <div class="btn-row"><button class="new-quiz-btn" data-click="retryMissed()">Yes, retry ${plural(still.length || missed.length, 'missed card')}</button>
+      <p>Go over all ${plural(missed.length, 'missed card')}?${still.length ? ` (${still.length} still not right.)` : ' ✓ You fixed each one before the end.'}</p>
+      <div class="btn-row"><button class="new-quiz-btn" data-click="retryMissed()">Yes, retry all ${missed.length}</button>
+      ${still.length && still.length < missed.length ? `<button class="new-quiz-btn secondary" data-click="retryMissed(true)">Only the ${still.length} not yet right</button>` : ''}
       <button class="new-quiz-btn secondary" data-click="reviewMissedList()">Review them ↓</button>
       <button class="new-quiz-btn secondary" data-click="goHome()">No, home</button></div></div>` : ''}
     <div class="results-card">
@@ -2172,7 +2173,7 @@ function showQuizResults() {
     ${studyTip()}
     ${scoreStrip()}
     <div class="btn-row">
-      ${missed.length ? `<button class="new-quiz-btn" data-click="retryMissed()">↻ Retry missed (${still.length || missed.length})</button>` : ''}
+      ${missed.length ? `<button class="new-quiz-btn" data-click="retryMissed()">↻ Retry all missed (${missed.length})</button>` : ''}
       <button class="new-quiz-btn secondary" data-click="goHome()">Home</button>
     </div>
     <div class="results-card" id="missed-list">
@@ -2181,7 +2182,7 @@ function showQuizResults() {
         stem: r.view.q.q, choices: r.view.choices, ans: r.view.ans, chosen: r.chosen, other: r.other, exp: r.view.q.exp, how: howBox(r.view.q, { static: true }),
         tag: `${subjLabel(r.view.q)} · ${KEY_LABEL[r.view.q.key] || r.view.q.s}`,
       })).join('') : '<div class="all-correct">✓ Perfect session — nothing missed.</div>'}
-      ${missed.length ? `<div class="btn-row"><button class="new-quiz-btn" data-click="retryMissed()">↻ Retry missed (${still.length || missed.length})</button></div>
+      ${missed.length ? `<div class="btn-row"><button class="new-quiz-btn" data-click="retryMissed()">↻ Retry all missed (${missed.length})</button></div>
       <button class="micro-btn mt-10" data-click="exportMissed()">Download missed questions (.txt)</button>` : ''}
     </div>
     ${flaggedHere.length ? `<div class="results-card"><div class="section-label">Flagged this session (${flaggedHere.length})</div>
