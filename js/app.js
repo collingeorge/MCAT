@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.40-back-skip-2026-12-06';
+const ASSET_V = '?v=mcat-v3.41-nav-fix-2026-12-06';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1426,7 +1426,6 @@ function renderQuizQuestion() {
     : view.reason === 'loop' ? `${REASONS.loop} (${view.loopStreak || 0} of ${LOOP_TARGET} correct in a row)`
     : view.reason ? REASONS[view.reason] : '';
   $('quiz-body').innerHTML = `
-    ${quizNavRow(view)}
     <div class="question-box">
       <div class="q-toolbar">
         <span class="q-tag">${esc(subjLabel(q))} · ${esc(KEY_LABEL[q.key] || q.s)}${q.aamc ? ` · AAMC ${esc(q.aamc)}` : ''}</span>
@@ -1442,6 +1441,7 @@ function renderQuizQuestion() {
     ${howOf(q) ? `<div id="hint-area">${hintArea(view)}</div>` : ''}
     <div class="choices" id="choices-area" role="group" aria-label="Answer choices">${choicesOrPrompt(view)}</div>
     <div id="go-on" class="go-on">Tap an answer to go on</div>
+    ${quizNavRow(view)}
     <div id="exp-area"></div>
     <div id="nxt-area"></div>`;
   if (view.result) { showAnsweredView(view); return; }
@@ -2082,7 +2082,8 @@ function nextQ() {
   renderQuizQuestion();
   window.scrollTo(0, 0);
 }
-// Back and Skip (the user, 2026-12-06). Back shows the card before, as answered (read-only); Next goes forward again.
+// Back and Skip (the user, 2026-12-06), under the choices: at the top they pushed a card's key-facts layout apart.
+// Back and Skip: Back shows the card before, as answered (read-only); Next goes forward again.
 // Skip moves on without answering: the card is not scored and stays unanswered, so a later session can still deal it.
 function quizNavRow(view) {
   return `<div class="q-nav-row"><button class="micro-btn" id="q-back" data-click="prevQ()"${quiz.idx < 1 ? ' disabled' : ''}>◀ Back</button>${view.result ? '<span class="muted-note">Already answered</span>' : '<button class="micro-btn" id="q-skip" data-click="skipQ()">Skip ▶</button>'}</div>`;
