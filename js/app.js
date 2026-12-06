@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.37-bb-core-2026-12-05';
+const ASSET_V = '?v=mcat-v3.38-repeat-misses-2026-12-05';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1229,6 +1229,7 @@ function startAamc() {
 // ════════════════════════════════════════════════════════════════
 const quiz = { items: [], idx: 0, results: [], answered: false, startedAt: 0, qStart: 0, label: '', timer: null, adaptive: false, extras: 0, pending: null,
   loop: new Map(), shakyDone: new Set(), lastForm: new Map(), cleared: 0 };
+const MISS_GAP = 4;   // a missed card comes back after this many other cards
 const LOOP_TARGET = 2;   // correct answers in a row before a missed fact is cleared for the session
 
 function makeView(q, reason) {
@@ -1278,18 +1279,23 @@ function missedResults() {
     return true;
   });
 }
+// Missed cards whose last try in the session is still wrong (a session stopped before the re-ask came up).
+function stillMissedResults() {
+  const last = new Map();
+  quiz.results.forEach(r => last.set(r.view.q.baseId || r.view.q.id, r.right));
+  return missedResults().filter(r => last.get(r.view.q.baseId || r.view.q.id) === false);
+}
 function retryMissed() {
-  const missed = missedResults().map(r => lookupQ(r.view.q.baseId || r.view.q.id) || r.view.q);
+  const missed = stillMissedResults().map(r => lookupQ(r.view.q.baseId || r.view.q.id) || r.view.q);
   if (missed.length) beginQuiz(missed, 'Retry missed');
 }
 // questions: plain question objects, or {q, reason} items from the Smart Session
 function beginQuiz(questions, label, opts = {}) {
   pq.mini = null; stopPassageTimer(); 
   const items = questions.map(x => (x && x.q && x.choices === undefined ? makeView(x.q, x.reason) : makeView(x)));
-  // No card comes back inside a session (the user, 2026-12-03: "Do not repeat old flashcards or missed flashcards
-  // until the student is done with the session"): no mastery loop, shaky repeats or confusion follow-ups. The
-  // results screen counts the misses and asks whether to retry them.
-  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: false, speed: opts.speed || 0, tellDrill: !!opts.tellDrill, extras: 0, pending: null, mastery: opts.mastery || null,
+  // No mastery loop, shaky repeats or confusion follow-ups (2026-12-03). One exception (the user, 2026-12-05): a missed
+  // card comes back a few cards later, the same card, until it is answered right; then it never comes back.
+  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: false, repeatMisses: opts.repeatMisses !== false, speed: opts.speed || 0, tellDrill: !!opts.tellDrill, extras: 0, pending: null, mastery: opts.mastery || null,
     loop: new Map(), shakyDone: new Set(), lastForm: new Map(), cleared: 0, masteryDay: null, masteryCounted: null, topicOf: null });
   show('screen-quiz');
   startQuizTimer();
@@ -2005,6 +2011,14 @@ function commitPending() {
   updateMemory(p.q, p.right, p.conf || (p.other != null ? 'unsure' : null), p.ms);
   if (!p.right) logError({ id: p.q.baseId || p.q.id, disc: disciplineOfRecall(p.q), key: p.q.key, type: p.errType || 'unlabeled', chosen: p.chosen, answer: p.answer, src: 'recall', other: p.other == null ? null : quiz.items[quiz.idx].choices[p.other], correctInFinalTwo: p.right || p.other === quiz.items[quiz.idx].ans,
     ...(p.note && p.note.trim() ? { note: p.note.trim().slice(0, 300) } : {}) });
+  // Missed: the same card again MISS_GAP cards later (once in the queue at a time), until it is answered right.
+  if (quiz.repeatMisses && !p.right) {
+    const id = p.q.baseId || p.q.id;
+    if (!quiz.items.slice(quiz.idx + 1).some(v => (v.q.baseId || v.q.id) === id)) {
+      quiz.items.splice(Math.min(quiz.idx + 1 + MISS_GAP, quiz.items.length), 0, makeView(p.q, 'reask'));
+      quiz.extras++;
+    }
+  }
   if (!quiz.adaptive) return;
   const baseId = p.q.baseId || p.q.id;
   const base = lookupQ(baseId);
@@ -2074,7 +2088,8 @@ function showQuizResults() {
   stopQuizTimer();
   snapshotEstimate();
   show('screen-results');
-  const res = quiz.results;
+  // The score counts each card once, on its first try; re-asks of a missed card are practice.
+  const res = quiz.results.filter(r => r.view.reason !== 'reask');
   const tot = res.length, cor = res.filter(r => r.right).length, p = pct(cor, tot);
   const sessionMs = Date.now() - quiz.startedAt;
   const avg = tot ? res.reduce((a, r) => a + r.ms, 0) / tot : 0;
@@ -2084,7 +2099,7 @@ function showQuizResults() {
   // Session breakdown by subject
   const bySubj = {};
   res.forEach(r => { const s = subjLabel(r.view.q); bySubj[s] = bySubj[s] || { c: 0, t: 0 }; bySubj[s].t++; if (r.right) bySubj[s].c++; });
-  const missed = missedResults();
+  const missed = missedResults(), still = stillMissedResults();
   const flags = flaggedIds();
   const flaggedHere = res.filter(r => flags[r.view.q.id]);
 
@@ -2098,9 +2113,9 @@ function showQuizResults() {
       ${quiz.cleared || quiz.loop.size ? `<div class="score-sub reinforce">Reinforced: <b>${quiz.cleared}</b> missed ${quiz.cleared === 1 ? 'fact' : 'facts'} drilled to ${LOOP_TARGET} correct in a row${quiz.loop.size ? ` · <b>${quiz.loop.size}</b> still shaky (they'll come back soon in review)` : ''}</div>` : ''}
     </div>
     ${missed.length ? `<div class="results-card retry-ask"><div class="section-label">You missed ${missed.length} of ${tot}</div>
-      <p>Go over the ${plural(missed.length, 'missed card')} now?</p>
-      <div class="btn-row"><button class="new-quiz-btn" data-click="retryMissed()">Yes, retry ${plural(missed.length, 'missed card')}</button>
-      <button class="new-quiz-btn secondary" data-click="goHome()">No, home</button></div></div>` : ''}
+      ${still.length ? `<p>Go over the ${plural(still.length, 'card')} you have not got right yet?</p>
+      <div class="btn-row"><button class="new-quiz-btn" data-click="retryMissed()">Yes, retry ${plural(still.length, 'missed card')}</button>
+      <button class="new-quiz-btn secondary" data-click="goHome()">No, home</button></div>` : `<p>✓ You got each one right before the session ended.</p>`}</div>` : ''}
     <div class="results-card">
       <div class="section-label">This session by subject</div>
       ${Object.entries(bySubj).map(([s, v]) => barRow(s, v.c, v.t)).join('')}
