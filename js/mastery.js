@@ -603,10 +603,12 @@ const masteryCoreCache = {};
 function masteryInCore(s, q) {
   const N = MASTERY_CORE_N[s];
   if (!N || !q) return true;
+  // Gap cards (BB_GAP_CARDS: outline topics the Practice Exam twins miss) are always in the core deck.
+  if (/^bbt-gap-/.test(q.baseId || q.id)) return true;
   const c = masteryCoreCache[s];
   if (!c || c.n !== CPTQ.length) {
     const cats = new Set(MASTERY.topics[s]);
-    masteryCoreCache[s] = { n: CPTQ.length, ids: masteryCoreSet(CPTQ.filter(x => cats.has(masteryCategory(x))), N, masteryCategory) };
+    masteryCoreCache[s] = { n: CPTQ.length, ids: masteryCoreSet(CPTQ.filter(x => cats.has(masteryCategory(x)) && !/^bbt-gap-/.test(x.id)), N, masteryCategory) };
   }
   return masteryCoreCache[s].ids.has(q.baseId || q.id);
 }
