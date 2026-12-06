@@ -117,4 +117,22 @@ assert(CARDS.filter(c => c.tell).length >= CARDS.length * 0.9, 'most B/B cards c
   }
 }// The AAMC B/B mix: every category is present.
 for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + cat + ' has cards');
+// Gap cards (2026-12-05): stand-alone cards for B/B outline topics the twins miss. Same card shape, no passage, no twin.
+{
+  const GAP = ctx.BB_GAP_CARDS, gids = new Set();
+  assert(Array.isArray(GAP) && GAP.length >= 20, 'B/B gap cards');
+  for (const c of GAP) {
+    const w = c.id + ': ';
+    assert(/^bbt-gap-\d{2}$/.test(c.id) && !gids.has(c.id) && !ids.has(c.id), w + 'id'); gids.add(c.id);
+    assert(CATS.includes(c.aamc) && DISCS.includes(c.disc) && SKILLS.includes(c.skill) && c.method && c.s, w + 'aamc / disc / skill / method');
+    assert(!c.passage && !c.pid && !c.figures, w + 'no passage');
+    assert(Array.isArray(c.choices) && c.choices.length === 4 && new Set(c.choices).size === 4 && Number.isInteger(c.ans) && c.ans >= 0 && c.ans < 4, w + 'choices and key');
+    const cut = new Set(c.cut.flatMap(x => x.c));
+    assert(!cut.has(c.ans) && [0, 1, 2, 3].filter(i => i !== c.ans).every(i => cut.has(i)) && c.cut.every(x => x.f.split(/\s+/).length <= 8), w + 'cuts');
+    assert(c.exp.includes('**Answer:**') && c.exp.includes('**Correct: ' + c.choices[c.ans] + '**'), w + 'explanation');
+    assert(c.how.steps.flatMap(st => st.strike || []).every(s => c.choices.includes(s) && s !== c.choices[c.ans]), w + 'struck choices are wrong choices');
+    assert(/^\*\*Rule to reuse:\*\*/.test(c.teach.at(-1).text), w + 'lesson ends with the rule');
+    assert(c.tell && c.tell.spot.split(/\s+/).length <= 10 && c.tell.why.split(/\s+/).length <= 22 && MOVES.includes(c.tell.move), w + 'tell');
+  }
+}
 console.log('B/B Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');
