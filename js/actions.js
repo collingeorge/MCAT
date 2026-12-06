@@ -12,7 +12,7 @@
     // Full-Length Prep tab
     'setFlCount', 'setFlTest', 'flSelectAll', 'reviewFlMissed',
     // Subject Mastery path
-    'startMasteryGuided', 'startMasteryFlashcards', 'retryStructs', 'startMasteryFollowup', 'startMasteryTest', 'startCpSection', 'pauseCpSection', 'loadSectionRules', 'studyTwinCard', 'setMasteryGoal', 'setMasteryPerDay', 'setMasterySubject', 'masteryReview', 'masteryResetDeck', 'startWeekMisses', 'showFlags', 'copyFlags', 'studyFlags', 'showUnseenChecks', 'saveUnseenCheck', 'deleteUnseenCheck',
+    'startMasteryGuided', 'startMasteryFlashcards', 'retryStructs', 'startMasteryFollowup', 'startMasteryTest', 'startCpSection', 'pauseCpSection', 'loadSectionRules', 'studyTwinCard', 'setMasteryGoal', 'setMasteryPerDay', 'setMasterySubject', 'masteryReview', 'masteryResetDeck', 'startWeekMisses', 'startMissReview', 'showFlags', 'copyFlags', 'studyFlags', 'showUnseenChecks', 'saveUnseenCheck', 'deleteUnseenCheck',
     // AAMC Prep tab menu and Rules & Passage Prep section
     'openAamc', 'openAamcView', 'startRulesQuiz', 'reviewRulesMissed',
     // recall quiz

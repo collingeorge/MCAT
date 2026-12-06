@@ -207,6 +207,8 @@ assert(app.includes("subjectPath: 'mcat2_subject_path'") && app.includes('KEYS.s
 const norm = x => JSON.parse(JSON.stringify(vm.runInContext('masteryNormalize(x)', Object.assign(ctx, { x }))));
 assert.deepEqual(norm({ deckFrom: { 'cp:flashcards': 5, 'cars:guided': 7, 'x:flashcards': 1, 'cp:other': 2, 'bb:flashcards': 'soon', 'ps:guided': -1 } }).deckFrom, { 'cp:flashcards': 5, 'cars:guided': 7 });
 assert.deepEqual(norm({ deckFrom: [1] }).deckFrom, {}); assert.deepEqual(norm({}).deckFrom, {});
+// Fixed misses (2026-12-06): {id: day}; bad entries are dropped.
+assert.deepEqual(norm({ fixed: { 'bbt-a': '2026-12-06', '<x>': '2026-12-06', 'bbt-b': 'soon' } }).fixed, { 'bbt-a': '2026-12-06' }); assert.deepEqual(norm({}).fixed, {});
 assert(src.includes("studied = q => masteryStudiedSince(mem[q.baseId || q.id], from) || avoid.has(q.id)") && src.includes('function masteryResetDeck(s, kind)'), 'Another set and the deck count use the restart; card memory is kept');
 // CARS sets take whole passages (2026-11-29): each passage once, all its cards back to back in question order.
 {
@@ -226,6 +228,10 @@ assert(src.includes("studied = q => masteryStudiedSince(mem[q.baseId || q.id], f
   const m = { days: { [day(0)]: { misses: ['cpt-pe1-001a'] }, [day(6)]: { misses: ['bbt-pe1-113a'] }, [day(7)]: { misses: ['pst-st-172a'] } }, tests: [{ day: day(2), twinMisses: ['pe1-cars:60'] }] };
   const got = JSON.parse(JSON.stringify(vm.runInContext('masteryWeekMissCards(m, n)', Object.assign(c2, { m, n: Date.UTC(2026, 10, 29) })))).map(q => q.id);
   assert.deepEqual(got, ['bbt-pe1-113a', 'cart-pe1-060a', 'cpt-pe1-001a'], 'the last 7 days only, cards and test twins, every section');
+  // A card fixed in a review on or after its last miss leaves the list (2026-12-06); one fixed before it stays.
+  const fx = f => JSON.parse(JSON.stringify(vm.runInContext('masteryWeekMissCards(m, n)', Object.assign(c2, { m: { ...m, fixed: f }, n: Date.UTC(2026, 10, 29) })))).map(q => q.id);
+  assert.deepEqual(fx({ 'cpt-pe1-001a': day(0), 'cart-pe1-060a': day(1) }), ['bbt-pe1-113a'], 'fixed cards leave the list');
+  assert.deepEqual(fx({ 'bbt-pe1-113a': day(7) }), got, 'a fix before the last miss does not count');
 }
 // Unseen AAMC checks (2026-11-29): self-reported first looks at unseen AAMC questions; a check counts at the goal.
 {
