@@ -230,7 +230,7 @@ assert(src.includes("studied = q => masteryStudiedSince(mem[q.baseId || q.id], f
   assert.deepEqual(got, ['bbt-pe1-113a', 'cart-pe1-060a', 'cpt-pe1-001a'], 'the last 7 days only, cards and test twins, every section');
   // A card fixed in a review on or after its last miss leaves the list (2026-12-06); one fixed before it stays.
   const fx = f => JSON.parse(JSON.stringify(vm.runInContext('masteryWeekMissCards(m, n)', Object.assign(c2, { m: { ...m, fixed: f }, n: Date.UTC(2026, 10, 29) })))).map(q => q.id);
-  assert.deepEqual(fx({ 'cpt-pe1-001a': day(0), 'cart-pe1-060a': day(3) }), ['bbt-pe1-113a'], 'fixed cards leave the list');
+  assert.deepEqual(fx({ 'cpt-pe1-001a': day(0), 'cart-pe1-060a': day(1) }), ['bbt-pe1-113a'], 'fixed cards leave the list');
   assert.deepEqual(fx({ 'bbt-pe1-113a': day(7) }), got, 'a fix before the last miss does not count');
 }
 // Unseen AAMC checks (2026-11-29): self-reported first looks at unseen AAMC questions; a check counts at the goal.
