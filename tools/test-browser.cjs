@@ -76,11 +76,11 @@ async function main() {
   await evaluate('pq.startedAt=Date.now()-pq.targetMs-1;updatePassageTimer()');
   await until('document.querySelector("#pp-question-box").textContent.includes("diagnostic")');
   assert(await evaluate('document.querySelector("#pp-question-box").textContent.includes("Topics, weakest first")'));
-  // TODAY after the diagnostic: the diagnostic (retake), then exactly 3 daily steps numbered 1–3: 50 flashcards,
+  // TODAY after the diagnostic: the diagnostic leaves the list (its retake is in Path settings; 2026-12-06), then the daily steps numbered 1–4: 50 flashcards,
   // 50 guided Practice Exam cards, the quiz, which stays locked until the flashcards are done.
   await evaluate('goHome()');
-  assert.deepEqual(await evaluate('[...document.querySelectorAll("#today-plan .today-step .today-title > b")].map(b=>b.textContent)'),['Diagnostic','Rules warm-up','Flashcards','Guided Practice Exam cards with walkthroughs','30-question quiz']);
-  assert.deepEqual(await evaluate('[...document.querySelectorAll("#today-plan .today-step .today-num")].map(n=>n.textContent)'),['✓','1','2','3','4']);
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("#today-plan .today-step .today-title > b")].map(b=>b.textContent)'),['Rules warm-up','Flashcards','Guided Practice Exam cards with walkthroughs','30-question quiz']);
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("#today-plan .today-step .today-num")].map(n=>n.textContent)'),['1','2','3','4']);
   assert.equal(await evaluate('document.querySelector("#today-plan [data-click=\'startMasteryPassages()\']")'),null,'no passage step');
   // The rules warm-up: its Start button runs today's rule cards as multiple-choice questions; the rule shows after
   // answering, at 16 px or more.
