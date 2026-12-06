@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.36-no-repeats-2026-12-03';
+const ASSET_V = '?v=mcat-v3.37-bb-core-2026-12-05';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1425,7 +1425,7 @@ function renderQuizQuestion() {
       </div>
       ${quiz.speed ? `<div class="speed-bar"><div class="speed-fill" id="speed-fill"></div></div>` : ''}
       ${why ? `<div class="q-reason"><span>Why this question: ${esc(why)}</span></div>` : ''}
-      ${q.passage ? `<div class="card-passage"><div class="card-passage-label">Passage</div><p class="card-passage-text">${fmt(q.passage)}</p>${passageFigs(q)}</div>` : ''}
+      ${cardPassageHtml(q)}
       <div class="question-text">${fmt(q.q)}</div>
       ${stemFigs(q)}
       ${q.chart ? figureHtml(q.chart) : ''}
@@ -1636,7 +1636,7 @@ function giveawayOf(q) {
   const steps = [...teachOf(q), ...(howOf(q) ? howSteps(howOf(q)) : [])];
   const spots = [...steps.flatMap(st => Array.isArray(st.marks) ? st.marks : []), ...steps.filter(st => st.hl).map(st => ({ t: st.hl, note: '' }))].filter(m => m && m.t);
   const gs = steps.find(st => st.graph && !st.chart), graph = gs && q.chart && !Array.isArray(q.chart.columns) ? gs.graph : null, cells = GIVEAWAY_CELLS[q.id] || [];
-  const lit = !!graph || cells.length > 0 || spots.some(m => String(q.passage || '').includes(m.t) || String(q.q).includes(m.t));
+  const lit = !!graph || cells.length > 0 || spots.some(m => cardPassageText(q).includes(m.t) || String(q.q).includes(m.t));
   return { kind: GIVEAWAY_ONCE.has(q.id) ? 'once' : 'universal', rule, spots, graph, cells, lit };
 }
 function giveawayBox(q) {
@@ -1651,6 +1651,8 @@ function giveawayFigure(q, f) {
   const box = document.querySelector('#quiz-body .question-box');
   if (!box) return null;
   if (f === 'c') return [...(box.children || [])].filter(e => e.matches && e.matches('.data-figure:not(.psg-figure)')).pop() || null;
+  const own = box.querySelector && box.querySelector('.psg-figure[data-fi="' + f + '"]');
+  if (own) return own;
   const psg = box.querySelectorAll ? [...box.querySelectorAll('.psg-figure')] : [];
   let k = 0;
   for (let i = 0; i < (q.figures || []).length; i++) { if (!figureHtml(q.figures[i])) continue; if (i === f) return psg[k] || null; k++; }
@@ -1659,8 +1661,8 @@ function giveawayFigure(q, f) {
 function paintGiveaway(q) {
   const g = giveawayOf(q);
   if (!g || typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
-  const pEl = q.passage && document.querySelector('#quiz-body .card-passage-text'), pm = g.spots.filter(m => q.passage && q.passage.includes(m.t));
-  if (pEl && pm.length) pEl.innerHTML = markCallouts(q.passage, pm);
+  const pt = cardPassageText(q), pEl = pt && document.querySelector('#quiz-body .card-passage-text'), pm = g.spots.filter(m => pt && pt.includes(m.t));
+  if (pEl && pm.length) pEl.innerHTML = markCallouts(pt, pm);
   const qEl = document.querySelector('#quiz-body .question-box .question-text'), qm = g.spots.filter(m => String(q.q).includes(m.t));
   if (qEl && qm.length) qEl.innerHTML = markCallouts(q.q, qm);
   if (g.graph) { const cEl = giveawayFigure(q, 'c'); if (cEl) cEl.outerHTML = figureHtml(q.chart, g.graph); }
@@ -1736,10 +1738,10 @@ function markCallouts(text, marks) {
 // passage are highlighted there.
 function paintCardPassage(q, st) {
   if (!q || !q.passage || typeof document === 'undefined' || !document.querySelector) return;
-  const el = document.querySelector('#quiz-body .card-passage-text');
+  const el = document.querySelector('#quiz-body .card-passage-text'), p = cardPassageText(q);
   if (!el) return;
-  const marks = Array.isArray(st && st.marks) ? st.marks.filter(m => m && m.t && q.passage.includes(m.t)) : [];
-  el.innerHTML = marks.length ? markCallouts(q.passage, marks) : markText(q.passage, st && st.hl && q.passage.includes(st.hl) ? st.hl : null);
+  const marks = Array.isArray(st && st.marks) ? st.marks.filter(m => m && m.t && p.includes(m.t)) : [];
+  el.innerHTML = marks.length ? markCallouts(p, marks) : markText(p, st && st.hl && p.includes(st.hl) ? st.hl : null);
 }
 function markParagraphs(text, hl) {
   return String(text ?? '').split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => `<p>${markText(p, hl && p.includes(hl) ? hl : null)}</p>`).join('');
@@ -2705,8 +2707,38 @@ function figureHtml(fig, ov) {
 }
 // A flashcard passage's other tables and graphs (q.figures), shown in the passage box. Show me how highlights only
 // the card's own figure (q.chart), so these carry psg-figure and the step code skips them.
-function passageFigs(q) {
-  return Array.isArray(q && q.figures) ? q.figures.map(f => figureHtml(f).replace('class="data-figure', 'class="data-figure psg-figure')).join('') : '';
+function passageFigs(q, only) {
+  return Array.isArray(q && q.figures) ? q.figures.map((f, i) => (only && !only.includes(i) ? '' : figureHtml(f).replace('class="data-figure', `data-fi="${i}" class="data-figure psg-figure`))).join('') : '';
+}
+// B/B flashcards show only the key facts, not the whole passage (the user, 2026-12-05: "Remove the passages all
+// together and convert them to flashcards"): the passage sentences the card's lesson marks, and only the table or
+// graph the card names. A card with nothing marked keeps its passage.
+function quickFactsOf(q) {
+  if (!q || !q.passage || !/^bbt-/.test(q.id || '')) return null;
+  const p = String(q.passage), how = q.how && Array.isArray(q.how.steps) ? q.how.steps.map(st => (typeof st === 'string' ? { text: st } : st)) : [];
+  const steps = [...(Array.isArray(q.teach) ? q.teach : []), ...how].filter(Boolean);
+  const spots = [...steps.flatMap(st => Array.isArray(st.marks) ? st.marks : []), ...steps.filter(st => st.hl).map(st => ({ t: st.hl, note: '' }))].filter(m => m && m.t && p.includes(m.t));
+  const cuts = [0], re = /[.!?](?=\s+[A-Z(\[“"]|\s*\n|\s*$)|\n+/g;
+  for (let m; (m = re.exec(p));) cuts.push(m.index + m[0].length);
+  if (cuts[cuts.length - 1] < p.length) cuts.push(p.length);
+  const sents = cuts.slice(0, -1).map((a, i) => [a, cuts[i + 1]]), on = sents.map(([a, b]) => spots.some(s => { const i = p.indexOf(s.t); return i < b && i + s.t.length > a; }));
+  // A kept sentence that opens with "It", "They"… keeps the sentence before it, so the fact still makes sense.
+  for (let i = sents.length - 1; i > 0; i--) if (on[i] && !on[i - 1] && /^(It|Its|This|These|They|Their|Them|Such|Both|Each)\b/.test(p.slice(...sents[i]).trim())) on[i - 1] = true;
+  const text = sents.filter((s, i) => on[i]).map(([a, b]) => p.slice(a, b).trim()).filter(Boolean).join(' ');
+  // Only the tables and graphs the card names (or lights up) come along.
+  const figs = Array.isArray(q.figures) ? q.figures : [], need = new Set(), where = text + ' ' + q.q + ' ' + String((q.tell && q.tell.spot) || '');
+  figs.forEach((f, i) => { const lab = String((f && f.caption) || '').match(/^(Table|Figure)\s+\d+/i); if (lab && where.includes(lab[0])) need.add(i); });
+  (GIVEAWAY_CELLS[q.id] || []).forEach(([f]) => { if (typeof f === 'number') need.add(f); });
+  if (!text && !need.size) figs.forEach((f, i) => need.add(i));
+  if (!text && !need.size) return null;
+  return { text, spots, figs: [...need].sort((a, b) => a - b) };
+}
+function cardPassageText(q) { const k = quickFactsOf(q); return k ? k.text : (q && q.passage) || ''; }
+function cardPassageHtml(q) {
+  if (!q || !q.passage) return '';
+  const k = quickFactsOf(q);
+  if (!k) return `<div class="card-passage"><div class="card-passage-label">Passage</div><p class="card-passage-text">${fmt(q.passage)}</p>${passageFigs(q)}</div>`;
+  return `<div class="card-passage card-facts"><div class="card-passage-label">Key facts</div>${k.text ? `<p class="card-passage-text">${fmt(k.text)}</p>` : ''}${passageFigs(q, k.figs)}</div>`;
 }
 function renderPassageQuestion() {
   clearStepContext();

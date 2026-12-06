@@ -78,6 +78,17 @@ run(`(() => { const byId = new Map(BB_TEST_CARDS.map(c => [c.id, c]));
 assert.match(run("giveawayBox(BB_TEST_CARDS.find(c => c.id === 'bbt-pe1-113a'))"), /Universal rule[\s\S]*Write down:[\s\S]*mutant allele is dominant/);
 assert.match(run("giveawayBox(BB_TEST_CARDS.find(c => c.id === 'bbt-st-149a'))"), /One-time rule/);
 assert.equal(run("giveawayBox({ id: 'cpt-x', q: 'x' })"), '');
+// B/B cards show key facts, not the passage (2026-12-05): only the marked sentences.
+assert.equal(run("cardPassageText(BB_TEST_CARDS.find(c => c.id === 'bbt-pe1-115a'))"), 'People with this cancer have RΔ4 transcripts in tumor tissue only. Their healthy tissues make only normal RWT mRNA.');
+assert.match(run("cardPassageHtml(BB_TEST_CARDS.find(c => c.id === 'bbt-pe1-115a'))"), /Key facts/);
+assert.equal(run("BB_TEST_CARDS.filter(c => quickFactsOf(c) && cardPassageText(c).split(' ').length > 90).length"), 0, 'key facts stay short');
+// B/B core deck: ~180 cards, each AAMC category about half its full count, no rare or one-time cards.
+run(`(() => { const core = masteryCoreSet(BB_TEST_CARDS, 180, c => c.aamc), full = {}, got = {};
+  if (core.size < 170 || core.size > 185) throw new Error('core size ' + core.size);
+  for (const c of BB_TEST_CARDS) { full[c.aamc] = (full[c.aamc] || 0) + 1; if (core.has(c.id)) { got[c.aamc] = (got[c.aamc] || 0) + 1;
+    if (c.tier === 'rare' || GIVEAWAY_ONCE.has(c.id)) throw new Error('not core: ' + c.id); } }
+  for (const k in full) if (Math.abs((got[k] || 0) - full[k] / 2) > 3) throw new Error('core mix ' + k + ' ' + got[k] + '/' + full[k]);
+  return true; })()`);
   // The score history uses the local calendar day.
   run("store.set(KEYS.evidence,{gen_chem:{passage:{c:40,t:50}},physics:{passage:{c:40,t:50}},biochemistry:{passage:{c:40,t:50}},organic_chem:{passage:{c:40,t:50}},biology:{passage:{c:40,t:50}},psych_soc:{passage:{c:40,t:50}},cars:{passage:{c:40,t:50}}});snapshotEstimate()");
   assert.equal(run('store.get(KEYS.scoreHistory,[]).at(-1).day'), run('localDay()'));
