@@ -1055,3 +1055,6 @@ select,input,textarea{font-size:16px}
 .data-figure td.give-cell{background:#fde68a;color:#1f2937;box-shadow:inset 0 0 0 2px #d97706;font-weight:700}
 .how-hint.giveaway-box{border-left-color:#d97706}
 .how-hint.giveaway-once{border-left-color:var(--muted)}
+
+/* Back / Skip on flashcards (2026-12-06) */
+.q-nav-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
