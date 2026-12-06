@@ -577,11 +577,42 @@ const MASTERY_BB_TWIN = /^(pe\d|st)-(bb|ps|cars):/;   // the Practice Exam C/P c
 // Sections whose flashcards are Practice Test flashcards (BANKS.cpt): C/P, and B/B (data/bb-test-cards.js, 2026-11-27:
 // twins of the B/B questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test; the QBank is not used).
 const MASTERY_TEST_CARDS = ['cp', 'bb', 'ps', 'cars'];
+// B/B core deck (the user, 2026-12-05: one pass in 2 days or less; cards on "the core facts" that are "universal", spread
+// like "how often they are seen or tested on the MCAT"): about half of each AAMC category, and each method keeps cards in
+// proportion to how often AAMC tests it. Rare cards and one-passage-only cards (GIVEAWAY_ONCE) are left out.
+const MASTERY_CORE_N = { bb: 180 };
+function masteryCoreSet(cards, N, catOf) {
+  const once = typeof GIVEAWAY_ONCE !== 'undefined' ? GIVEAWAY_ONCE : new Set(), mOf = q => q.method || q.id;
+  const ok = cards.filter(q => q && q.tier !== 'rare' && !once.has(q.id));
+  if (ok.length <= N) return new Set(ok.map(q => q.id));
+  const r = N / ok.length, count = f => ok.reduce((m, q) => m.set(f(q), (m.get(f(q)) || 0) + 1), new Map());
+  const byM = count(mOf), byC = count(catOf);
+  const mLeft = new Map([...byM].map(([k, n]) => [k, Math.max(1, Math.round(n * r))])), cLeft = new Map([...byC].map(([k, n]) => [k, Math.round(n * r)]));
+  // Cards whose key facts can be cut from the passage come first.
+  const facts = q => !q.passage || typeof quickFactsOf !== 'function' || !!quickFactsOf(q);
+  const order = [...ok.filter(facts), ...ok.filter(q => !facts(q))], pick = new Set();
+  const take = q => { pick.add(q.id); mLeft.set(mOf(q), mLeft.get(mOf(q)) - 1); cLeft.set(catOf(q), cLeft.get(catOf(q)) - 1); };
+  for (const q of order) if (mLeft.get(mOf(q)) > 0 && cLeft.get(catOf(q)) > 0) take(q);
+  // Categories still short take the most-tested methods first.
+  for (const q of [...order].sort((a, b) => byM.get(mOf(b)) - byM.get(mOf(a)))) if (!pick.has(q.id) && cLeft.get(catOf(q)) > 0) take(q);
+  return pick;
+}
+const masteryCoreCache = {};
+function masteryInCore(s, q) {
+  const N = MASTERY_CORE_N[s];
+  if (!N || !q) return true;
+  const c = masteryCoreCache[s];
+  if (!c || c.n !== CPTQ.length) {
+    const cats = new Set(MASTERY.topics[s]);
+    masteryCoreCache[s] = { n: CPTQ.length, ids: masteryCoreSet(CPTQ.filter(x => cats.has(masteryCategory(x))), N, masteryCategory) };
+  }
+  return masteryCoreCache[s].ids.has(q.baseId || q.id);
+}
 function masteryFlashPool(s) {
   if (!MASTERY_TEST_CARDS.includes(s)) return masteryExamPool(s);
   if (!bankReady('cpt')) return [];
   const cats = new Set(MASTERY.topics[s]), mem = typeof loadMem === 'function' ? loadMem() : {};
-  return CPTQ.filter(q => cats.has(masteryCategory(q)) && masteryTierOk(q, mem));
+  return CPTQ.filter(q => cats.has(masteryCategory(q)) && masteryTierOk(q, mem) && masteryInCore(s, q));
 }
 const masteryFlashReady = s => !MASTERY_TEST_CARDS.includes(s) || bankReady('cpt');
 // The whole deck behind a step (the user, 2026-11-29: show how many there are, how many studied, how many left):
@@ -590,7 +621,7 @@ function masteryDeck(s, kind) {
   if (kind === 'guided') return s === 'cp' && bankReady('fl') ? masteryPracticePool(s) : null;
   if (!MASTERY_TEST_CARDS.includes(s) || !bankReady('cpt')) return null;
   const cats = new Set(MASTERY.topics[s]);
-  return CPTQ.filter(q => cats.has(masteryCategory(q)));
+  return CPTQ.filter(q => cats.has(masteryCategory(q)) && masteryInCore(s, q));
 }
 // Studied in this deck: answered at least once, and since the deck's restart if it was restarted.
 const masteryDeckFrom = (m, s, kind) => (m && m.deckFrom && m.deckFrom[s + ':' + kind]) || 0;
