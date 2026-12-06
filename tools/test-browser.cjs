@@ -234,9 +234,9 @@ async function main() {
     const got=await evaluate(smallText);
     assert.deepEqual(got.bad,[],width+'px '+name+': text below 16 px');
     assert.equal(got.hscroll,false,width+'px '+name+': no horizontal scroll');
-    // Explanation and step-by-step (teach) text reads at the question's size, 17 px, at both widths.
+    // Explanation and step-by-step (teach) text reads at the question's size, 19 px, at both widths.
     const readSizes=await evaluate('[...document.querySelectorAll(".exp-text p,.exp-text,.teach-box p,.how-box .step-text")].filter(e=>e.getBoundingClientRect().height>1&&e.textContent.trim()).map(e=>e.className+" "+getComputedStyle(e).fontSize)');
-    for(const s of readSizes)assert.match(s,/ 17px$/,width+'px '+name+': explanation/lesson text is 17 px ('+s+')');
+    for(const s of readSizes)assert.match(s,/ 19px$/,width+'px '+name+': explanation/lesson text is 19 px ('+s+')');
    }
    await evaluate(leave);
    console.log('Text floor at '+width+'px: '+studyStates.map(x=>x[0]).join(', ')+': every visible text ≥ 16 px, no sideways scroll');
