@@ -1058,3 +1058,11 @@ select,input,textarea{font-size:18px}
 
 /* Back / Skip on flashcards (2026-12-06) */
 .q-nav-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+/* New version notice and cloud-save confirmation (2026-12-06): fixed at the bottom, above everything. */
+.update-notice, .sync-toast { position: fixed; left: 50%; transform: translateX(-50%); z-index: 1000; max-width: calc(100% - 32px); box-sizing: border-box; padding: 12px 16px; border-radius: 10px; font-size: 18px; line-height: 1.4; background: var(--surface); color: var(--text); border: 2px solid var(--accent); box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
+.update-notice { bottom: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.update-notice .new-quiz-btn { margin: 0; }
+.sync-toast { bottom: 96px; }
+.sync-toast.ok { border-color: var(--green); }
+.sync-toast.bad { border-color: var(--red); }
