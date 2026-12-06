@@ -39,6 +39,12 @@ async function main(){
  data.set(api.storageKey('mcat2_stats'),JSON.stringify({biology:{c:5,t:6}}));api.changed();await api.sync();assert.equal(cloud.revision,2);assert.equal(cloud.payload.values.mcat2_stats.biology.c,5);
  offline=true;data.set(api.storageKey('mcat2_stats'),JSON.stringify({biology:{c:6,t:7}}));api.changed();await api.sync();assert.match(el('account-status').textContent,/Device progress is retained/);assert.equal(cloud.revision,2);
  offline=false;await api.sync();assert.equal(cloud.revision,3);
+ // Sync now (2026-12-06): saves, checks the cloud's revision, and shows a plain saved / not saved confirmation.
+ ctx.document.body={appendChild(){}};ctx.document.createElement=()=>({setAttribute(){},remove(){}});
+ data.set(api.storageKey('mcat2_stats'),JSON.stringify({biology:{c:6,t:8}}));api.changed();await api.syncNow();assert.equal(cloud.revision,4);assert.match(el('sync-toast').textContent,/Synced\. All your progress is saved to the cloud/);assert.match(el('sync-toast').className,/ ok$/);
+ offline=true;data.set(api.storageKey('mcat2_stats'),JSON.stringify({biology:{c:6,t:9}}));api.changed();await api.syncNow();assert.match(el('sync-toast').textContent,/Not saved to the cloud yet/);assert.match(el('sync-toast').className,/ bad$/);
+ offline=false;await api.sync();assert.equal(cloud.revision,5);
+ assert(fs.readFileSync(root+'/js/account.js','utf8').includes('data-click="McatAccount.syncNow()">Sync now'),'The Sync now button confirms');
  cloud={revision:4,payload:{schema:1,values:{mcat2_stats:{biology:{c:9,t:10}}}}};
  data.set(api.storageKey('mcat2_stats'),JSON.stringify({biology:{c:7,t:8}}));api.changed();await api.sync();assert.equal(cloud.revision,4,'A newer remote snapshot cannot be silently overwritten');assert.match(el('account-status').textContent,/Another device/);
  await api.choose('cloud');assert.equal(JSON.parse(data.get(api.storageKey('mcat2_stats'))).biology.c,9);
