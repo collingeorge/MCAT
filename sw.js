@@ -8,7 +8,7 @@
 //   matches the exact versioned URL.
 // - The drawings (data/structures.js) and the sign-in SDK are cached the first time they are used, not at install.
 // Bump CACHE when deploying, then run node tools/generate-pages.cjs.
-const CACHE = 'mcat-v3.44-review-misses-2026-12-06';
+const CACHE = 'mcat-v3.45-update-notice-2026-12-06';
 const V = '?v=' + CACHE;
 const NETWORK_TIMEOUT_MS = 4000, CACHED_TIMEOUT_MS = 1500;
 const SCRIPTS = [
@@ -73,13 +73,15 @@ async function networkFirst(req) {
   });
   network.catch(() => {}); // a late failure after the timeout fallback is expected offline
   let timeoutId;
-  const hasCached = !!(await cache.match(req, { ignoreSearch: true }));
+  // A versioned script (?v=) falls back only to that exact version: an older copy must never run with a newer page.
+  const loose = { ignoreSearch: !new URL(req.url).searchParams.has('v') };
+  const hasCached = !!(await cache.match(req, loose));
   const timeout = new Promise(resolve => { timeoutId = setTimeout(resolve, hasCached ? CACHED_TIMEOUT_MS : NETWORK_TIMEOUT_MS, null); });
   try {
     const res = await Promise.race([network, timeout]);
     if (res) return res;
   } catch (e) { /* offline: fall through to cache */ } finally { clearTimeout(timeoutId); }
-  const cached = await cache.match(req, { ignoreSearch: true });
+  const cached = await cache.match(req, loose);
   if (cached) return cached;
   return network; // nothing cached: wait for the network (or surface its error)
 }
