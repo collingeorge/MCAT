@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.44-review-misses-2026-12-06';
+const ASSET_V = '?v=mcat-v3.45-update-notice-2026-12-06';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -3475,6 +3475,33 @@ if(typeof window.addEventListener==='function')window.addEventListener('pagehide
 // Offline cache on the deployed site only (keeps local development uncached; add ?sw to test it locally)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw'))) {
   navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is optional */ });
+}
+
+// New version notice (the user, 2026-12-06): an open tab keeps running the old code until it is reloaded, so the
+// deployed site checks every few minutes (and when the tab comes back into view) and offers a reload.
+const UPDATE_CHECK_MS = 5 * 60000;
+let updateShown = false;
+async function checkForUpdate() {
+  if (updateShown) return;
+  try {
+    const text = await (await fetch('sw.js?check=' + Date.now(), { cache: 'no-store' })).text();
+    const live = (text.match(/const CACHE = '([^']+)'/) || [])[1];
+    if (live && '?v=' + live !== ASSET_V) showUpdateNotice();
+  } catch (e) { /* offline: check again later */ }
+}
+function showUpdateNotice() {
+  if (updateShown || !document.body) return;
+  updateShown = true;
+  const el = document.createElement('div');
+  el.className = 'update-notice'; el.id = 'update-notice'; el.setAttribute('role', 'status');
+  el.innerHTML = '<span><b>New version ready.</b> Reload to get it (finish this card first).</span><button class="new-quiz-btn" data-click="reloadApp()">Reload now</button>';
+  document.body.appendChild(el);
+}
+function reloadApp() { location.reload(); }
+if (typeof location !== 'undefined' && location.protocol === 'https:' && typeof setInterval === 'function') {
+  setTimeout(checkForUpdate, 15000);
+  setInterval(checkForUpdate, UPDATE_CHECK_MS);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
 }
 
 function setMiniReviewAlternative(i,value) {
