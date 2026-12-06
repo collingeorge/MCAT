@@ -83,7 +83,29 @@
     if(quiet(key))return;
     clearTimeout(timer);timer=setTimeout(()=>sync().catch(()=>{}),SYNC_DELAY);
   }
-  function flush(){if(!client||!owner())return Promise.resolve();clearTimeout(timer);return sync().catch(()=>{});}
+  // flush: a save at the end of a session; a confirmation shows when it actually reached the cloud.
+  function flush(){if(!client||!owner())return Promise.resolve();clearTimeout(timer);const was=meta().dirty;return sync().catch(()=>{}).then(()=>{if(was&&user&&owner()===user.id&&!meta(user.id).dirty)toast('✓ Saved to the cloud · '+new Date().toLocaleTimeString(),true);});}
+  // A short confirmation at the bottom of the screen (the user, 2026-12-06: show that Sync now actually saved).
+  let toastTimer=null;
+  function toast(message,ok){
+    try{
+      if(typeof document==='undefined'||typeof document.createElement!=='function'||!document.body)return;
+      let el=document.getElementById('sync-toast');
+      if(!el){el=document.createElement('div');el.id='sync-toast';el.setAttribute('role','status');document.body.appendChild(el);}
+      el.className='sync-toast '+(ok?'ok':'bad');el.textContent=message;
+      clearTimeout(toastTimer);toastTimer=setTimeout(()=>{try{el.remove();}catch{}},ok?6000:12000);
+    }catch{}
+  }
+  // Sync now: saves, then asks the cloud for its revision, and says plainly whether this device's progress is there.
+  async function syncNow(){
+    if(!client||!user){toast('✗ Not signed in. Sign in to save to the cloud.',false);return;}
+    toast('Saving to the cloud…',true);
+    try{await sync();}catch{}
+    let ok=!choice&&owner()===user.id&&!meta(user.id).dirty;
+    if(ok){try{ok=(await remoteRevision())===meta(user.id).revision;}catch{ok=false;}}
+    if(ok){status('Saved to cloud · '+new Date().toLocaleTimeString());toast('✓ Synced. All your progress is saved to the cloud · '+new Date().toLocaleTimeString(),true);}
+    else toast('✗ Not saved to the cloud yet. '+(choice?'Choose which copy to keep below.':(notice&&!/^Saved|^Cloud connected/.test(notice)?notice:'Check your connection and tap Sync now again.')),false);
+  }
   async function remote() {
     const {data,error}=await client.from('mcat_progress').select('revision,payload,updated_at').eq('user_id',user.id).maybeSingle();
     if(error)throw Error('Cloud progress could not be read. Your device copy is unchanged.');
@@ -264,7 +286,7 @@
     const panel=document.getElementById('account-panel');if(!panel)return;
     const description=user?'Signed in as '+user.email:'Optional account · guest study remains available';
     panel.innerHTML='<p id="account-status" role="status"></p>'+(user&&breachNoticeShown()?'<p class="advice" id="account-breach" role="alert"><b>Your password appears in known data breaches.</b> Change it: sign out, choose <b>Forgot password?</b>, and set a new one you have not used elsewhere.</p>':'')+'<details id="account-details"><summary>Account & cloud progress</summary><p id="account-identity"></p>'+
-      (user?'<button class="micro-btn" data-click="McatAccount.sync()">Sync now</button> <button class="micro-btn" data-click="McatAccount.logout()">Sign out</button> <button class="micro-btn" data-click="McatAccount.logoutAndForget()">Sign out and remove from this device</button> <button class="micro-btn" data-click="showProgress()">My score report</button>':'<label>Email <input id="account-email" type="email" autocomplete="email"></label><label>Password <input id="account-password" type="password" autocomplete="current-password" minlength="12"></label><div class="btn-row"><button class="micro-btn" data-click="McatAccount.action(\'login\')">Sign in</button><button class="micro-btn" data-click="McatAccount.action(\'signup\')">Create account</button><button class="text-btn" data-click="McatAccount.action(\'reset\')">Forgot password?</button></div>')+
+      (user?'<button class="micro-btn" data-click="McatAccount.syncNow()">Sync now</button> <button class="micro-btn" data-click="McatAccount.logout()">Sign out</button> <button class="micro-btn" data-click="McatAccount.logoutAndForget()">Sign out and remove from this device</button> <button class="micro-btn" data-click="showProgress()">My score report</button>':'<label>Email <input id="account-email" type="email" autocomplete="email"></label><label>Password <input id="account-password" type="password" autocomplete="current-password" minlength="12"></label><div class="btn-row"><button class="micro-btn" data-click="McatAccount.action(\'login\')">Sign in</button><button class="micro-btn" data-click="McatAccount.action(\'signup\')">Create account</button><button class="text-btn" data-click="McatAccount.action(\'reset\')">Forgot password?</button></div>')+
       (recovering?'<label>New password <input id="account-new-password" type="password" autocomplete="new-password" minlength="12"></label><button class="micro-btn" data-click="McatAccount.action(\'password\')">Set new password</button>':'')+
       (choice?'<p>Copies are not automatically combined: doing so could duplicate scores and study counts. Restore the cloud copy, keep this account’s device copy, or explicitly copy the guest work on this browser.</p><button class="micro-btn" data-click="McatAccount.choose(\'cloud\')">Restore cloud progress'+(choice.empty?' (empty account)':'')+'</button> <button class="micro-btn" data-click="McatAccount.choose(\'device\')">Keep account device copy</button> <button class="micro-btn" data-click="McatAccount.choose(\'guest\')">Copy guest progress into my account</button>':'')+
       (user?'<details id="account-delete"><summary>Delete my account and cloud data</summary><p><b>This permanently deletes your account and all synced progress. It cannot be undone.</b> This device\u2019s copy of the account\u2019s progress is removed too. Copies on other devices stay there until you use <b>Sign out and remove from this device</b> on them before deleting, or clear that browser\u2019s site data. Guest progress on this browser is not affected.</p><label>Type <b>DELETE</b> to confirm <input id="account-delete-confirm" autocomplete="off" spellcheck="false"></label><button class="micro-btn danger" data-click="McatAccount.deleteAccount()">Delete my account and cloud data</button></details>':'')+
@@ -316,5 +338,5 @@
   function recovery(){recovering=true;render();}
   function clearBackup(){const id=owner();if(id)localStorage.removeItem('mcat_cloud_backup_'+id);}
   function open(){if(!goHome())return;document.getElementById('account-details').open=true;document.getElementById('account-panel').scrollIntoView({block:'center',behavior:'smooth'});}
-  window.McatAccount={storageKey:scope,changed,flush,init,action,sync,logout,logoutAndForget,deleteAccount,choose,snapshot,validate,clearBackup,open};
+  window.McatAccount={storageKey:scope,changed,flush,init,action,sync,syncNow,logout,logoutAndForget,deleteAccount,choose,snapshot,validate,clearBackup,open};
 })();
