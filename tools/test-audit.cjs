@@ -89,6 +89,8 @@ run(`(() => { const core = masteryCoreSet(BB_TEST_CARDS, 180, c => c.aamc), full
     if ((c.tier === 'rare' && !MASTERY_CORE_KEEP.has(c.method)) || GIVEAWAY_ONCE.has(c.id)) throw new Error('not core: ' + c.id); } }
   for (const k in full) if (Math.abs((got[k] || 0) - full[k] / 2) > 3) throw new Error('core mix ' + k + ' ' + got[k] + '/' + full[k]);
   return true; })()`);
+// B/B gap cards load with the flashcards, carry a giveaway, and are always in the core deck.
+assert.equal(run("buildCpt(), BB_GAP_CARDS.filter(c => CPTQ_BY_ID.get(c.id) === c && giveawayOf(c) && masteryInCore('bb', c)).length"), run('BB_GAP_CARDS.length'));
 // A missed card comes back MISS_GAP cards later until it is right; a right card never comes back.
 run(`(() => { const cards = BB_TEST_CARDS.slice(0, 8);
   Object.assign(quiz, { items: cards.map(c => makeView(c)), idx: 0, results: [], repeatMisses: true, adaptive: false, extras: 0, pending: null });
