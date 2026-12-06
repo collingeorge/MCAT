@@ -102,6 +102,15 @@ run(`(() => { const cards = BB_TEST_CARDS.slice(0, 8);
   pick(true); pick(true); pick(true); pick(true);
   if (quiz.items.length !== 10 || stillMissedResults().length !== 0) throw new Error('right on re-ask: done');
   return true; })()`);
+// Back shows the card before as answered (read-only); Skip moves on without scoring (2026-12-06).
+run(`(() => { beginQuiz(BB_TEST_CARDS.slice(0, 3), 'nav');
+  pick(quiz.items[0].ans); nextQ(); skipQ();
+  if (quiz.idx !== 2 || quiz.results.length !== 1) throw new Error('skip ' + quiz.idx);
+  prevQ(); prevQ();
+  if (quiz.idx !== 0 || !quiz.answered || quiz.results.length !== 1) throw new Error('back');
+  pick(1); if (quiz.results.length !== 1) throw new Error('answered card cannot be redone');
+  return true; })()`);
+assert.match(el('quiz-body').innerHTML, /Already answered/);
   // The score history uses the local calendar day.
   run("store.set(KEYS.evidence,{gen_chem:{passage:{c:40,t:50}},physics:{passage:{c:40,t:50}},biochemistry:{passage:{c:40,t:50}},organic_chem:{passage:{c:40,t:50}},biology:{passage:{c:40,t:50}},psych_soc:{passage:{c:40,t:50}},cars:{passage:{c:40,t:50}}});snapshotEstimate()");
   assert.equal(run('store.get(KEYS.scoreHistory,[]).at(-1).day'), run('localDay()'));
