@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.39-bb-gaps-2026-12-05';
+const ASSET_V = '?v=mcat-v3.40-back-skip-2026-12-06';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1285,8 +1285,10 @@ function stillMissedResults() {
   quiz.results.forEach(r => last.set(r.view.q.baseId || r.view.q.id, r.right));
   return missedResults().filter(r => last.get(r.view.q.baseId || r.view.q.id) === false);
 }
+// Retries the cards not yet right; when every miss was fixed in the session, all of them (the user asked for the button back).
 function retryMissed() {
-  const missed = stillMissedResults().map(r => lookupQ(r.view.q.baseId || r.view.q.id) || r.view.q);
+  const still = stillMissedResults();
+  const missed = (still.length ? still : missedResults()).map(r => lookupQ(r.view.q.baseId || r.view.q.id) || r.view.q);
   if (missed.length) beginQuiz(missed, 'Retry missed');
 }
 // questions: plain question objects, or {q, reason} items from the Smart Session
@@ -1424,6 +1426,7 @@ function renderQuizQuestion() {
     : view.reason === 'loop' ? `${REASONS.loop} (${view.loopStreak || 0} of ${LOOP_TARGET} correct in a row)`
     : view.reason ? REASONS[view.reason] : '';
   $('quiz-body').innerHTML = `
+    ${quizNavRow(view)}
     <div class="question-box">
       <div class="q-toolbar">
         <span class="q-tag">${esc(subjLabel(q))} · ${esc(KEY_LABEL[q.key] || q.s)}${q.aamc ? ` · AAMC ${esc(q.aamc)}` : ''}</span>
@@ -1441,6 +1444,7 @@ function renderQuizQuestion() {
     <div id="go-on" class="go-on">Tap an answer to go on</div>
     <div id="exp-area"></div>
     <div id="nxt-area"></div>`;
+  if (view.result) { showAnsweredView(view); return; }
   if ($('reveal-btn')) $('reveal-btn').focus({ preventScroll: true });
   startSpeedTimer();
   // In today's plan, every Practice Exam card opens its step-by-step lesson by itself.
@@ -1930,6 +1934,8 @@ function finishPick(chosen, other = null, answerMs = null) {
   const right = !timedOut && chosen === view.ans;
   const ms = answerMs ?? (Date.now() - quiz.qStart);
   quiz.results.push({ view, chosen: timedOut ? null : chosen, right, ms, timedOut, other });
+  view.result = quiz.results.at(-1);   // Back shows this card answered, read-only
+  const skipBtn = $('q-skip'); if (skipBtn) skipBtn.remove();
   recordAnswer(view.q, right);
   // Subject Mastery path: counts guided cards and remembers misses for tomorrow's review.
   if (typeof masteryNoteAnswer === 'function') { try { masteryNoteAnswer(view.q, right); } catch (e) { console.error('mastery', e); } }
@@ -2076,6 +2082,46 @@ function nextQ() {
   renderQuizQuestion();
   window.scrollTo(0, 0);
 }
+// Back and Skip (the user, 2026-12-06). Back shows the card before, as answered (read-only); Next goes forward again.
+// Skip moves on without answering: the card is not scored and stays unanswered, so a later session can still deal it.
+function quizNavRow(view) {
+  return `<div class="q-nav-row"><button class="micro-btn" id="q-back" data-click="prevQ()"${quiz.idx < 1 ? ' disabled' : ''}>◀ Back</button>${view.result ? '<span class="muted-note">Already answered</span>' : '<button class="micro-btn" id="q-skip" data-click="skipQ()">Skip ▶</button>'}</div>`;
+}
+function prevQ() {
+  if (quiz.idx < 1) return;
+  commitPending();
+  stopSpeedTimer();
+  quiz.idx--;
+  renderQuizQuestion();
+  window.scrollTo(0, 0);
+}
+function skipQ() {
+  if (quiz.answered) return;
+  stopSpeedTimer();
+  if (quiz.idx + 1 >= quiz.items.length) { endQuiz(); return; }
+  quiz.idx++;
+  renderQuizQuestion();
+  window.scrollTo(0, 0);
+}
+// A card already answered this session, shown again after Back: the pick, the answer and the explanation, nothing to redo.
+function showAnsweredView(view) {
+  const r = view.result;
+  quiz.answered = true;
+  if (!$('cb-0')) $('choices-area').innerHTML = choiceButtons(view.choices, 'pick', { view });
+  view.choices.forEach((_, i) => { const b = $('cb-' + i); if (!b) return; b.disabled = true; if (i === view.ans) b.classList.add('correct'); else if (i === r.chosen) b.classList.add('wrong'); });
+  if ($('hint-area')) $('hint-area').innerHTML = '';
+  $('exp-area').innerHTML = explanationBox(r.right, view.choices[view.ans], view.q.exp, '', '') + howBox(view.q, { static: true });
+  $('nxt-area').innerHTML = '';
+  $('go-on').innerHTML = `<button class="next-btn next-card-btn" id="next-card-btn" data-click="nextQ()">${quiz.idx + 1 >= quiz.items.length ? 'See results →' : 'Next card →'}</button>`;
+  paintGiveaway(view.q);
+}
+// "Review them": opens every missed card's explanation and method, then scrolls to the list.
+function reviewMissedList() {
+  const box = $('missed-list');
+  if (!box) return;
+  box.querySelectorAll('details').forEach(d => { d.open = true; });
+  if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 function endQuiz() {
   setTimeout(() => window.McatAccount?.flush?.(), 0);   // a finished section or session goes to the cloud now
   commitPending();
@@ -2113,9 +2159,10 @@ function showQuizResults() {
       ${quiz.cleared || quiz.loop.size ? `<div class="score-sub reinforce">Reinforced: <b>${quiz.cleared}</b> missed ${quiz.cleared === 1 ? 'fact' : 'facts'} drilled to ${LOOP_TARGET} correct in a row${quiz.loop.size ? ` · <b>${quiz.loop.size}</b> still shaky (they'll come back soon in review)` : ''}</div>` : ''}
     </div>
     ${missed.length ? `<div class="results-card retry-ask"><div class="section-label">You missed ${missed.length} of ${tot}</div>
-      ${still.length ? `<p>Go over the ${plural(still.length, 'card')} you have not got right yet?</p>
-      <div class="btn-row"><button class="new-quiz-btn" data-click="retryMissed()">Yes, retry ${plural(still.length, 'missed card')}</button>
-      <button class="new-quiz-btn secondary" data-click="goHome()">No, home</button></div>` : `<p>✓ You got each one right before the session ended.</p>`}</div>` : ''}
+      <p>${still.length ? `Go over the ${plural(still.length, 'card')} you have not got right yet?` : '✓ You got each one right before the session ended. Retry them once more?'}</p>
+      <div class="btn-row"><button class="new-quiz-btn" data-click="retryMissed()">Yes, retry ${plural(still.length || missed.length, 'missed card')}</button>
+      <button class="new-quiz-btn secondary" data-click="reviewMissedList()">Review them ↓</button>
+      <button class="new-quiz-btn secondary" data-click="goHome()">No, home</button></div></div>` : ''}
     <div class="results-card">
       <div class="section-label">This session by subject</div>
       ${Object.entries(bySubj).map(([s, v]) => barRow(s, v.c, v.t)).join('')}
@@ -2126,7 +2173,7 @@ function showQuizResults() {
     <div class="btn-row">
       <button class="new-quiz-btn secondary" data-click="goHome()">Home</button>
     </div>
-    <div class="results-card">
+    <div class="results-card" id="missed-list">
       <div class="section-label">Missed this session (${missed.length})</div>
       ${missed.length ? missed.map(r => reviewItem({
         stem: r.view.q.q, choices: r.view.choices, ans: r.view.ans, chosen: r.chosen, other: r.other, exp: r.view.q.exp, how: howBox(r.view.q, { static: true }),
@@ -3390,6 +3437,7 @@ document.addEventListener('keydown', e => {
     else if (choice !== undefined && !quiz.answered && choice < quiz.items[quiz.idx].choices.length) { e.preventDefault(); pick(choice); }
     else if ((k === 'enter' || k === ' ') && quiz.answered && e.target.tagName !== 'BUTTON') { e.preventDefault(); nextQ(); }
     else if (k === 'f') { e.preventDefault(); flagCurrent(); }
+    else if (k === 'arrowleft') { e.preventDefault(); prevQ(); }
     else if (quiz.answered && (k === 'g' || k === 'u' || k === 'k')) { e.preventDefault(); setConfidence({ g: 'guess', u: 'unsure', k: 'knew' }[k]); }
   } else if (activeScreen === 'screen-passage' && pq.views.length) {
     if (choice !== undefined && !pq.answered && pq.idx < pq.views.length && $('pc-0')) { e.preventDefault(); answerPassage(choice); }
