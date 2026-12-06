@@ -91,16 +91,17 @@ run(`(() => { const core = masteryCoreSet(BB_TEST_CARDS, 180, c => c.aamc), full
   return true; })()`);
 // B/B gap cards load with the flashcards, carry a giveaway, and are always in the core deck.
 assert.equal(run("buildCpt(), BB_GAP_CARDS.filter(c => CPTQ_BY_ID.get(c.id) === c && giveawayOf(c) && masteryInCore('bb', c)).length"), run('BB_GAP_CARDS.length'));
-// A missed card comes back MISS_GAP cards later until it is right; a right card never comes back.
+// A miss comes right back, then once more MISS_GAP cards later; both must be right (2026-12-06). A right card never
+// comes back.
 run(`(() => { const cards = BB_TEST_CARDS.slice(0, 8);
   Object.assign(quiz, { items: cards.map(c => makeView(c)), idx: 0, results: [], repeatMisses: true, adaptive: false, extras: 0, pending: null });
   const pick = right => { const v = quiz.items[quiz.idx]; quiz.results.push({ view: v, right, ms: 1000, chosen: 0 }); quiz.pending = { q: v.q, right, ms: 1000, chosen: 0, answer: 0, other: null }; commitPending(); quiz.idx++; };
-  pick(false); if (quiz.items.length !== 9 || quiz.items[1 + MISS_GAP].q.id !== cards[0].id) throw new Error('miss not re-queued ' + quiz.items.length);
-  pick(true); if (quiz.items.length !== 9) throw new Error('right card re-queued');
-  while (quiz.idx < 1 + MISS_GAP) pick(true);
-  pick(false); if (quiz.items.length !== 10) throw new Error('second miss not re-queued');
-  pick(true); pick(true); pick(true); pick(true);
-  if (quiz.items.length !== 10 || stillMissedResults().length !== 0) throw new Error('right on re-ask: done');
+  pick(false); if (quiz.items.length !== 10 || quiz.items[1].q.id !== cards[0].id || quiz.items[1].reason !== 'redo' || quiz.items[2 + MISS_GAP].q.id !== cards[0].id) throw new Error('miss not re-queued ' + quiz.items.length);
+  pick(true); if (quiz.items.length !== 10) throw new Error('right redo re-queued');
+  while (quiz.idx < 2 + MISS_GAP) pick(true);
+  pick(false); if (quiz.items.length !== 12 || quiz.items[7].reason !== 'redo' || quiz.items.filter(v => v.q.id === cards[0].id).length !== 5) throw new Error('second miss not re-queued ' + quiz.items.length);
+  while (quiz.idx < quiz.items.length) pick(true);
+  if (stillMissedResults().length !== 0) throw new Error('right on both tries: done');
   return true; })()`);
 // Back shows the card before as answered (read-only); Skip moves on without scoring (2026-12-06).
 run(`(() => { beginQuiz(BB_TEST_CARDS.slice(0, 3), 'nav');
