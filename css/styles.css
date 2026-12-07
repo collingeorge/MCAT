@@ -1066,3 +1066,41 @@ select,input,textarea{font-size:18px}
 .sync-toast { bottom: 96px; }
 .sync-toast.ok { border-color: var(--green); }
 .sync-toast.bad { border-color: var(--red); }
+
+/* Card pictures (2026-12-07): every B/B flashcard's drawing (cardPic in js/app.js). Drawn 360 units wide with
+   22-unit text, so text stays at 16 px or more even on a 375 px phone. */
+.card-pic { margin: 14px 0; padding: 10px 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.card-pic figcaption { font-size: 16px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.card-pic svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; overflow: visible; }
+.card-pic text { font-family: Arial, Helvetica, sans-serif; font-size: 22px; fill: var(--text); }
+.card-pic .pic-b { font-weight: 700; }
+.card-pic .pic-big { font-size: 38px; font-weight: 700; fill: var(--white); }
+.card-pic .pic-muted { fill: var(--muted); }
+.card-pic .pic-go { fill: var(--green); }
+.card-pic .pic-hot { fill: var(--red); }
+.card-pic .pic-curve, .card-pic .pic-curve2, .card-pic .pic-curve3 { fill: none; stroke-width: 3; stroke-linecap: round; }
+.card-pic .pic-curve { stroke: #8a949c; }
+.card-pic .pic-curve2 { stroke: var(--green); stroke-dasharray: 8 6; }
+.card-pic .pic-curve3 { stroke: var(--red); stroke-dasharray: 2 6; }
+.card-pic .pic-thin { stroke: var(--border-med); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.card-pic .pic-axis { stroke: var(--muted); stroke-width: 2; }
+.card-pic .pic-arrow, .card-pic .pic-arrow-go, .card-pic .pic-arrow-hot { stroke-width: 3; }
+.card-pic .pic-arrow { stroke: var(--muted); }
+.card-pic .pic-arrow-go { stroke: var(--green); }
+.card-pic .pic-arrow-hot { stroke: var(--red); }
+.card-pic .pic-head { fill: var(--muted); }
+.card-pic .pic-old { fill: #b9c1c6; }
+.card-pic .pic-new { fill: #d0632f; }
+.card-pic .pic-mem { fill: #e3d9b8; }
+.card-pic .pic-ion { fill: var(--sage); stroke: var(--green); stroke-width: 2; }
+.card-pic .pic-box { fill: var(--surface); stroke: var(--border-med); stroke-width: 1.5; }
+.card-pic .pic-box-go { fill: var(--sage); stroke: var(--green); stroke-width: 2; }
+.card-pic .pic-box-stop { fill: var(--red-fill); stroke: var(--red); stroke-width: 2; }
+.card-pic .pic-bar { fill: #b9c1c6; }
+.card-pic .pic-bar-hi { fill: var(--green); }
+.card-pic .pic-dot { fill: var(--surface); stroke: var(--border-med); stroke-width: 2; }
+.card-pic .pic-dot-hi { fill: var(--green); }
+.card-pic .pic-tone-pos { fill: #2f5fa8; }
+.card-pic .pic-tone-neg { fill: var(--red); }
+.card-pic .pic-tone-pol { fill: var(--green); }
+.card-pic .pic-tone-np { fill: #8a949c; }
