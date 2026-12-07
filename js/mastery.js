@@ -103,9 +103,13 @@ function masteryNormalize(raw) {
     .filter(([k, v]) => /^(cp|bb|ps|cars):(flashcards|guided)$/.test(k) && Number.isFinite(v) && v > 0));
   // Missed cards fixed in a review ({id: day}; the user, 2026-12-06): right on the first try in Retry missed, Review your
   // misses or This week's misses. A fixed card leaves the misses lists until it is missed again.
-  const fixed = Object.fromEntries(Object.entries(m.fixed && typeof m.fixed === 'object' && !Array.isArray(m.fixed) ? m.fixed : {})
+  const dayMap = v => Object.fromEntries(Object.entries(v && typeof v === 'object' && !Array.isArray(v) ? v : {})
     .filter(([id, d]) => /^[\w:.#-]{1,60}$/.test(id) && typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)));
-  return { goal, tests, days, passed, current, perDay, usedSets, rules, deckFrom, fixed };
+  const fixed = dayMap(m.fixed);
+  // Week-old cards (the user, 2026-12-07): the day a flashcard was first answered right ({id: day}), and the day its
+  // one week-later review was done ({id: day}).
+  const rightOn = dayMap(m.rightOn), weekDone = dayMap(m.weekDone);
+  return { goal, tests, days, passed, current, perDay, usedSets, rules, deckFrom, fixed, rightOn, weekDone };
 }
 // A test row's review fields (synced text reaches the page, so each is checked): setId, answers [{qid, chosen
 // (original choice index, null = not reached), right, ms, u: true when a backfilled answer is uncertain}], answered,
@@ -695,8 +699,8 @@ function masterySave(m) {
   const keepFrom = localDay(new Date(Date.now() - 86400000));   // yesterday too: a session can run past midnight
   const days = Object.fromEntries(Object.entries(m.days).sort().slice(-60).map(([d, r]) => [d, d >= keepFrom || !r || typeof r !== 'object' ? r : Object.fromEntries(Object.entries(r).filter(([k]) => !MASTERY_DAY_LISTS.includes(k)))]));
   const fixFrom = localDay(new Date(Date.now() - 30 * 86400000));
-  const fixed = Object.fromEntries(Object.entries(m.fixed || {}).filter(([, d]) => d >= fixFrom));
-  store.set(KEYS.subjectPath, { ...m, days, fixed });
+  const recent = v => Object.fromEntries(Object.entries(v || {}).filter(([, d]) => d >= fixFrom));
+  store.set(KEYS.subjectPath, { ...m, days, fixed: recent(m.fixed), rightOn: recent(m.rightOn), weekDone: recent(m.weekDone) });
 }
 // day: the day a session started (answers after midnight still count toward the day the session began).
 function masteryDayRow(m, subj, day = localDay()) {
@@ -737,6 +741,10 @@ function masteryNoteAnswer(q, right) {
   // new cards toward the 50.
   const first = !quiz.masteryCounted || !quiz.masteryCounted.has(id);
   if (quiz.masteryCounted) quiz.masteryCounted.add(id);
+  // Week-old cards (the user, 2026-12-07): a flashcard right on the first try comes back once a week later; its
+  // first answer in that review marks the review done, right or not (a miss joins the misses below).
+  if (first && right && quiz.mastery === 'flashcards' && !(m.rightOn && m.rightOn[id])) { m.rightOn = { ...(m.rightOn || {}), [id]: day }; changed = true; }
+  if (quiz.weekMode && quiz.fixSeen && !quiz.fixSeen.has(id)) { quiz.fixSeen.add(id); m.weekDone = { ...(m.weekDone || {}), [id]: day }; changed = true; }
   // Each card in a flashcard or Practice Exam session was picked for one of today's sub-topics.
   const topic = quiz.topicOf && quiz.topicOf[q.id];
   if (first && quiz.mastery === 'followup') { row.fixQ = (Number(row.fixQ) || 0) + 1; changed = true; }
@@ -748,7 +756,7 @@ function masteryNoteAnswer(q, right) {
   }
   const plan = masteryPlanNow(m), missStep = plan.steps.find(s => s.id === 'misses');
   if (missStep && missStep.ids.includes(id) && !(row.reviewed || []).includes(id)) { row.reviewed = [...(row.reviewed || []), id]; changed = true; }
-  if (!right && ['guided', 'flashcards', 'misses', 'followup', 'lessons'].includes(quiz.mastery)) { row.misses = [...new Set([...(row.misses || []), id])]; changed = true; }
+  if (!right && (quiz.weekMode || ['guided', 'flashcards', 'misses', 'followup', 'lessons'].includes(quiz.mastery))) { row.misses = [...new Set([...(row.misses || []), id])]; changed = true; }
   if (changed) masterySave(m);
 }
 // After the quiz: review its misses and weak categories with flashcards (kind 'flashcards') or guided Practice Exam
@@ -895,6 +903,19 @@ function startMissReview() {
   const list = masteryReviewCards(masteryPlanNow().subj).slice(0, MASTERY.reviewPerRun);
   if (!list.length) { masteryNotice('No misses left to review. Nice work.'); return; }
   beginQuiz(list, 'Review your misses', { adaptive: false, fixMode: true });
+}
+// Week-old cards (the user, 2026-12-07: "bring right cards back after a week"): a flashcard answered right on the first
+// try comes back once, 7 or more days later, in its own TODAY step (oldest first). Flashcard sets still never repeat.
+function masteryWeekCards(subj, m = masteryLoad(), now = Date.now()) {
+  if (typeof CPTQ === 'undefined') return [];
+  const due = localDay(new Date(now - 7 * 86400000)), cats = new Set(MASTERY.topics[subj] || []), on = m.rightOn || {}, done = m.weekDone || {};
+  return CPTQ.filter(q => on[q.id] && on[q.id] <= due && !done[q.id] && cats.has(masteryCategory(q))).sort((a, b) => on[a.id].localeCompare(on[b.id]) || a.id.localeCompare(b.id));
+}
+function startWeekReview() {
+  if (!bankReady('cpt')) { withBank('cpt', startWeekReview); return; }
+  const list = masteryWeekCards(masteryPlanNow().subj).slice(0, MASTERY.reviewPerRun);
+  if (!list.length) { masteryNotice('No week-old cards to review yet.'); return; }
+  beginQuiz(list, 'Week-old cards', { adaptive: false, weekMode: true });
 }
 // ── ⚑ Flagged cards (the user, 2026-11-29): see every card you flagged, copy the list to send it for a fix, or study them.
 function masteryFlagList() {
@@ -1463,13 +1484,16 @@ function masteryCard() {
   // Review your misses first (the user, 2026-12-06): cards missed before today, not fixed since. Hidden when none.
   const rv = plan.status === 'study' && typeof CPTQ !== 'undefined' && CPTQ.length ? masteryReviewCards(plan.subj).length : 0, rvN = Math.min(rv, MASTERY.reviewPerRun);
   const reviewStep = rv ? '<li class="today-step today-review"><span class="today-num" aria-hidden="true">↻</span><div class="today-body"><div class="today-title"><b>Review your misses</b> <span class="today-count">' + rv + ' left</span>' + mins(Math.ceil(rvN * 0.6)) + '</div><div class="today-detail">Cards you missed before today. Get one right on the first try and it leaves the list.</div>' + btn('Start (' + rvN + ')', 'startMissReview()') + '</div></li>' : '';
+  // Week-old cards (2026-12-07): right answers from a week ago, once more. Hidden when none.
+  const wo = plan.status === 'study' && typeof CPTQ !== 'undefined' && CPTQ.length ? masteryWeekCards(plan.subj).length : 0, woN = Math.min(wo, MASTERY.reviewPerRun);
+  const weekStep = wo ? '<li class="today-step today-review"><span class="today-num" aria-hidden="true">↻</span><div class="today-body"><div class="today-title"><b>Week-old cards</b> <span class="today-count">' + wo + ' left</span>' + mins(Math.ceil(woN * 0.6)) + '</div><div class="today-detail">Cards you got right a week ago, once more. Seeing them again after a gap makes them stick.</div>' + btn('Start (' + woN + ')', 'startWeekReview()') + '</div></li>' : '';
   let body = '';
   if (plan.status === 'diagnostic') {
     body = '<ol class="today-steps"><li class="today-step"><span class="today-num">1</span><div class="today-body"><div class="today-title"><b>' + name(plan.subj) + ' diagnostic</b>' + mins(plan.subj === 'cars' ? 90 : Math.round(MASTERY.diagSize * MASTERY.secondsPerItem / 60)) + '</div><div class="today-detail">One full timed section (' + secQ + ' questions). It finds your weak areas; study starts right after.' + why('First day on this section: just the diagnostic, a full AAMC section in the exam’s format. ' + (plan.subj === 'cars' ? '53 timed questions (9 passages, no single questions)' : MASTERY.diagSize + ' timed questions (10 passages plus single questions)') + ' across all of the section’s subjects and content categories, at exam pace, so every weak and strong area shows up. It scores you on 118–132 and shows your weak content categories; then today’s study starts right away.') + '</div>' + btn('Start diagnostic', "startMasteryTest('diagnostic')") + '</div></li></ol>';
   } else {
     let n = 0;
     // The 3 daily steps are numbered 1–3; the one-time diagnostic and the after-quiz follow-up are not.
-    body = '<ol class="today-steps">' + reviewStep + plan.steps.map(s => {
+    body = '<ol class="today-steps">' + reviewStep + weekStep + plan.steps.map(s => {
       // Once taken, the diagnostic leaves the list (the user, 2026-12-06); its retake is in Path settings.
       if (s.id === 'diagnostic' && !s.old) return '';
       const num = ['rules', 'flashcards', 'guided', 'test'].includes(s.id) ? String(++n) : '•';
