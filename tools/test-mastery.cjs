@@ -209,6 +209,19 @@ assert.deepEqual(norm({ deckFrom: { 'cp:flashcards': 5, 'cars:guided': 7, 'x:fla
 assert.deepEqual(norm({ deckFrom: [1] }).deckFrom, {}); assert.deepEqual(norm({}).deckFrom, {});
 // Fixed misses (2026-12-06): {id: day}; bad entries are dropped.
 assert.deepEqual(norm({ fixed: { 'bbt-a': '2026-12-06', '<x>': '2026-12-06', 'bbt-b': 'soon' } }).fixed, { 'bbt-a': '2026-12-06' }); assert.deepEqual(norm({}).fixed, {});
+// Week-old cards (2026-12-07): right-on and review days are {id: day}; bad entries are dropped.
+assert.deepEqual(norm({ rightOn: { 'bbt-a': '2026-12-01', 'bbt-b': 3 }, weekDone: ['x'] }).rightOn, { 'bbt-a': '2026-12-01' }); assert.deepEqual(norm({ weekDone: ['x'] }).weekDone, {});
+{
+  const day = n => new Date(Date.UTC(2026, 11, 7) - n * 86400000).toISOString().slice(0, 10);
+  const c4 = vm.createContext({ Object, Set, Date, MASTERY: { topics: { bb: ['1A', '1B'] } }, masteryCategory: q => q.aamc, localDay: d => d.toISOString().slice(0, 10), masteryLoad: () => ({}),
+    CPTQ: [{ id: 'b1', aamc: '1A' }, { id: 'b2', aamc: '1B' }, { id: 'b3', aamc: '1A' }, { id: 'b4', aamc: '1A' }, { id: 'c1', aamc: '4A' }] });
+  vm.runInContext(src.slice(src.indexOf('function masteryWeekCards'), src.indexOf('function startWeekReview')), c4);
+  const m = { rightOn: { b1: day(8), b2: day(7), b3: day(6), b4: day(9), c1: day(9) }, weekDone: { b4: day(1) } };
+  const got = JSON.parse(JSON.stringify(vm.runInContext('masteryWeekCards("bb", m, n)', Object.assign(c4, { m, n: Date.UTC(2026, 11, 7) })))).map(q => q.id);
+  assert.deepEqual(got, ['b1', 'b2'], 'right 7+ days ago, not yet reviewed, this section only, oldest first');
+}
+assert(src.includes("beginQuiz(list, 'Week-old cards', { adaptive: false, weekMode: true })") && src.includes("if (first && right && quiz.mastery === 'flashcards' && !(m.rightOn && m.rightOn[id]))")
+  && src.includes('reviewStep + weekStep +') && app.includes('weekMode: !!opts.weekMode') && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startWeekReview'"), 'week-old cards: recorded, reviewed once, shown on TODAY');
 assert(src.includes("studied = q => masteryStudiedSince(mem[q.baseId || q.id], from) || avoid.has(q.id)") && src.includes('function masteryResetDeck(s, kind)'), 'Another set and the deck count use the restart; card memory is kept');
 // CARS sets take whole passages (2026-11-29): each passage once, all its cards back to back in question order.
 {
