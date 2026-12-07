@@ -139,7 +139,7 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
 // drawing of a known kind, drawn by cardPic in js/app.js. A setup picture (q: true) never shows the answer.
 vm.runInContext(fs.readFileSync(root + '/data/bb-pics.js', 'utf8').replace(/^const /mg, 'var '), ctx);
 const PICS = ctx.BB_PICS;
-const picIds = CARDS.concat(ctx.BB_GAP_CARDS || []).map(c => c.id).sort();
+const picIds = [...CARDS, ...(ctx.BB_GAP_CARDS || [])].map(c => c.id).sort();
 assert.deepEqual(Object.keys(PICS).sort(), picIds, 'one picture per B/B card');
 const appSrc = fs.readFileSync(root + '/js/app.js', 'utf8');
 const PIC_END = "console.error('card picture', e); return ''; }\n}";
