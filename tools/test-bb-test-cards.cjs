@@ -141,7 +141,7 @@ vm.runInContext(fs.readFileSync(root + '/data/bb-pics.js', 'utf8').replace(/^con
 const PICS = ctx.BB_PICS;
 const picIds = [...CARDS, ...(ctx.BB_GAP_CARDS || [])].map(c => c.id).sort();
 assert.deepEqual(Object.keys(PICS).sort(), picIds, 'one picture per B/B card');
-const appSrc = fs.readFileSync(root + '/js/app.js', 'utf8');
+const appSrc = fs.readFileSync(root + '/js/app.js', 'utf8').replace(/\r\n/g, '\n');
 const PIC_END = "console.error('card picture', e); return ''; }\n}";
 const picSrc = appSrc.slice(appSrc.indexOf('// ── Card pictures'), appSrc.indexOf(PIC_END) + PIC_END.length);
 const pctx = vm.createContext({ BB_PICS: PICS, console, esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
