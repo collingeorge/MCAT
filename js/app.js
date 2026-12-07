@@ -1407,13 +1407,13 @@ function stemFigs(q) {
 // experiment, an ion and its direction, the data). About a dozen reusable kinds keep every picture the same look.
 // The drawings are 360 units wide with 22-unit text: on a 375 px phone the drawing is about 280 px wide, so text
 // still renders at 16 px or more.
-const PIC_W = 360, PIC_LH = 27;
 function picLines(s, max) {
   const out = []; let cur = '';
   String(s == null ? '' : s).split(/\s+/).filter(Boolean).forEach(w => { if (cur && (cur + ' ' + w).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
   if (cur) out.push(cur);
   return out;
 }
+const PIC_W = 360, PIC_LH = 27;
 // Wrapped text with its first baseline at (x, y): returns [svg, height used].
 function picText(x, y, s, cls = 'pic-t', anchor = 'start', max = 28) {
   const lines = picLines(s, max);
