@@ -283,10 +283,10 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.45-update-notice-2026-12-06';
-const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
+const ASSET_V = '?v=mcat-v3.46-card-pictures-2026-12-07';
+const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
-const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
+const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
 const bankDone = Object.create(null), bankLoading = Object.create(null);
 function bankReady(name) {
   if (bankDone[name]) return true;
@@ -1401,7 +1401,237 @@ function stemFigs(q) {
   const imgs = names.map((n, i) => structImg(n, names.length > 1 ? `Structure ${i + 1}` : 'Structure shown')).filter(Boolean);
   return imgs.length ? `<div class="struct-row">${imgs.map((im, i) => `<figure class="struct-fig">${im}${imgs.length > 1 ? `<figcaption>${i + 1}</figcaption>` : ''}</figure>`).join('')}</div>` : '';
 }
-// Structure choices show only the drawing until answered; then each is labeled with its name.
+// ── Card pictures (the user, 2026-12-07: "a picture says 1,000 words"): every B/B flashcard has a small drawing of
+// its idea (data/bb-pics.js, BB_PICS by card id). After answering, the full picture shows under the verdict; before
+// answering, a card marked q: true shows a setup version that never gives the answer away (the start of a DNA
+// experiment, an ion and its direction, the data). About a dozen reusable kinds keep every picture the same look.
+// The drawings are 360 units wide with 22-unit text: on a 375 px phone the drawing is about 280 px wide, so text
+// still renders at 16 px or more.
+const PIC_W = 360, PIC_LH = 27;
+function picLines(s, max) {
+  const out = []; let cur = '';
+  String(s == null ? '' : s).split(/\s+/).filter(Boolean).forEach(w => { if (cur && (cur + ' ' + w).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
+  if (cur) out.push(cur);
+  return out;
+}
+// Wrapped text with its first baseline at (x, y): returns [svg, height used].
+function picText(x, y, s, cls = 'pic-t', anchor = 'start', max = 28) {
+  const lines = picLines(s, max);
+  if (!lines.length) return ['', 0];
+  return [`<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? PIC_LH : 0}">${esc(l)}</tspan>`).join('')}</text>`, lines.length * PIC_LH];
+}
+// A legend row: a short line sample, then wrapped text. Returns [svg, height used].
+function picKey(y, cls, label) {
+  const [t, h] = picText(52, y + 20, label, 'pic-t', 'start', 24);
+  return [`<line class="${cls}" x1="10" y1="${y + 13}" x2="44" y2="${y + 13}"/>` + t, Math.max(PIC_LH, h) + 6];
+}
+// Arrowheads: one marker per drawing, with an id unique on the page.
+let picSeq = 0, picHead = 'pic-head-0';
+const picArrow = (x1, y1, x2, y2, cls = 'pic-arrow') => `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${picHead})"/>`;
+const picDefs = () => `<defs><marker id="${picHead}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="pic-head" d="M1 1L9 5L1 9z"/></marker></defs>`;
+const PIC_KINDS = {
+  // Energy hill: start, finish, the uncatalyzed hump and (cat) the lower catalyzed hump; dg marks ΔG.
+  hill(p) {
+    const up = p.end === 'up', S = up ? 150 : 110, F = up ? 110 : 150, lab = p.lab || ['Start', 'Finish'];
+    let s = `<path class="pic-curve" d="M10 ${S} L70 ${S} C110 ${S} 125 28 160 28 C195 28 210 ${F} 250 ${F} L290 ${F}"/>`;
+    if (p.cat !== false) s += `<path class="pic-curve2" d="M70 ${S} C110 ${S} 128 ${up ? 78 : 72} 160 ${up ? 78 : 72} C192 ${up ? 78 : 72} 210 ${F} 250 ${F}"/>`;
+    if (p.dg !== false) s += `<line class="pic-thin" x1="292" y1="${S}" x2="324" y2="${S}"/>` + picArrow(312, S + (up ? -4 : 4), 312, F + (up ? 6 : -6), 'pic-arrow-hot') + `<text class="pic-b pic-hot" x="350" y="${(S + F) / 2 + 8}" text-anchor="end">ΔG</text>`;
+    s += `<text class="pic-b" x="10" y="${S + 28}">${esc(lab[0])}</text><text class="pic-b" x="290" y="${F + 28}" text-anchor="end">${esc(lab[1])}</text>`;
+    let y = 196;
+    const [k1, h1] = picKey(y, 'pic-curve', p.a || 'No enzyme: tall hill'); s += k1; y += h1;
+    if (p.cat !== false) { const [k2, h2] = picKey(y, 'pic-curve2', p.b || 'Enzyme: lower hill'); s += k2; y += h2; }
+    return [s, y + 6];
+  },
+  // Semiconservative replication: start medium (from: 'L' light or 'H' heavy), then rounds in the other medium.
+  // m: [light, hybrid, heavy] masses; labs: [light name, heavy name]. Setup shows only the start.
+  strands(p, setup) {
+    const m = p.m || ['', '', ''], labs = p.labs || ['14N', '15N'], fromL = p.from !== 'H', rounds = setup ? 0 : (p.rounds || 2);
+    const mass = g => { const nNew = g.filter(x => x === 'n').length; const heavy = fromL ? nNew : 2 - nNew; return m[heavy] || ''; };
+    let rows = [[['o', 'o']]];
+    for (let r = 0; r < rounds; r++) rows.push(rows[r].flatMap(g => g.map(st => [st, 'n'])));
+    let s = '', y = 10;
+    rows.forEach((row, ri) => {
+      s += `<text class="pic-b" x="10" y="${y + 18}">${ri ? 'Round ' + ri : 'Start'}</text>`;
+      const w = 60, gap = 20, total = row.length * w + (row.length - 1) * gap, x0 = Math.round((PIC_W - total) / 2);
+      row.forEach((g, i) => {
+        const x = x0 + i * (w + gap);
+        g.forEach((st, k) => { s += `<rect class="${st === 'o' ? 'pic-old' : 'pic-new'}" x="${x}" y="${y + 30 + k * 13}" width="${w}" height="9" rx="2"/>`; });
+        s += `<text class="pic-t" x="${x + w / 2}" y="${y + 78}" text-anchor="middle">${esc(mass(g))}</text>`;
+      });
+      y += 92;
+    });
+    const oldName = fromL ? labs[0] : labs[1], newName = fromL ? labs[1] : labs[0];
+    s += `<rect class="pic-old" x="10" y="${y + 4}" width="26" height="9" rx="2"/><text class="pic-t" x="44" y="${y + 16}">old (${esc(oldName)})</text>`;
+    s += `<rect class="pic-new" x="190" y="${y + 4}" width="26" height="9" rx="2"/><text class="pic-t" x="224" y="${y + 16}">new (${esc(newName)})</text>`;
+    y += 26;
+    if (setup) { const [t, h] = picText(10, y + 24, `Then ${p.rounds || 2} rounds in ${newName}. Draw them.`); s += t; y += h + 4; }
+    return [s, y + 10];
+  },
+  // Ions crossing a membrane: ions [[label, 'in'|'out'], ...]; res: what happens (answer side only).
+  // thru: the molecule crosses the bilayer itself, so the membrane has no channel gaps.
+  ion(p, setup) {
+    const ions = p.ions || [[p.ion || '+', p.dir || 'in']], n = ions.length;
+    let s = `<text class="pic-b" x="10" y="22">Outside</text>`;
+    const xs = ions.map((_, i) => Math.round(PIC_W * (i + 1) / (n + 1)));
+    let last = 10;
+    if (!p.thru) xs.forEach(x => { s += `<rect class="pic-mem" x="${last}" y="100" width="${x - 16 - last}" height="26"/>`; last = x + 16; });
+    s += `<rect class="pic-mem" x="${last}" y="100" width="${350 - last}" height="26"/>`;
+    ions.forEach(([lab, dir], i) => {
+      const x = xs[i], inward = dir !== 'out', cy = inward ? 52 : 176;
+      s += `<circle class="pic-ion" cx="${x}" cy="${cy}" r="30"/><text class="pic-b" x="${x}" y="${cy + 8}" text-anchor="middle">${esc(lab)}</text>`;
+      s += inward ? picArrow(x, 86, x, 150, 'pic-arrow-go') : picArrow(x, 142, x, 78, 'pic-arrow-go');
+    });
+    s += `<text class="pic-b" x="10" y="226">Inside</text>`;
+    let y = 226;
+    if (!setup && p.res) { const [t, h] = picText(10, y + 34, p.res, 'pic-b pic-go'); s += t; y += 10 + h; }
+    if (!setup && p.note) { const [t, h] = picText(10, y + 34, p.note); s += t; y += 10 + h; }
+    return [s, y + 14];
+  },
+  // A chain of steps, top to bottom: steps; block: index of a blocked step; out: the result (answer side only).
+  flow(p, setup) {
+    const steps = (p.steps || []).slice(), out = setup ? null : p.out;
+    if (out) steps.push(out);
+    let s = '', y = 6;
+    steps.forEach((st, i) => {
+      const isOut = out && i === steps.length - 1, blocked = p.block === i, lines = picLines((blocked ? '✕ ' : '') + st, 24), h = 18 + lines.length * PIC_LH;
+      s += `<rect class="${isOut ? 'pic-box-go' : blocked ? 'pic-box-stop' : 'pic-box'}" x="14" y="${y}" width="332" height="${h}" rx="6"/>`;
+      s += picText(180, y + 31, (blocked ? '✕ ' : '') + st, isOut || blocked ? 'pic-b' : 'pic-t', 'middle', 24)[0];
+      y += h;
+      if (i < steps.length - 1) { s += picArrow(180, y + 2, 180, y + 24); y += 28; }
+    });
+    return [s, y + 6];
+  },
+  // Up / down / same for a list of things: t title; rows [[name, 'up'|'down'|'same'], ...]. Setup shows "?".
+  levels(p, setup) {
+    let s = '', y = 0;
+    if (p.t) { const [t, h] = picText(10, 26, p.t, 'pic-b'); s += t; y = h + 10; }
+    (p.rows || []).forEach(([name, dir]) => {
+      const sym = setup ? '?' : dir === 'up' ? '▲ up' : dir === 'down' ? '▼ down' : '= same';
+      const cls = setup ? 'pic-b' : dir === 'up' ? 'pic-b pic-go' : dir === 'down' ? 'pic-b pic-hot' : 'pic-b pic-muted';
+      const [t, h] = picText(10, y + 28, name, 'pic-t', 'start', 18), rowH = h + 16;
+      s += t + `<text class="${cls}" x="350" y="${y + 28}" text-anchor="end">${sym}</text><line class="pic-thin" x1="10" y1="${y + rowH}" x2="350" y2="${y + rowH}"/>`;
+      y += rowH;
+    });
+    if (!setup && p.note) { const [t, h] = picText(10, y + 30, p.note); s += t; y += h + 10; }
+    return [s, y + 8];
+  },
+  // Bar chart: bars [[label, value], ...]; y axis title; hi: index of the bar that matters.
+  bars(p) {
+    const bars = p.bars || [], max = Math.max(1, ...bars.map(b => +b[1] || 0)), n = bars.length, top = 58, base = 190;
+    let s = `<line class="pic-thin" x1="10" y1="${base}" x2="350" y2="${base}"/>` + (p.y ? `<text class="pic-t pic-muted" x="10" y="22">${esc(p.y)}</text>` : '');
+    const w = Math.min(60, Math.floor(340 / n) - 18);
+    let low = base;
+    bars.forEach(([lab, v], i) => {
+      const cx = 10 + (340 / n) * (i + 0.5), h = Math.round((base - top) * (+v || 0) / max);
+      s += `<rect class="${p.hi === i ? 'pic-bar-hi' : 'pic-bar'}" x="${cx - w / 2}" y="${base - h}" width="${w}" height="${h}"/><text class="pic-t" x="${cx}" y="${base - h - 8}" text-anchor="middle">${esc(v)}</text>`;
+      const [t, hh] = picText(cx, base + 26, lab, p.hi === i ? 'pic-b' : 'pic-t', 'middle', Math.max(5, Math.floor(340 / n / 12)));
+      s += t; low = Math.max(low, base + hh);
+    });
+    let y = low + 8;
+    if (p.note) { const [t, h] = picText(10, y + 28, p.note); s += t; y += h + 10; }
+    return [s, y + 6];
+  },
+  // Curves on x/y axes: lines [[shape, label], ...]; shapes: mm (saturation), mmK (higher Km), mmV (lower Vmax),
+  // sig, sigR, sigL (S-shaped, right or left shift), growth (lag, log, stationary, death), decay, lin, flat.
+  curve(p) {
+    const X0 = 40, X1 = 340, Y0 = 180, Y1 = 46, W = X1 - X0, H = Y0 - Y1;
+    const f = { mm: t => t / (0.15 + t), mmK: t => t / (0.45 + t), mmV: t => 0.55 * t / (0.15 + t), sig: t => 1 / (1 + Math.exp(-12 * (t - 0.4))), sigR: t => 1 / (1 + Math.exp(-12 * (t - 0.6))), sigL: t => 1 / (1 + Math.exp(-12 * (t - 0.25))),
+      growth: t => t < 0.15 ? 0.05 : t < 0.55 ? 0.05 + 0.85 * (t - 0.15) / 0.4 : t < 0.8 ? 0.9 : 0.9 - (t - 0.8) * 2, decay: t => Math.pow(0.5, t * 4), lin: t => 0.9 * t, flat: () => 0.5 };
+    const norm = { mm: 1.15, mmK: 1.45, mmV: 1.15 };   // saturation curves reach their top (Vmax) at the right edge
+    let s = `<line class="pic-axis" x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}"/><line class="pic-axis" x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1 - 10}"/>`;
+    s += `<text class="pic-t pic-muted" x="${X1}" y="${Y0 + 28}" text-anchor="end">${esc(p.x || '')}</text><text class="pic-t pic-muted" x="10" y="22">${esc(p.y || '')}</text>`;
+    const cls = ['pic-curve', 'pic-curve2', 'pic-curve3'];
+    let y = Y0 + 40;
+    (p.lines || []).forEach(([shape, lab], i) => {
+      const fn = f[shape] || f.lin, k = norm[shape] || 1;
+      const pts = Array.from({ length: 41 }, (_, j) => { const t = j / 40; return `${(X0 + t * W).toFixed(1)},${(Y0 - Math.max(0, Math.min(1, fn(t) * k)) * H).toFixed(1)}`; });
+      s += `<polyline class="${cls[i % 3]}" points="${pts.join(' ')}"/>`;
+      if (lab) { const [kk, h] = picKey(y, cls[i % 3], lab); s += kk; y += h; }
+    });
+    if (p.note) { const [t, h] = picText(10, y + 24, p.note); s += t; y += h + 6; }
+    return [s, y + 6];
+  },
+  // n dots, hi of them colored: a probability or a fraction you can see. t caption.
+  tally(p, setup) {
+    const n = Math.min(64, p.n || 4), cols = p.cols || Math.min(8, n), hi = setup ? 0 : (p.hi || 0);
+    let s = '', y = 6;
+    for (let i = 0; i < n; i++) { const r = Math.floor(i / cols), c = i % cols; s += `<circle class="${i < hi ? 'pic-dot-hi' : 'pic-dot'}" cx="${30 + c * 40}" cy="${y + 18 + r * 40}" r="14"/>`; }
+    y += Math.ceil(n / cols) * 40 + 6;
+    if (!setup && p.t) { const [t, h] = picText(10, y + 22, p.t, 'pic-b'); s += t; y += h; }
+    return [s, y + 10];
+  },
+  // Punnett square: a (one parent's gametes, top), b (other parent's, side); hi: [cell indexes, row by row]; t caption.
+  punnett(p, setup) {
+    const a = p.a || [], b = p.b || [], cw = 100, ch = 50, x0 = 100, y0 = 62;
+    let s = `<text class="pic-t pic-muted" x="10" y="22">${esc(p.la || '')}</text>`;
+    a.forEach((g, i) => { s += `<text class="pic-b" x="${x0 + i * cw + cw / 2}" y="${y0 - 10}" text-anchor="middle">${esc(g)}</text>`; });
+    b.forEach((g, r) => {
+      s += `<text class="pic-b" x="${x0 - 12}" y="${y0 + r * ch + 33}" text-anchor="end">${esc(g)}</text>`;
+      a.forEach((g2, c) => { const k = r * a.length + c, on = !setup && (p.hi || []).includes(k);
+        s += `<rect class="${on ? 'pic-box-go' : 'pic-box'}" x="${x0 + c * cw}" y="${y0 + r * ch}" width="${cw}" height="${ch}"/><text class="${on ? 'pic-b' : 'pic-t'}" x="${x0 + c * cw + cw / 2}" y="${y0 + r * ch + 33}" text-anchor="middle">${setup ? '' : esc((p.cells && p.cells[k]) || (g2 === 'Y' ? g + g2 : g2 + g))}</text>`; });
+    });
+    let y = y0 + b.length * ch + 8;
+    if (!setup && p.t) { const [t, h] = picText(10, y + 24, p.t, 'pic-b'); s += t; y += h + 6; }
+    return [s, y + 8];
+  },
+  // mRNA read in threes: seq split on spaces into codons; aa: what each codon makes.
+  codon(p) {
+    const cods = String(p.seq || '').split(/\s+/).filter(Boolean).slice(0, 4), aa = p.aa || [], w = 78, gap = 6, x0 = Math.round((PIC_W - (cods.length * w + (cods.length - 1) * gap)) / 2);
+    let s = '';
+    cods.forEach((c, i) => { const x = x0 + i * (w + gap);
+      s += `<rect class="pic-box" x="${x}" y="10" width="${w}" height="42" rx="6"/><text class="pic-b" x="${x + w / 2}" y="39" text-anchor="middle">${esc(c)}</text>`;
+      s += picArrow(x + w / 2, 56, x + w / 2, 82) + `<text class="pic-t pic-go" x="${x + w / 2}" y="110" text-anchor="middle">${esc(aa[i] || '')}</text>`; });
+    let y = 118;
+    if (p.note) { const [t, h] = picText(10, y + 24, p.note); s += t; y += h + 4; }
+    return [s, y + 8];
+  },
+  // Has / lacks: t title; yes [things it has or does]; no [things it lacks or never does].
+  check(p) {
+    let s = '', y = 0;
+    if (p.t) { const [t, h] = picText(10, 26, p.t, 'pic-b'); s += t; y = h + 10; }
+    (p.yes || []).forEach(x => { const [t, h] = picText(44, y + 26, x, 'pic-t', 'start', 25); s += `<text class="pic-b pic-go" x="14" y="${y + 26}">✓</text>` + t; y += h + 8; });
+    (p.no || []).forEach(x => { const [t, h] = picText(44, y + 26, x, 'pic-t', 'start', 25); s += `<text class="pic-b pic-hot" x="14" y="${y + 26}">✗</text>` + t; y += h + 8; });
+    if (p.note) { const [t, h] = picText(10, y + 30, p.note); s += t; y += h + 10; }
+    return [s, y + 8];
+  },
+  // One thing with a colored badge: big name, sub (formula or detail), tag text, tone pos | neg | pol | np.
+  label(p) {
+    const tone = { pos: 'pic-tone-pos', neg: 'pic-tone-neg', pol: 'pic-tone-pol', np: 'pic-tone-np' }[p.tone] || 'pic-tone-pol';
+    const sym = { pos: '+', neg: '–', pol: 'δ', np: '○' }[p.tone] || '•';
+    let s = `<circle class="${tone}" cx="44" cy="46" r="34"/><text class="pic-big" x="44" y="59" text-anchor="middle">${sym}</text>`;
+    const [bt, bh] = picText(94, 36, p.big || '', 'pic-b', 'start', 19);
+    const [st, sh] = p.sub ? picText(94, 36 + bh + 2, p.sub, 'pic-t pic-muted', 'start', 21) : ['', 0];
+    s += bt + st;
+    let y = Math.max(92, 36 + bh + sh);
+    if (p.tag) { const [t, h] = picText(10, y + 28, p.tag, 'pic-b'); s += t; y += h + 6; }
+    if (p.note) { const [t, h] = picText(10, y + 28, p.note); s += t; y += h + 6; }
+    return [s, y + 12];
+  },
+  // Two set-ups side by side that differ in one thing: a [title, detail], b [title, detail]; diff caption.
+  // Box height fits the longer side, so a wrapped title never runs into its detail.
+  pair(p) {
+    const sides = [p.a || [], p.b || []].map(([t, d]) => ({ t: picLines(t, 11).length, d: picLines(d, 13).length }));
+    const boxH = Math.max(...sides.map(n => 18 + n.t * PIC_LH + 8 + n.d * PIC_LH));
+    let s = '';
+    [p.a || [], p.b || []].forEach(([t, d], i) => { const x = i ? 184 : 8, hi = i === (p.hi == null ? 0 : p.hi);
+      s += `<rect class="${hi ? 'pic-box-go' : 'pic-box'}" x="${x}" y="6" width="168" height="${boxH}" rx="8"/>` + picText(x + 84, 34, t, 'pic-b', 'middle', 11)[0] + picText(x + 84, 34 + sides[i].t * PIC_LH + 8, d, 'pic-t', 'middle', 13)[0]; });
+    let y = boxH + 10;
+    if (p.diff) { const [t, h] = picText(10, y + 28, p.diff, 'pic-b'); s += t; y += h + 6; }
+    return [s, y + 10];
+  },
+};
+// Picture for a card: side 'q' (before answering; only cards marked q: true) or 'a' (after).
+function cardPic(q, side) {
+  const p = typeof BB_PICS !== 'undefined' && q ? BB_PICS[q.baseId || q.id] : null;
+  if (!p || !PIC_KINDS[p.k] || (side === 'q' && !p.q)) return '';
+  try {
+    picHead = 'pic-head-' + (++picSeq);
+    const [body, h] = PIC_KINDS[p.k](p, side === 'q');
+    const cap = side === 'q' ? 'Picture the setup' : 'Picture it';
+    return `<figure class="card-pic card-pic-${side === 'q' ? 'q' : 'a'}"><figcaption>${cap}</figcaption><svg viewBox="0 0 ${PIC_W} ${Math.ceil(h)}" aria-hidden="true">${picDefs()}${body}</svg></figure>`;
+  } catch (e) { console.error('card picture', e); return ''; }
+}
+; then each is labeled with its name.
 function structChoice(view, i) { return view && view.figs ? structImg(view.figs[i], 'Structure ' + LETTERS[i]) : ''; }
 function choiceButtons(choices, onclick, opts = {}) {
   return choices.map((c, i) => { const fig = structChoice(opts.view, i); return `
@@ -1439,6 +1669,7 @@ function renderQuizQuestion() {
       <div class="question-text">${fmt(q.q)}</div>
       ${stemFigs(q)}
       ${q.chart ? figureHtml(q.chart) : ''}
+      ${cardPic(q, 'q')}
     </div>
     ${howOf(q) ? `<div id="hint-area">${hintArea(view)}</div>` : ''}
     <div class="choices" id="choices-area" role="group" aria-label="Answer choices">${choicesOrPrompt(view)}</div>
@@ -1954,7 +2185,7 @@ function finishPick(chosen, other = null, answerMs = null) {
   $('qm-score').textContent = `✓ ${quiz.results.filter(r => r.right).length}/${quiz.results.length}`;
   $('exp-area').innerHTML = giveawayBox(view.q) + finalTwoFeedback(view, chosen, other) + explanationBox(right, view.choices[view.ans], view.q.exp, issueUrl(`Recall · ${view.q.s}`, view.q.q),
     timedOut ? `Time ran out (${Math.round((quiz.speed || SPEED_SECONDS * 1000) / 1000)} seconds). A fact you know well should come back faster: this one is now due for review.`
-      : confusion ? `You chose <b>${fmt(view.choices[chosen])}</b>. ${fmt(meaningOf(confusion))}` : '') + (isLessonCard(view.q)
+      : confusion ? `You chose <b>${fmt(view.choices[chosen])}</b>. ${fmt(meaningOf(confusion))}` : '') + cardPic(view.q, 'a') + (isLessonCard(view.q)
       ? `<div id="lesson-slot">${right ? '<button class="micro-btn how-btn" id="show-how-btn" data-click="showLesson()">💡 Show me how</button>' : lessonBox(view.q, { mode: 'recall', view, prefix: 'cb', figure: view.q.chart || null })}</div>`
       : howBox(view.q, { ctx: { mode: 'recall', view, prefix: 'cb', figure: view.q.chart || null } }));
   if (isLessonCard(view.q) && right) stepper = null;
@@ -2120,7 +2351,7 @@ function showAnsweredView(view) {
   if (!$('cb-0')) $('choices-area').innerHTML = choiceButtons(view.choices, 'pick', { view });
   view.choices.forEach((_, i) => { const b = $('cb-' + i); if (!b) return; b.disabled = true; if (i === view.ans) b.classList.add('correct'); else if (i === r.chosen) b.classList.add('wrong'); });
   if ($('hint-area')) $('hint-area').innerHTML = '';
-  $('exp-area').innerHTML = explanationBox(r.right, view.choices[view.ans], view.q.exp, '', '') + howBox(view.q, { static: true });
+  $('exp-area').innerHTML = explanationBox(r.right, view.choices[view.ans], view.q.exp, '', '') + cardPic(view.q, 'a') + howBox(view.q, { static: true });
   $('nxt-area').innerHTML = '';
   $('go-on').innerHTML = `<button class="next-btn next-card-btn" id="next-card-btn" data-click="nextQ()">${quiz.idx + 1 >= quiz.items.length ? 'See results →' : 'Next card →'}</button>`;
   paintGiveaway(view.q);
