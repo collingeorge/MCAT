@@ -135,4 +135,23 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
     assert(c.tell && c.tell.spot.split(/\s+/).length <= 10 && c.tell.why.split(/\s+/).length <= 22 && MOVES.includes(c.tell.move), w + 'tell');
   }
 }
-console.log('B/B Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');
+// Card pictures (data/bb-pics.js, 2026-12-07: "a picture says 1,000 words"): every B/B card, gap cards too, has one
+// drawing of a known kind, drawn by cardPic in js/app.js. A setup picture (q: true) never shows the answer.
+vm.runInContext(fs.readFileSync(root + '/data/bb-pics.js', 'utf8').replace(/^const /mg, 'var '), ctx);
+const PICS = ctx.BB_PICS;
+const picIds = CARDS.concat(ctx.BB_GAP_CARDS || []).map(c => c.id).sort();
+assert.deepEqual(Object.keys(PICS).sort(), picIds, 'one picture per B/B card');
+const appSrc = fs.readFileSync(root + '/js/app.js', 'utf8');
+const PIC_END = "console.error('card picture', e); return ''; }\n}";
+const picSrc = appSrc.slice(appSrc.indexOf('// ── Card pictures'), appSrc.indexOf(PIC_END) + PIC_END.length);
+const pctx = vm.createContext({ BB_PICS: PICS, console, esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
+vm.runInContext(picSrc.replace(/^const /mg, 'var ').replace(/^let /mg, 'var ') + '\nthis.cardPic = cardPic; this.PIC_KINDS = PIC_KINDS;', pctx);
+for (const [id, p] of Object.entries(PICS)) {
+  assert(pctx.PIC_KINDS[p.k], id + ': picture kind ' + p.k);
+  const a = pctx.cardPic({ id }, 'a');
+  assert(a.startsWith('<figure class="card-pic card-pic-a">') && !/NaN|undefined/.test(a), id + ': answer picture draws');
+  const q = pctx.cardPic({ id }, 'q');
+  assert.equal(!!q, !!p.q, id + ': setup picture only when marked q');
+  if (q) for (const secret of [p.res, p.out, p.note].filter(Boolean)) assert(!q.includes(pctx.esc(secret)), id + ': setup picture hides the answer');
+}
+console.log('B/B Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods, ' + Object.keys(PICS).length + ' pictures');
