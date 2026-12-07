@@ -1631,7 +1631,7 @@ function cardPic(q, side) {
     return `<figure class="card-pic card-pic-${side === 'q' ? 'q' : 'a'}"><figcaption>${cap}</figcaption><svg viewBox="0 0 ${PIC_W} ${Math.ceil(h)}" aria-hidden="true">${picDefs()}${body}</svg></figure>`;
   } catch (e) { console.error('card picture', e); return ''; }
 }
-; then each is labeled with its name.
+// Structure choices show only the drawing until answered; then each is labeled with its name.
 function structChoice(view, i) { return view && view.figs ? structImg(view.figs[i], 'Structure ' + LETTERS[i]) : ''; }
 function choiceButtons(choices, onclick, opts = {}) {
   return choices.map((c, i) => { const fig = structChoice(opts.view, i); return `
