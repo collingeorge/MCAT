@@ -101,6 +101,16 @@
     if(!client||!user){toast('✗ Not signed in. Sign in to save to the cloud.',false);return;}
     toast('Saving to the cloud…',true);
     try{await sync();}catch{}
+    // Sync now saves what this browser shows (the user, 2026-12-07: "it just saves whatever is done in the current
+    // browser as it's signed in"): when the cloud copy differs, this browser's copy replaces it, with no question.
+    if(choice&&!busy){
+      try{
+        const id=user.id,was=owner(),payload=validate(snapshot(was===id?id:null),SEND_LIMIT);
+        apply(payload,id);write(PREFIX+id,{revision:choice.revision,dirty:true,change:1});write(OWNER,id);choice=null;
+        await sync();
+        if(was!==id){location.reload();return;}
+      }catch(e){status(e instanceof TooLargeError?e.message:'Could not save this browser\'s copy. Try Sync now again.');}
+    }
     let ok=!choice&&owner()===user.id&&!meta(user.id).dirty;
     if(ok){try{ok=(await remoteRevision())===meta(user.id).revision;}catch{ok=false;}}
     if(ok){status('Saved to cloud · '+new Date().toLocaleTimeString());toast('✓ Synced. All your progress is saved to the cloud · '+new Date().toLocaleTimeString(),true);}
@@ -288,7 +298,7 @@
     panel.innerHTML='<p id="account-status" role="status"></p>'+(user&&breachNoticeShown()?'<p class="advice" id="account-breach" role="alert"><b>Your password appears in known data breaches.</b> Change it: sign out, choose <b>Forgot password?</b>, and set a new one you have not used elsewhere.</p>':'')+'<details id="account-details"><summary>Account & cloud progress</summary><p id="account-identity"></p>'+
       (user?'<button class="micro-btn" data-click="McatAccount.syncNow()">Sync now</button> <button class="micro-btn" data-click="McatAccount.logout()">Sign out</button> <button class="micro-btn" data-click="McatAccount.logoutAndForget()">Sign out and remove from this device</button> <button class="micro-btn" data-click="showProgress()">My score report</button>':'<label>Email <input id="account-email" type="email" autocomplete="email"></label><label>Password <input id="account-password" type="password" autocomplete="current-password" minlength="12"></label><div class="btn-row"><button class="micro-btn" data-click="McatAccount.action(\'login\')">Sign in</button><button class="micro-btn" data-click="McatAccount.action(\'signup\')">Create account</button><button class="text-btn" data-click="McatAccount.action(\'reset\')">Forgot password?</button></div>')+
       (recovering?'<label>New password <input id="account-new-password" type="password" autocomplete="new-password" minlength="12"></label><button class="micro-btn" data-click="McatAccount.action(\'password\')">Set new password</button>':'')+
-      (choice?'<p>Copies are not automatically combined: doing so could duplicate scores and study counts. Restore the cloud copy, keep this account’s device copy, or explicitly copy the guest work on this browser.</p><button class="micro-btn" data-click="McatAccount.choose(\'cloud\')">Restore cloud progress'+(choice.empty?' (empty account)':'')+'</button> <button class="micro-btn" data-click="McatAccount.choose(\'device\')">Keep account device copy</button> <button class="micro-btn" data-click="McatAccount.choose(\'guest\')">Copy guest progress into my account</button>':'')+
+      (choice?'<p>The cloud has a different copy of your progress. Tap <b>Sync now</b> to save what this browser shows. Or pick a copy below (they are never combined, so scores aren’t counted twice).</p><button class="micro-btn" data-click="McatAccount.choose(\'cloud\')">Restore cloud progress'+(choice.empty?' (empty account)':'')+'</button> <button class="micro-btn" data-click="McatAccount.choose(\'device\')">Keep account device copy</button> <button class="micro-btn" data-click="McatAccount.choose(\'guest\')">Copy guest progress into my account</button>':'')+
       (user?'<details id="account-delete"><summary>Delete my account and cloud data</summary><p><b>This permanently deletes your account and all synced progress. It cannot be undone.</b> This device\u2019s copy of the account\u2019s progress is removed too. Copies on other devices stay there until you use <b>Sign out and remove from this device</b> on them before deleting, or clear that browser\u2019s site data. Guest progress on this browser is not affected.</p><label>Type <b>DELETE</b> to confirm <input id="account-delete-confirm" autocomplete="off" spellcheck="false"></label><button class="micro-btn danger" data-click="McatAccount.deleteAccount()">Delete my account and cloud data</button></details>':'')+
       '<p class="muted-note">Signed-in progress is stored with Supabase. Passwords are handled by Supabase Auth. Cloud saves require a connection; check the save status before closing. Guest and account copies are separate.</p></details>';
     document.getElementById('account-identity').textContent=description;status(notice);
