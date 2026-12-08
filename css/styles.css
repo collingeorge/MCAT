@@ -591,7 +591,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--navy-mi
 }
 
 /* ════════ MCAT score report ════════ */
-.score-strip{display:flex;align-items:stretch;gap:0;width:100%;margin:-8px 0 16px;background:var(--white);border:1px solid var(--navy);cursor:pointer;font-family:inherit;padding:0;text-align:left}
+.score-strip{display:flex;align-items:stretch;gap:0;width:100%;margin:-8px 0 16px;background:var(--white);border:1px solid var(--navy);cursor:pointer;font-family:inherit;font-size:18px;padding:0;text-align:left}
 .score-strip:hover{background:var(--blue-light)}
 .score-strip>span{padding:8px 12px;display:flex;flex-direction:column;justify-content:center;font-size:18px;font-weight:700;color:var(--navy);border-right:1px solid var(--border)}
 .score-strip small{font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);font-weight:700}
@@ -612,6 +612,8 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--navy-mi
 .trend{width:100%;height:auto;margin-top:10px;background:var(--blue-light)}
 .trend-lbl{font-size:18px;fill:var(--slate)}
 .trend-val{font-size:18px;font-weight:700;fill:var(--navy)}
+.trend-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:18px;font-weight:700;margin-top:6px}.trend-legend .tv-cp{color:var(--navy)}.trend-legend .tv-bb{color:var(--green)}.trend-legend .tv-ps{color:var(--amber-dark)}.trend-legend .tv-cars{color:var(--slate)}
+.trend-days{display:flex;justify-content:space-between;font-size:16px;color:var(--slate)}
 .how{margin-top:10px;font-size:18px;color:var(--text-body);line-height:1.7}
 .how summary{cursor:pointer;font-weight:700;color:var(--navy-mid);font-size:18px}
 .how p{margin-top:8px}

@@ -110,6 +110,15 @@ run('renderHome()'); assert.match(el('today-plan').innerHTML, /data-click="start
 run('startWarmup()'); assert.equal(run('quiz.label'), 'High-yield warm-up'); assert.equal(run('quiz.items.length'), 50);
 run('goHome()');
 
+// ── The score report scores a section from its quizzes (the user, 2026-12-08), graded like every other score: the last 3
+// quizzes and diagnostics pooled (here the diagnostic 30/59 and the quiz 10/30), the same raw-to-scaled table, ± band
+// and AAMC percentile; a line per section by day ──
+{ const cp = JSON.parse(run('JSON.stringify(estimateScores().sections.find(s => s.id === "cp"))'));
+  assert.equal(cp.scaled, run('Math.round(rawToScaled(100 * 40 / 89))'), 'C/P from the quizzes: 40/89 pooled');
+  assert.equal(cp.band, run('scoreBand(89)')); assert.equal(cp.percentile, run(`SECTION_PERCENTILE.cp[${cp.scaled}]`));
+  const rep = run('scoreReportCards()');
+  assert.match(rep, /Last 2 quizzes: 40\/89 right/); assert.match(rep, /Quiz scores by day/); assert.match(rep, /From your quizzes:/); }
+
 // ── Backfill: a quiz taken before answers were saved comes back from the mistake log ──
 run(`(() => { const m = masteryLoad(), t = m.tests.at(-1); for (const k of ['answers', 'setId', 'answered', 'notReached', 'timedOut']) delete t[k]; masterySave(m); })()`);
 assert.equal(run('masteryLoad().tests.at(-1).answers'), undefined);

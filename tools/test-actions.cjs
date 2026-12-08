@@ -80,9 +80,12 @@ assert(seen.size >= 45, 'harvested ' + seen.size + ' distinct actions');
 const payload = '<div data-click="resetProgress()" style="position:fixed;inset:0">x</div><meta http-equiv="refresh" content="0;url=https://evil.example">';
 storage.set('mcat2_exam_history', JSON.stringify([{ examId: run('FULL_EXAMS[0].id'), date: Date.now(), total: payload, sections: [{ id: 'cp', scaled: payload, pct: 50 }] }, { examId: run('FULL_EXAMS[0].id'), date: Date.now(), total: 501, sections: [] }]));
 storage.set('mcat2_score_history', JSON.stringify([{ day: payload, total: 500 }, { day: '2026-11-01', total: payload }, { day: '2026-11-02', total: 501 }, { day: '2026-11-03', total: 503 }]));
+// With no TODAY quizzes the report draws the saved score history (with quizzes it draws them by day instead).
+run('globalThis.__kp = store.get(KEYS.subjectPath, null); store.set(KEYS.subjectPath, { ...(__kp || {}), tests: [] })');
 run('showProgress()');
 assert.doesNotMatch(el('results-body').innerHTML, /evil\.example|position:fixed|data-click="resetProgress\(\)" style/, 'score report ignores planted markup');
 assert.match(el('results-body').innerHTML, /501/);
+run('__kp ? store.set(KEYS.subjectPath, __kp) : store.del(KEYS.subjectPath)');
 run('renderExamList()'); assert.doesNotMatch(el('exam-list').innerHTML, /evil\.example/);
 assert.equal(run("validExamAttempt({ei:0,results:[{correct:1,total:2,pct:50,scaled:'<b>'}],answers:[],orders:[]})"), null);
 storage.delete('mcat2_exam_history'); storage.delete('mcat2_score_history');

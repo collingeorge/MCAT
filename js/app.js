@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.55-high-yield-warmup-2026-12-08';
+const ASSET_V = '?v=mcat-v3.56-quiz-score-report-2026-12-08';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -789,10 +789,31 @@ function disciplineScore(ev) {
   return n ? { scaled: ssum / wsum, n, acc: c / n } : { scaled: null, n: 0, acc: null };
 }
 function scoreBand(n) { return n >= 300 ? 1 : n >= 120 ? 2 : 3; }
+// Section scores from TODAY's timed quizzes and diagnostics (the user, 2026-12-08: the report must use them, graded the
+// same as every other MCAT score here). A section with any is scored from its last QUIZ_SCORE_N: their right answers
+// pooled (unanswered count as wrong, as on the real test) and converted on the same raw-to-scaled table, with the same
+// ± bands and AAMC percentiles. Untimed practice sections don't count. Other sections use the subject evidence below.
+const QUIZ_SCORE_N = 3;
+function quizTests() {
+  if (typeof masteryLoad !== 'function') return [];
+  return (masteryLoad().tests || []).filter(t => t && ['daily', 'diagnostic'].includes(t.kind) && Number.isFinite(t.correct) && t.total > 0 && t.correct <= t.total)
+    .sort((a, b) => (a.t || 0) - (b.t || 0));
+}
+function quizSectionScores() {
+  const by = {};
+  quizTests().forEach(t => { (by[t.subj] = by[t.subj] || []).push(t); });
+  return Object.fromEntries(Object.entries(by).map(([s, ts]) => {
+    const last = ts.slice(-QUIZ_SCORE_N), c = last.reduce((a, t) => a + t.correct, 0), n = last.reduce((a, t) => a + t.total, 0);
+    return [s, { scaled: Math.round(rawToScaled(100 * c / n)), c, n, count: last.length }];
+  }));
+}
 function estimateScores() {
   const ev = disciplineEvidence();
   const disc = Object.fromEntries(Object.entries(ev).map(([d, e]) => [d, Object.assign(disciplineScore(e), { ev: e })]));
+  const quiz = quizSectionScores();
   const sections = MCAT_SECTIONS.map(sec => {
+    const q = quiz[sec.id];
+    if (q) return { ...sec, scaled: q.scaled, band: scoreBand(q.n), percentile: SECTION_PERCENTILE[sec.id][q.scaled], coverage: 1, missing: [], n: q.n, quiz: q };
     let wsum = 0, ssum = 0, n = 0;
     const missing = [];
     Object.entries(sec.weights).forEach(([d, w]) => {
@@ -2538,6 +2559,27 @@ function trendChart(hist) {
     <text x="${W - pad}" y="${ys(pts[pts.length - 1].total) - 8}" class="trend-val" text-anchor="end">${pts[pts.length - 1].total}</text>
   </svg>`;
 }
+// Every timed quiz and diagnostic by day, one line per section on the 118–132 scale (2026-12-08: the total-only chart
+// stopped once a section had no estimate). Its words sit outside the drawing, so they stay 16 px or more on a phone.
+const QUIZ_LINE_COLOR = { cp: 'var(--navy)', bb: 'var(--green)', ps: 'var(--amber-dark)', cars: 'var(--slate)' };
+function quizTrendChart() {
+  const tests = quizTests();
+  if (tests.length < 2) return '';
+  const days = [...new Set(tests.map(t => t.day))].sort(), W = 600, H = 180, pad = 16;
+  const xs = d => pad + (days.length < 2 ? 0 : (days.indexOf(d) / (days.length - 1)) * (W - 2 * pad));
+  const ys = v => H - pad - ((v - 118) / 14) * (H - 2 * pad);
+  const secs = MCAT_SECTIONS.filter(s => tests.some(t => t.subj === s.id));
+  const lines = secs.map(sec => {
+    const pts = tests.filter(t => t.subj === sec.id).map(t => ({ x: xs(t.day), y: ys(t.scaled), v: t.scaled, day: t.day, kind: t.kind }));
+    const c = QUIZ_LINE_COLOR[sec.id] || 'var(--navy)';
+    return `<path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5"/>` +
+      pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${c}"><title>${esc(sec.abbrev)} ${p.kind === 'diagnostic' ? 'diagnostic' : 'quiz'} · ${p.day}: ${p.v}</title></circle>`).join('');
+  }).join('');
+  const grid = [118, 125, 132].map(v => `<line x1="${pad}" x2="${W - pad}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--border)" stroke-width="1"/>`).join('');
+  const legend = secs.map(sec => { const ts = tests.filter(t => t.subj === sec.id); return `<span class="tv-${sec.id}">● ${esc(sec.abbrev)} ${ts[ts.length - 1].scaled}</span>`; }).join(' ');
+  return `<div class="section-label">Quiz scores by day <span class="muted">(lines: 118, 125, 132)</span></div><div class="trend-legend">${legend}</div><svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Quiz and diagnostic scores by day, ${days[0]} to ${days[days.length - 1]}">${grid}${lines}</svg>
+    <div class="trend-days"><span>${days[0]}</span><span>${days[days.length - 1]}</span></div>`;
+}
 function scoreReportCards() {
   const est = estimateScores();
   const lastFL = examHistoryRescored().filter(h => h.total).slice(-1)[0];
@@ -2553,7 +2595,7 @@ function scoreReportCards() {
       <div class="tile-score" data-css="color:${scoreColor(s.scaled)}">${s.scaled}<small>±${s.band}</small></div>
       ${scaleBar(s.scaled, s.band)}
       <span>${ordinal(s.percentile)} percentile</span>
-      <span>${s.n.toLocaleString()} answers${s.coverage < 0.999 ? ` · ${Math.round(s.coverage * 100)}% of section weighting represented` : ''}</span>
+      <span>${s.quiz ? `Last ${s.quiz.count === 1 ? 'quiz' : s.quiz.count + ' quizzes'}: ${s.quiz.c}/${s.quiz.n} right` : `${s.n.toLocaleString()} answers${s.coverage < 0.999 ? ` · ${Math.round(s.coverage * 100)}% of section weighting represented` : ''}`}</span>
     </div>`;
   };
   return `
@@ -2563,13 +2605,14 @@ function scoreReportCards() {
         <div class="total-score">${est.total ?? '—'}${est.total ? `<small>±${est.totalBand}</small>` : ''}</div>
         <div class="total-meta">${est.total
           ? `<b>${ordinal(est.totalPercentile)} percentile</b> on the AAMC 472–528 scale<br>Sum of the four section estimates below`
-          : 'A total appears once all four sections have enough answers. Each section needs eligible subjects representing at least 70% of its weighting; this is not syllabus coverage.'}
+          : 'A total appears once all four sections have a score: from a quiz, or else from enough answers in its subjects (at least 70% of its weighting).'}
           ${lastFL ? `<br>Last full-length: <b>${lastFL.total}</b> (${new Date(lastFL.date).toLocaleDateString()})` : ''}</div>
       </div>
       <div class="section-grid">${est.sections.map(sectionTile).join('')}</div>
-      ${trendChart(store.get(KEYS.scoreHistory, []))}
+      ${quizTrendChart() || trendChart(store.get(KEYS.scoreHistory, []))}
       <details class="how">
         <summary>How this score is calculated</summary>
+        <p><b>From your quizzes:</b> a section with TODAY quizzes or a diagnostic is scored from its last ${QUIZ_SCORE_N}: all their right answers together, turned into a 118–132 score with the same table as every quiz (questions left blank count as wrong, as on the real test). Untimed practice sections don't count. A section with no quiz yet uses the subject scores below.</p>
         <p>The AAMC scores each section on 118–132 (midpoint 125) and adds the four for a 472–528 total. Each section draws on fixed shares of content. C/P is 30% general chemistry, 25% physics, 25% biochemistry, 15% organic chemistry and 5% biology. B/B is 65% biology, 25% biochemistry and 5% each general and organic chemistry. P/S is 65% psychology, 30% sociology and 5% biology. CARS is reading and reasoning only.</p>
         <p>Every subject below gets an MCAT-equivalent score from your answers. Full-length questions count 3× and passage questions 2×. A section score is its subjects' scores weighted by the shares above. Subjects with fewer than ${MIN_ANSWERS} answers are left out. A section needs eligible subjects representing at least 70% of its weighting; this is not the percentage of the syllabus studied. The ± range narrows as you answer more.</p>
         <p>Percentiles are the AAMC ranks in effect May 1, 2026 – April 30, 2027. These are study estimates, not predictions: the AAMC converts raw scores separately for every test form. A full-length exam is the best single indicator. <a href="#" data-click="showAbout();return false">About &amp; disclaimers</a></p>
