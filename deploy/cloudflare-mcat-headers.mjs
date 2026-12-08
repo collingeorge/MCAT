@@ -20,7 +20,9 @@ function visitRow(request, response, now = new Date()) {
   const h = request.headers, ua = h.get('User-Agent') || '';
   if (h.get('Sec-Fetch-Dest') !== 'document' || h.get('Sec-Fetch-Mode') !== 'navigate') return null;
   if (!/^Mozilla\/5\.0 \(/.test(ua) || NOT_A_PERSON.test(ua)) return null;
-  const url = new URL(request.url), page = url.pathname === '/' ? '/index.html' : url.pathname;
+  // GitHub Pages also serves /about.html at /about, so both are stored as /about.html.
+  const url = new URL(request.url), path = url.pathname === '/' ? '/index' : url.pathname.replace(/\/$/, '');
+  const page = /\.html$/.test(path) ? path : path + '.html';
   if (!/^\/[a-z0-9-]+\.html$/.test(page)) return null;
   let ref = '';
   try { const r = new URL(h.get('Referer') || ''); if (r.hostname !== url.hostname && /^https?:$/.test(r.protocol)) ref = r.hostname.slice(0, 80); } catch { ref = ''; }
