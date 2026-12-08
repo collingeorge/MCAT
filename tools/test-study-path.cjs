@@ -33,7 +33,7 @@ run(`store.set(KEYS.subjectPath, { tests: [{ subj: 'cp', day: '${today}', t: 1, 
 let plan = JSON.parse(run('JSON.stringify(masteryPlanNow())'));
 assert.deepEqual(plan.steps.map(s => s.id), ['diagnostic', 'rules', 'flashcards', 'guided', 'test'], 'after the diagnostic: exactly 3 daily steps');
 run('renderHome()'); assert.doesNotMatch(el('today-plan').innerHTML, /Passage questions|startMasteryPassages/, 'no passage step on TODAY');
-assert.doesNotMatch(el('today-plan').innerHTML, /Unlocks when/, 'nothing on TODAY is locked'); assert.match(el('today-plan').innerHTML, /startMasteryTest\('daily'\)/, 'the quiz is open before the flashcards');
+assert.doesNotMatch(el('today-plan').innerHTML, /Unlocks when/, 'nothing on TODAY is locked'); assert.match(el('today-plan').innerHTML, /startMasteryTest\('daily'\)|startPreQuiz\(\)/, 'the quiz (after its review) is open before the flashcards');
 // Exact split: every step shows its per-category targets as chips at the AAMC weight; the two weak categories are
 // marked "weak" with the same counts (5D 12 of 50, as with no weak category); no "+ extra".
 assert.equal(plan.split, 'exact'); assert.deepEqual(plan.weakT, ['5D', '4E']);
@@ -70,8 +70,18 @@ run('goHome()');
 
 run("store.set(KEYS.mem, {}); store.set(KEYS.stats, {})");
 // Nothing locks: the quiz starts before the flashcards are done (they are its goal, not a lock).
-el('page-notice').hidden = true; run("startMasteryTest('daily')");
-assert.equal(run('pq.mini && pq.mini.mastery'), 'daily', 'the quiz starts early'); run('stopPassageTimer(); pq.mini = null; goHome()');
+// Review before the quiz (the user, 2026-12-08: "Review before test taking is mandatory"): Start quiz first opens the
+// studied card behind each question of the coming quiz; the quiz opens once each one is answered today.
+el('page-notice').hidden = true; run('renderHome()'); assert.match(el('today-plan').innerHTML, /startPreQuiz\(\)/, 'TODAY: Review first');
+run("startMasteryTest('daily')");
+assert.equal(run('quiz.label'), 'Review before the quiz', 'Start quiz opens the review first');
+assert.equal(run('quiz.items.length'), run('masteryPreQuizCards("cp").length'));
+assert(run(`(() => { const set = masteryNextSet(masteryLoad(), 'cp'), want = new Set(masterySetItems(set).map(x => twinCardOf(x.view.q.twin)).filter(Boolean).map(c => c.id));
+  return want.size > 0 && quiz.items.every(v => want.has(v.q.id)); })()`), 'the review is the cards the coming quiz twins');
+run('quiz.items.forEach(v => masteryNoteAnswer(v.q, true)); goHome()');
+assert.equal(run('masteryPreQuizLeft("cp").length'), 0, 'every review card answered');
+run("startMasteryTest('daily')");
+assert.equal(run('pq.mini && pq.mini.mastery'), 'daily', 'then the quiz starts, early (the flashcards are its goal, not a lock)'); run('stopPassageTimer(); pq.mini = null; goHome()');
 run(`(() => { const m = masteryLoad(), row = masteryDayRow(m, 'cp'), p = masteryPlanNow(m);
   row.flashT = Object.fromEntries(p.steps.find(s => s.id === 'flashcards').topics.map(t => [t.code, t.need])); masterySave(m); })()`);
 run('renderHome()'); assert.match(el('today-plan').innerHTML, /startMasteryTest\('daily'\)/, 'the quiz button shows once the flashcards are done too');
