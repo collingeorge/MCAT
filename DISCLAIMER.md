@@ -20,7 +20,7 @@ All content is for MCAT preparation. Some explanations mention drugs, doses, dis
 
 ## Privacy
 
-Guest progress stays in the browser. Optional accounts use Supabase Auth for email and password authentication and store signed-in progress with Supabase. The app does not store passwords in study data. There are no analytics, ads, or tracking cookies. See the README and the app's **About & disclaimers** page for details.
+Guest progress stays in the browser. Optional accounts use Supabase Auth for email and password authentication and store signed-in progress with Supabase. The app does not store passwords in study data. There are no analytics scripts, ads, or tracking cookies. The server counts page opens by people's browsers (day, page, country, device type, browser family and the referring site) without storing IP addresses, cookies, accounts or full user agents, and keeps the counts 90 days. See the README and the app's **About & disclaimers** page for details.
 
 ## No affiliation or endorsement
 

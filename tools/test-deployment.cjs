@@ -41,6 +41,38 @@ async function main() {
   assert.equal(r.headers.get('Set-Cookie'), null); assert.equal(r.headers.get('Content-Type'), 'text/html');
   r = await headers.fetch(new Request('https://collinbgeorge.com/anything')); assert.equal(r.status, 404); assert.equal(calls.length, 1, 'other hosts are not proxied');
 
+  // 2b. Visit counting on the server (2026-12-07): a person's page opens only; no IP, cookie or full user agent.
+  { const ctx = vm.createContext({ URL, Request, Response, Headers, fetch: async () => new Response('page', { status: 200 }) });
+    vm.runInContext(fs.readFileSync(root + '/deploy/cloudflare-mcat-headers.mjs', 'utf8').replace('export default', 'globalThis.worker ='), ctx);
+    const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+    const nav = { 'Sec-Fetch-Dest': 'document', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'cross-site', 'User-Agent': CHROME, Referer: 'https://www.google.com/', Cookie: 'private' };
+    // Plain request objects: Sec-Fetch-*, Referer and Cookie are browser-controlled headers a Request may refuse.
+    const req = (path, h = nav, method = 'GET') => ({ url: 'https://mcat.collinbgeorge.com' + path, method, headers: new Headers(h) });
+    const row = (q, status = 200) => JSON.parse(JSON.stringify(ctx.visitRow(q, new Response('x', { status }), new Date('2026-12-07T12:00:00Z'))));
+    assert.deepEqual(row(req('/')), { day: '2026-12-07', page: '/index.html', country: '', device: 'desktop', browser: 'Chrome', ref: 'www.google.com', entry: 1 });
+    assert.equal(row(req('/exams.html', { ...nav, 'Sec-Fetch-Site': 'same-origin', Referer: 'https://mcat.collinbgeorge.com/index.html' })).ref, '', 'own pages are not a referrer');
+    assert.equal(row(req('/exams.html', { ...nav, 'Sec-Fetch-Site': 'same-origin' })).entry, 0, 'a page opened inside the app is a page view, not a new visit');
+    assert.equal(row(req('/', { ...nav, 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' })).device, 'mobile');
+    for (const ua of ['Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26200; en-US) PowerShell/7.7.0', 'curl/8.5.0', 'Mozilla/5.0 (compatible; Googlebot/2.1)', 'Mozilla/5.0 (owner site verification)',
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36', ''])
+      assert.equal(row(req('/', { ...nav, 'User-Agent': ua })), null, 'not counted: ' + ua);
+    assert.equal(row(req('/js/app.js', { ...nav, 'Sec-Fetch-Dest': 'script', 'Sec-Fetch-Mode': 'no-cors' })), null, 'files the page loads are not counted');
+    assert.equal(row(req('/', { 'User-Agent': CHROME })), null, 'only browser navigations count');
+    assert.equal(row(req('/missing.html'), 404), null); assert.equal(row(req('/', nav, 'HEAD')), null);
+    assert.equal(row(req('/a%3Cb%3E.html')), null, 'odd page names are not stored');
+    // The write: only the seven fields, after the response; a failing database never breaks the page.
+    const writes = [], waits = [];
+    const env = { VISITS: { prepare: sql => ({ bind: (...a) => ({ run: async () => { writes.push({ sql, a }); } }), run: async () => {} }) } };
+    r = await ctx.worker.fetch(req('/'), env, { waitUntil: p => waits.push(p) }); await Promise.all(waits);
+    assert.equal(await r.text(), 'page'); assert.equal(writes.length, 1);
+    assert.match(writes[0].sql, /^INSERT INTO visits \(day, page, country, device, browser, ref, entry\) VALUES/);
+    assert.deepEqual(writes[0].a.slice(1), ['/index.html', '', 'desktop', 'Chrome', 'www.google.com', 1]);
+    assert(!JSON.stringify(writes).includes('private') && !JSON.stringify(writes).includes(CHROME), 'no cookie or full user agent stored');
+    const broken = { VISITS: { prepare: () => { throw new Error('db down'); } } };
+    r = await ctx.worker.fetch(req('/'), broken, { waitUntil() {} }); assert.equal(r.status, 200, 'a database error never affects the page');
+    r = await ctx.worker.fetch(req('/')); assert.equal(r.status, 200, 'without the binding nothing is recorded');
+    assert.match(fs.readFileSync(root + '/deploy/visits.sql', 'utf8'), /CREATE TABLE IF NOT EXISTS visits \(/); }
+
   // 3. The app itself is origin-relative, so it runs unchanged at the subdomain root.
   assert.equal(JSON.parse(fs.readFileSync(root + '/manifest.webmanifest', 'utf8')).scope, './');
   assert.doesNotMatch(fs.readFileSync(root + '/sw.js', 'utf8'), /study\/mcat|github\.io/);
