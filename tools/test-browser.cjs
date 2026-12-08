@@ -92,7 +92,7 @@ async function main() {
   await evaluate('document.querySelector("#cb-"+quiz.items[0].ans).click()');
   assert.match(await evaluate('document.querySelector("#exp-area").textContent'),/Rule:/,'the rule shows after answering');
   await evaluate('goHome()');
-  assert.equal(await evaluate('[...document.querySelectorAll("#today-plan [data-click]")].some(b=>b.dataset.click.includes("daily"))'),true,'the quiz is open any time');
+  assert.equal(await evaluate('[...document.querySelectorAll("#today-plan [data-click]")].some(b=>/daily|startPreQuiz/.test(b.dataset.click))'),true,'the quiz (after its review) is open any time');
   await evaluate('goHome();showPlan()');
   await evaluate('document.querySelector("#plan-date").value=localDay(new Date(Date.now()+60*DAY));savePlan()');
   assert(await evaluate('const probe=document.createElement("div");probe.innerHTML=fmt("<img src=x onerror=alert(1)>");probe.querySelector("img")===null'));
