@@ -222,6 +222,14 @@ assert.deepEqual(norm({ rightOn: { 'bbt-a': '2026-12-01', 'bbt-b': 3 }, weekDone
 }
 assert(src.includes("beginQuiz(list, 'Week-old cards', { adaptive: false, weekMode: true })") && src.includes("if (first && right && quiz.mastery === 'flashcards' && !(m.rightOn && m.rightOn[id]))")
   && src.includes('reviewStep + weekStep +') && app.includes('weekMode: !!opts.weekMode') && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startWeekReview'"), 'week-old cards: recorded, reviewed once, shown on TODAY');
+// Retry missed on the quiz results (2026-12-07): one button with the missed questions' twin sources; none when no misses.
+{
+  const c5 = vm.createContext({ esc: s => String(s) });
+  vm.runInContext(src.slice(src.indexOf('function masteryRetryBtn'), src.indexOf('function startTestMisses')), c5);
+  assert.equal(c5.masteryRetryBtn({ twinMisses: [] }), '');
+  assert.equal(c5.masteryRetryBtn({ twinMisses: ['pe1-bb:113', "x'y", 'pe3-bb:120#2'] }), '<button class="new-quiz-btn" data-click="startTestMisses(\'pe1-bb:113,pe3-bb:120#2\')">Retry missed (2)</button>');
+  assert(src.includes("' + masteryRetryBtn(test) + '") && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startTestMisses'"), 'retry missed: shown on results, allowlisted');
+}
 assert(src.includes("studied = q => masteryStudiedSince(mem[q.baseId || q.id], from) || avoid.has(q.id)") && src.includes('function masteryResetDeck(s, kind)'), 'Another set and the deck count use the restart; card memory is kept');
 // CARS sets take whole passages (2026-11-29): each passage once, all its cards back to back in question order.
 {
