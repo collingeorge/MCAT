@@ -78,6 +78,17 @@ run(`masteryReview(${t.t}, 'missed')`); r = el('results-body').innerHTML;
 assert.equal((r.match(/class="missed-item"/g) || []).length, 8, 'Missed only');
 run(`masteryReview(${t.t}, 'notreached')`); r = el('results-body').innerHTML;
 assert.equal((r.match(/class="missed-item"/g) || []).length, 12, 'Not reached only');
+// Retry missed (the user, 2026-12-08: "I need the actual questions from the quiz"): the quiz's own 8 missed questions,
+// word for word, each with its passage; they lead Close your gaps until fixed.
+assert.match(r, new RegExp('startQuizMisses\\(' + t.t + '\\)">Retry missed \\(8\\)'), 'Retry missed on the review');
+run(`startQuizMisses(${t.t})`);
+assert.equal(run('quiz.label'), 'Retry quiz misses'); assert.equal(run('quiz.items.length'), 8, 'the 8 missed questions');
+assert(run(`(() => { const qs = masterySetItems(CP_POOL[0]).map(x => x.view.q); return quiz.items.every(v => /^qz:cp_half_1:/.test(v.q.id) && qs.some(q => q.q === v.q.q && q.choices.join() === v.q.choices.join())); })()`), 'word for word, same choices');
+assert(run('quiz.items.some(v => v.q.quizPsg && v.q.quizPsg.passage)') && run('cardPassageHtml(quiz.items.find(v => v.q.quizPsg).q).includes("passage-card")'), 'with the whole passage');
+assert.equal(run('masteryQuizMissCards(masteryLoad(), { subj: "cp" }).length'), 8, 'they lead the gaps');
+run('masteryNoteAnswer(quiz.items[0].q, true)');
+assert.equal(run('masteryQuizMissCards(masteryLoad(), { subj: "cp" }).length'), 7, 'right on the first try fixes one');
+run('goHome()');
 run('showProgress()'); assert.match(el('results-body').innerHTML, /Past quizzes \(1\)/, 'on Progress too');
 
 // ── Backfill: a quiz taken before answers were saved comes back from the mistake log ──
