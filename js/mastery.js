@@ -1441,6 +1441,10 @@ function masteryPreQuizCards(subj, m = masteryLoad()) {
   const set = masteryNextSet(m, subj);
   if (!set) return [];
   const seen = new Set(), list = [], add = c => { if (c && !seen.has(c.id)) { seen.add(c.id); list.push(c); } };
+  // The last quiz's own misses and ⚑ marks always come first, word for word, even if fixed in Retry missed (the user,
+  // 2026-12-08: "I want them part of the actual misses").
+  const lastQ = (m.tests || []).filter(t => t && t.subj === subj && Array.isArray(t.answers) && t.kind !== 'section').sort((a, b) => a.t - b.t).at(-1);
+  if (lastQ) masteryQuizMissCards(m, { t: lastQ.t }).forEach(add);
   masteryQuizMissCards(m, { subj }).slice(0, MASTERY.reviewPerRun).forEach(add);
   const quiz0 = list.length;
   masterySetItems(set).forEach(it => add(typeof twinCardOf === 'function' ? twinCardOf(it.view.q.twin) : null));
