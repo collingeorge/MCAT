@@ -1442,8 +1442,49 @@ function masteryPreQuizCards(subj, m = masteryLoad()) {
   if (!set) return [];
   const seen = new Set(), list = [], add = c => { if (c && !seen.has(c.id)) { seen.add(c.id); list.push(c); } };
   masteryQuizMissCards(m, { subj }).slice(0, MASTERY.reviewPerRun).forEach(add);
+  const quiz0 = list.length;
   masterySetItems(set).forEach(it => add(typeof twinCardOf === 'function' ? twinCardOf(it.view.q.twin) : null));
+  // Then the high-yield warm-up (the user, 2026-12-08): every topic this quiz misses, then the most-tested methods, up
+  // to MASTERY_PREQUIZ_N with the quiz's cards. The misses don't count toward it, so fixing one never adds cards.
+  const tail = list.slice(quiz0), topics = new Set(tail.map(c => c.s)), ms = new Set(tail.map(c => c.method || c.id));
+  const warm = masteryWarmupCards(subj);
+  warm.forEach(c => { if (!topics.has(c.s)) { topics.add(c.s); ms.add(c.method || c.id); add(c); } });
+  warm.forEach(c => { if (list.length - quiz0 < MASTERY_PREQUIZ_N && !ms.has(c.method || c.id)) { ms.add(c.method || c.id); add(c); } });
   return list;
+}
+// High-yield warm-up (the user, 2026-12-08): about 50 cards before a quiz or a full test, under 30 minutes. Every
+// content category and topic gets its most-tested method once, 2 low-yield methods come in, and the rest go to the
+// most-tested methods (freq: how many AAMC-twin cards share the method), each category up to its share of the deck.
+// One card per method, a different one each day.
+const MASTERY_WARMUP_N = 50, MASTERY_PREQUIZ_N = 60;
+function masteryWarmupCards(subj, n = MASTERY_WARMUP_N, day = localDay()) {
+  // Not CARS: its cards are whole passages, too long for a warm-up.
+  const deck = subj === 'cars' ? null : masteryDeck(subj, 'flashcards');
+  if (!deck || !deck.length) return [];
+  const turn = Math.floor(Date.parse(day) / 86400000) || 0, fq = q => Number(q.freq) || 1;
+  const byM = new Map();
+  // A method that spans topics is one group per topic, so every topic can be reached.
+  deck.forEach(q => { const k = (q.s || '') + '|' + (q.method || q.id); if (!byM.has(k)) byM.set(k, []); byM.get(k).push(q); });
+  const ms = [...byM.values()].map(cs => ({ cs, f: Math.max(...cs.map(fq)), cat: masteryCategory(cs[0]), s: cs[0].s || masteryCategory(cs[0]) }))
+    .sort((a, b) => b.f - a.f || b.cs.length - a.cs.length);
+  // Fixed for the day (answering cards must not change the list, or the review before the quiz would never end).
+  const card = mt => mt.cs[turn % mt.cs.length];
+  const share = {}; deck.forEach(q => { const c = masteryCategory(q); share[c] = (share[c] || 0) + n / deck.length; });
+  const used = new Set(), cnt = {}, cats = new Set(), topics = new Set(), out = [];
+  const add = mt => { used.add(mt); out.push(card(mt)); cnt[mt.cat] = (cnt[mt.cat] || 0) + 1; cats.add(mt.cat); topics.add(mt.s); };
+  ms.forEach(mt => { if (!cats.has(mt.cat) || !topics.has(mt.s)) add(mt); });
+  const low = ms.filter(mt => !used.has(mt) && mt.f <= 1);
+  for (let i = 0; i < 2 && low.length; i++) add(low.splice(turn % low.length, 1)[0]);
+  ms.forEach(mt => { if (out.length < n && !used.has(mt) && (cnt[mt.cat] || 0) < Math.round(share[mt.cat])) add(mt); });
+  ms.forEach(mt => { if (out.length < n && !used.has(mt)) add(mt); });
+  // In content-category order, so related cards sit together.
+  return out.sort((a, b) => masteryCategory(a).localeCompare(masteryCategory(b)));
+}
+function startWarmup() {
+  if (!masteryBanksThen(startWarmup)) return;
+  const list = masteryWarmupCards(masteryPlanNow().subj);
+  if (!list.length) { masteryNotice('No cards for a warm-up yet.'); return; }
+  beginQuiz(list, 'High-yield warm-up', { adaptive: false });
 }
 function masteryPreQuizLeft(subj, m = masteryLoad()) {
   const done = new Set(((m.days || {})[localDay()] || {}).preDone || []);
@@ -1634,7 +1675,7 @@ function masteryCard() {
         // Review before the quiz (2026-12-08): required; the count shows once the card banks are loaded.
         if (masteryPoolSets(plan.subj).length || !bankReady('cp')) {
           const preN = bankReady('cp') && bankReady('fl') && bankReady('cpt') ? masteryPreQuizLeft(plan.subj).length : null;
-          if (preN !== 0) { detail = '<b>Review first:</b> your quiz misses, word for word, then the cards that teach this quiz. The quiz opens after.<br>' + detail; button = btn('Review first' + (preN ? ' (' + preN + ')' : ''), 'startPreQuiz()'); }
+          if (preN !== 0) { detail = '<b>Review first:</b> your quiz misses, word for word, then the cards that teach this quiz, then the high-yield warm-up. The quiz opens after.<br>' + detail; button = btn('Review first' + (preN ? ' (' + preN + ')' : ''), 'startPreQuiz()'); }
         } }
       // The whole deck: how many cards, how many studied, how many left (the user, 2026-11-29).
       if (s.id === 'flashcards') detail += masteryDeckHtml(plan.subj, 'flashcards', 'flashcards');
@@ -1649,6 +1690,6 @@ function masteryCard() {
   const sections = MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && masteryPoolSets(sj).length !== 0 || (MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && !bankReady('cp')) ? '<div class="today-sections"><b>Untimed practice sections</b> <span class="muted-note">' + secQ + ' questions each, in the exam’s layout, no timer; not counted toward the goal.</span><div>' + [1, 2, 3].map(k => { const s = masterySavedSection(k, sj), rs = sj === 'cp' ? '' : ",'" + sj + "'"; return s ? btn('Resume Section ' + k + ' at Q' + (Math.min(s.idx, secQ - 1) + 1), 'startCpSection(' + k + sa + ')', false) + ' ' + btn('Restart Section ' + k, 'startCpSection(' + k + ',true' + rs + ')', false) : btn('Section ' + k, 'startCpSection(' + k + sa + ')', false); }).join(' ') + '</div>' + masterySectionRulesBlock(sj) + (typeof tellMovesHtml === 'function' ? '<details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drills</summary>' + tellMovesHtml() + '</details>' : '') + '</div>' : ['bb', 'ps'].includes(sj) && plan.status === 'study' && typeof tellMovesHtml === 'function' ? '<div class="today-sections"><details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drill</summary>' + tellMovesHtml() + '</details></div>' : '';
   // One tap for every card missed this week, all sections (the user, 2026-11-29), and the full-length exams.
   const wk = typeof CPTQ !== 'undefined' && CPTQ.length ? masteryWeekMissCards().length + masteryQuizMissCards(masteryLoad(), { from: localDay(new Date(Date.now() - 6 * 86400000)) }).length : null;
-  const todayLinks = plan.status === 'study' ? '<div class="today-extras">' + (wk !== 0 ? btn('🔁 This week’s misses' + (wk ? ' (' + wk + ')' : ''), 'startWeekMisses()', false) + ' ' : '') + (typeof FULL_EXAMS !== 'undefined' && FULL_EXAMS.length ? '<a class="micro-btn today-start" href="exams.html">📝 Full-length exams (' + FULL_EXAMS.length + ')</a>' : '') + ' ' + btn('⚑ Flagged cards' + (typeof flaggedIds === 'function' && Object.keys(flaggedIds()).length ? ' (' + Object.keys(flaggedIds()).length + ')' : ''), 'showFlags()', false) + '<p class="muted-note">Misses: every flashcard you missed in the last 7 days and have not fixed yet, all sections. Full-length: all four sections, timed, with the real breaks.</p></div>' : '';
+  const todayLinks = plan.status === 'study' ? '<div class="today-extras">' + (wk !== 0 ? btn('🔁 This week’s misses' + (wk ? ' (' + wk + ')' : ''), 'startWeekMisses()', false) + ' ' : '') + (['cp', 'bb', 'ps'].includes(plan.subj) ? btn('🔥 High-yield warm-up (' + MASTERY_WARMUP_N + ')', 'startWarmup()', false) + ' ' : '') + (typeof FULL_EXAMS !== 'undefined' && FULL_EXAMS.length ? '<a class="micro-btn today-start" href="exams.html">📝 Full-length exams (' + FULL_EXAMS.length + ')</a>' : '') + ' ' + btn('⚑ Flagged cards' + (typeof flaggedIds === 'function' && Object.keys(flaggedIds()).length ? ' (' + Object.keys(flaggedIds()).length + ')' : ''), 'showFlags()', false) + '<p class="muted-note">Warm-up: every topic, mostly the most-tested ones; take it before a full-length test. Misses: every flashcard you missed in the last 7 days and have not fixed yet, all sections. Full-length: all four sections, timed, with the real breaks.</p></div>' : '';
   return head + latest + weak + mastered + body + todayLinks + (plan.status === 'study' ? unseenLine(plan) : '') + sections + masteryPastHtml(masteryLoad()) + controls;
 }
