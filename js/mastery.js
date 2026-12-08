@@ -1336,7 +1336,21 @@ function masteryResultHtml(test, prev, m) {
   return (test.timedOut ? '<div class="times-up" role="alert">⏰ Time’s up</div>' : '') +
     '<div class="results-hero"><div class="r-label">' + esc(masteryName(test.subj)) + (test.kind === 'diagnostic' ? ' diagnostic' : test.kind === 'section' ? ' practice section (untimed)' : ' end-of-day test') + '</div><div class="score-pct">' + test.scaled + '</div><div class="score-sub">' + masteryAnsweredLine(test) + ' · goal ' + goal + (trend ? ' · ' + trend : '') + '</div></div>' +
     '<div class="results-card">' + masteryPacingNote(test) + verdict + '<div class="section-label">Topics, weakest first</div><table class="data-table mastery-topics"><thead><tr><th>AAMC</th><th>Topic</th><th>Right</th><th>%</th></tr></thead><tbody>' + rows + '</tbody></table>' + (nr ? '<p class="muted-note">Not reached (not counted toward weak topics): ' + nr + '.</p>' : '') + pass +
-    '<p class="muted-note">Scaled from % correct with the app’s raw-to-scaled table: an estimate for tracking progress, not an AAMC score.</p><div class="btn-row"><button class="new-quiz-btn" data-click="goHome()">Back to TODAY</button></div></div>';
+    '<p class="muted-note">Scaled from % correct with the app’s raw-to-scaled table: an estimate for tracking progress, not an AAMC score.</p><div class="btn-row">' + masteryRetryBtn(test) + '<button class="new-quiz-btn" data-click="goHome()">Back to TODAY</button></div></div>';
+}
+// Retry missed (the user, 2026-12-07): the studied card each missed question twins, right from the results page. Its
+// sources ride in the button (no quotes or commas in them), so the button works for any test, practice sections too.
+function masteryRetryBtn(test) {
+  const src = ((test && test.twinMisses) || []).filter(s => typeof s === 'string' && /^[\w:.#-]+$/.test(s));
+  return src.length ? '<button class="new-quiz-btn" data-click="startTestMisses(\'' + esc(src.join(',')) + '\')">Retry missed (' + src.length + ')</button>' : '';
+}
+function startTestMisses(srcs) {
+  withBank('fl', () => withBank('cpt', () => {
+    const seen = new Set(), list = [];
+    String(srcs || '').split(',').forEach(s => { const c = s && twinCardOf(s); if (c && !seen.has(c.id)) { seen.add(c.id); list.push(c); } });
+    if (!list.length) { masteryNotice('No missed questions to retry.'); return; }
+    beginQuiz(list, 'Retry quiz misses', { adaptive: false, fixMode: true });
+  }));
 }
 // "Answered 18 of 30 · 10 of 18 right (56%) · 12 not reached" (the scaled score counts unanswered as wrong, as the
 // real test does). An older row without `answered` reads as all answered.
