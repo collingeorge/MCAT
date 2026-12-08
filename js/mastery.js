@@ -904,6 +904,34 @@ function startMissReview() {
   if (!list.length) { masteryNotice('No misses left to review. Nice work.'); return; }
   beginQuiz(list, 'Review your misses', { adaptive: false, fixMode: true });
 }
+// Close your gaps (the user, 2026-12-07): this section's cards missed anywhere (flashcards, reviews, quizzes, tests) or
+// twinning a question marked ⚑ on a quiz, any day, not fixed since. The topic with the most gaps first, then the
+// most-missed card. Right on the first try fixes a card; a later miss brings it back.
+function masteryGapCards(subj, m = masteryLoad()) {
+  if (typeof CPTQ === 'undefined') return [];
+  const cats = new Set(MASTERY.topics[subj] || []), fixed = (m && m.fixed) || {}, last = {}, count = {};
+  const hit = (k, d) => { count[k] = (count[k] || 0) + 1; if (!(last[k] >= d)) last[k] = d; };
+  Object.entries(m.days || {}).forEach(([d, r]) => { if (r && Array.isArray(r.misses)) r.misses.forEach(x => { if (typeof x === 'string') hit(x, d); }); });
+  (m.tests || []).forEach(t => [...(Array.isArray(t.twinMisses) ? t.twinMisses : []), ...(Array.isArray(t.twinMarks) ? t.twinMarks : [])]
+    .forEach(x => { if (typeof x === 'string') hit('twin:' + x, t.day); }));
+  const list = [];
+  CPTQ.forEach(q => {
+    const c = masteryCategory(q);
+    if (!cats.has(c)) return;
+    let d = last[q.id] || '', n = count[q.id] || 0;
+    (q.twinOf || []).forEach(x => { const k = 'twin:' + x; if (count[k]) { n += count[k]; if (last[k] > d) d = last[k]; } });
+    if (d && !(fixed[q.id] && fixed[q.id] >= d)) list.push({ q, c, n });
+  });
+  const per = {};
+  list.forEach(x => { per[x.c] = (per[x.c] || 0) + x.n; });
+  return list.sort((a, b) => per[b.c] - per[a.c] || a.c.localeCompare(b.c) || b.n - a.n || a.q.id.localeCompare(b.q.id)).map(x => x.q);
+}
+function startGapCards() {
+  if (!bankReady('cpt')) { withBank('cpt', startGapCards); return; }
+  const list = masteryGapCards(masteryPlanNow().subj).slice(0, MASTERY.reviewPerRun);
+  if (!list.length) { masteryNotice('No gaps left. Nice work.'); return; }
+  beginQuiz(list, 'Close your gaps', { adaptive: false, fixMode: true });
+}
 // Week-old cards (the user, 2026-12-07: "bring right cards back after a week"): a flashcard answered right on the first
 // try comes back once, 7 or more days later, in its own TODAY step (oldest first). Flashcard sets still never repeat.
 function masteryWeekCards(subj, m = masteryLoad(), now = Date.now()) {
@@ -1297,13 +1325,15 @@ function masteryFinishTest(mini, results) {
   // The studied card each missed question twins: tomorrow it leads the guided step (Practice Exam card) or the
   // flashcards (QBank card).
   const twinMisses = [...new Set(results.filter(r => !r.right && r.chosen != null && typeof r.view.q.twin === 'string').map(r => r.view.q.twin))];
+  // Close your gaps (the user, 2026-12-07): questions marked ⚑ (guesses) count as gaps too, even when right.
+  const twinMarks = [...new Set(results.filter((r, i) => mini.marked && mini.marked[i] && typeof r.view.q.twin === 'string' && !twinMisses.includes(r.view.q.twin)).map(r => r.view.q.twin))];
   const pctRight = total ? 100 * correct / total : 0;
   // The day the test started: a quiz finished after midnight belongs to the day it was taken.
   // Each answer, so the quiz can be reviewed later (the questions come back from the set by setId and qid); the
   // chosen index is into the question's own choices (the screen showed them in view order).
   const answers = mini.setId ? results.map(r => ({ qid: String(r.view.q.id), chosen: r.chosen == null ? null : (r.view.order ? r.view.order[r.chosen] : r.chosen), right: !!r.right, ms: Math.round(r.ms || 0) })) : undefined;
   const answered = results.filter(r => r.chosen != null).length;
-  const test = { subj: mini.subj, day: mini.day || localDay(), t: Date.now(), kind: mini.mastery, correct, total, pct: Math.round(pctRight), scaled: rawToScaled(pctRight), cats, parts, skills, missIds, twinMisses, version: mini.setId || 'cards',
+  const test = { subj: mini.subj, day: mini.day || localDay(), t: Date.now(), kind: mini.mastery, correct, total, pct: Math.round(pctRight), scaled: rawToScaled(pctRight), cats, parts, skills, missIds, twinMisses, ...(twinMarks.length ? { twinMarks } : {}), version: mini.setId || 'cards',
     answered, ...(Object.keys(notReached).length ? { notReached } : {}), ...(mini.setId ? { setId: mini.setId, answers } : {}), ...(mini.timedOut ? { timedOut: true } : {}) };
   const before = masteryLoad();
   const prevTest = before.tests.filter(t => t.subj === test.subj).at(-1) || null;
@@ -1341,8 +1371,9 @@ function masteryResultHtml(test, prev, m) {
 // Retry missed (the user, 2026-12-07): the studied card each missed question twins, right from the results page. Its
 // sources ride in the button (no quotes or commas in them), so the button works for any test, practice sections too.
 function masteryRetryBtn(test) {
-  const src = ((test && test.twinMisses) || []).filter(s => typeof s === 'string' && /^[\w:.#-]+$/.test(s));
-  return src.length ? '<button class="new-quiz-btn" data-click="startTestMisses(\'' + esc(src.join(',')) + '\')">Retry missed (' + src.length + ')</button>' : '';
+  const ok = a => (Array.isArray(a) ? a : []).filter(s => typeof s === 'string' && /^[\w:.#-]+$/.test(s));
+  const miss = ok(test && test.twinMisses), marks = ok(test && test.twinMarks).filter(s => !miss.includes(s)), src = [...miss, ...marks];
+  return src.length ? '<button class="new-quiz-btn" data-click="startTestMisses(\'' + esc(src.join(',')) + '\')">Retry missed' + (marks.length ? ' + marked' : '') + ' (' + src.length + ')</button>' : '';
 }
 function startTestMisses(srcs) {
   withBank('fl', () => withBank('cpt', () => {
@@ -1495,9 +1526,10 @@ function masteryCard() {
   const cp = MASTERY_TEST_CARDS.includes(plan.subj), cpOnly = plan.subj === 'cp', fromPE = plan.subj === 'bb' ? 'the B/B questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test' : plan.subj === 'ps' ? 'the P/S questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test' : plan.subj === 'cars' ? 'the CARS questions of AAMC Practice Exams 1, 3, 4, 5, 6 and the Sample Test' : 'the C/P questions of AAMC Practice Exams 1, 3, 4, 5 and 6';
   const targets = (ts, unit) => chips(ts) + shortNote(ts, unit);
   const topicList = ts => '<ul class="mastery-subtopics">' + ts.map(t => '<li' + (t.progress >= t.need ? ' class="done"' : '') + '>' + (t.progress >= t.need ? '✓ ' : '') + esc(t.code) + ' ' + esc(AAMC_CAT_LABEL(t.code)) + ' <span class="today-count">' + t.progress + ' / ' + t.need + '</span></li>').join('') + '</ul>';
-  // Review your misses first (the user, 2026-12-06): cards missed before today, not fixed since. Hidden when none.
-  const rv = plan.status === 'study' && typeof CPTQ !== 'undefined' && CPTQ.length ? masteryReviewCards(plan.subj).length : 0, rvN = Math.min(rv, MASTERY.reviewPerRun);
-  const reviewStep = rv ? '<li class="today-step today-review"><span class="today-num" aria-hidden="true">↻</span><div class="today-body"><div class="today-title"><b>Review your misses</b> <span class="today-count">' + rv + ' left</span>' + mins(Math.ceil(rvN * 0.6)) + '</div><div class="today-detail">Cards you missed before today. Get one right on the first try and it leaves the list.</div>' + btn('Start (' + rvN + ')', 'startMissReview()') + '</div></li>' : '';
+  // Close your gaps first (the user, 2026-12-07; it replaces Review your misses): every card missed or marked on a
+  // quiz, not fixed since, weakest topic first. Hidden when none.
+  const rv = plan.status === 'study' && typeof CPTQ !== 'undefined' && CPTQ.length ? masteryGapCards(plan.subj).length : 0, rvN = Math.min(rv, MASTERY.reviewPerRun);
+  const reviewStep = rv ? '<li class="today-step today-review"><span class="today-num" aria-hidden="true">↻</span><div class="today-body"><div class="today-title"><b>Close your gaps</b> <span class="today-count">' + rv + ' left</span>' + mins(Math.ceil(rvN * 0.6)) + '</div><div class="today-detail">Cards you missed, or marked ⚑ on a quiz. Weakest topic first. Get one right first try and it leaves.</div>' + btn('Start (' + rvN + ')', 'startGapCards()') + '</div></li>' : '';
   // Week-old cards (2026-12-07): right answers from a week ago, once more. Hidden when none.
   const wo = plan.status === 'study' && typeof CPTQ !== 'undefined' && CPTQ.length ? masteryWeekCards(plan.subj).length : 0, woN = Math.min(wo, MASTERY.reviewPerRun);
   const weekStep = wo ? '<li class="today-step today-review"><span class="today-num" aria-hidden="true">↻</span><div class="today-body"><div class="today-title"><b>Week-old cards</b> <span class="today-count">' + wo + ' left</span>' + mins(Math.ceil(woN * 0.6)) + '</div><div class="today-detail">Cards you got right a week ago, once more. Seeing them again after a gap makes them stick.</div>' + btn('Start (' + woN + ')', 'startWeekReview()') + '</div></li>' : '';

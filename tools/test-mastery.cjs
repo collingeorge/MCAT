@@ -228,7 +228,19 @@ assert(src.includes("beginQuiz(list, 'Week-old cards', { adaptive: false, weekMo
   vm.runInContext(src.slice(src.indexOf('function masteryRetryBtn'), src.indexOf('function startTestMisses')), c5);
   assert.equal(c5.masteryRetryBtn({ twinMisses: [] }), '');
   assert.equal(c5.masteryRetryBtn({ twinMisses: ['pe1-bb:113', "x'y", 'pe3-bb:120#2'] }), '<button class="new-quiz-btn" data-click="startTestMisses(\'pe1-bb:113,pe3-bb:120#2\')">Retry missed (2)</button>');
+  assert.equal(c5.masteryRetryBtn({ twinMisses: ['pe1-bb:113'], twinMarks: ['pe1-bb:113', 'pe4-bb:130'] }), '<button class="new-quiz-btn" data-click="startTestMisses(\'pe1-bb:113,pe4-bb:130\')">Retry missed + marked (2)</button>');
   assert(src.includes("' + masteryRetryBtn(test) + '") && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startTestMisses'"), 'retry missed: shown on results, allowlisted');
+}
+// Close your gaps (2026-12-07): missed or marked, any day, not fixed since; topic with most gaps first, then most-missed.
+{
+  const c6 = vm.createContext({ Object, Set, Array, MASTERY: { topics: { bb: ['1A', '1B'] } }, masteryCategory: q => q.aamc, masteryLoad: () => ({}),
+    CPTQ: [{ id: 'b1', aamc: '1A' }, { id: 'b2', aamc: '1B', twinOf: ['pe1-bb:113'] }, { id: 'b3', aamc: '1B', twinOf: ['pe4-bb:130'] }, { id: 'b4', aamc: '1A' }, { id: 'b5', aamc: '1B' }, { id: 'c1', aamc: '4A' }] });
+  vm.runInContext(src.slice(src.indexOf('function masteryGapCards'), src.indexOf('function startGapCards')), c6);
+  const m = { days: { '2026-11-20': { misses: ['b1', 'b5', 'c1'] }, '2026-12-01': { misses: ['b4', 'b5'] } }, fixed: { b4: '2026-12-02', b1: '2026-11-19' },
+    tests: [{ day: '2026-12-05', twinMisses: ['pe1-bb:113'], twinMarks: ['pe4-bb:130'] }] };
+  const got = JSON.parse(JSON.stringify(vm.runInContext('masteryGapCards("bb", m)', Object.assign(c6, { m })))).map(q => q.id);
+  assert.deepEqual(got, ['b5', 'b2', 'b3', 'b1'], 'gaps: fixed b4 out, other section out, 1B (4 gaps) before 1A, most-missed first');
+  assert(src.includes("btn('Start (' + rvN + ')', 'startGapCards()')") && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startGapCards'") && src.includes('...(twinMarks.length ? { twinMarks } : {})'), 'gaps: on TODAY, allowlisted, marks saved');
 }
 assert(src.includes("studied = q => masteryStudiedSince(mem[q.baseId || q.id], from) || avoid.has(q.id)") && src.includes('function masteryResetDeck(s, kind)'), 'Another set and the deck count use the restart; card memory is kept');
 // CARS sets take whole passages (2026-11-29): each passage once, all its cards back to back in question order.
