@@ -283,8 +283,8 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.49-retry-quiz-misses-2026-12-07';
-const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
+const ASSET_V = '?v=mcat-v3.50-flip-it-2026-12-07';
+const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
 const bankDone = Object.create(null), bankLoading = Object.create(null);
@@ -1631,6 +1631,12 @@ function cardPic(q, side) {
     return `<figure class="card-pic card-pic-${side === 'q' ? 'q' : 'a'}"><figcaption>${cap}</figcaption><svg viewBox="0 0 ${PIC_W} ${Math.ceil(h)}" aria-hidden="true">${picDefs()}${body}</svg></figure>`;
   } catch (e) { console.error('card picture', e); return ''; }
 }
+// Flip it (the user, 2026-12-07): under the answer, the other direction of the card's fact (data/bb-flips.js), since the
+// quiz often asks the opposite of what the card asked.
+function flipBox(q) {
+  const f = typeof BB_FLIPS !== 'undefined' && q ? BB_FLIPS[q.baseId || q.id] : '';
+  return f ? `<div class="how-hint flip-box" role="note"><b>↔ Flip it:</b> ${fmt(f)}</div>` : '';
+}
 // Structure choices show only the drawing until answered; then each is labeled with its name.
 function structChoice(view, i) { return view && view.figs ? structImg(view.figs[i], 'Structure ' + LETTERS[i]) : ''; }
 function choiceButtons(choices, onclick, opts = {}) {
@@ -2185,7 +2191,7 @@ function finishPick(chosen, other = null, answerMs = null) {
   $('qm-score').textContent = `✓ ${quiz.results.filter(r => r.right).length}/${quiz.results.length}`;
   $('exp-area').innerHTML = giveawayBox(view.q) + finalTwoFeedback(view, chosen, other) + explanationBox(right, view.choices[view.ans], view.q.exp, issueUrl(`Recall · ${view.q.s}`, view.q.q),
     timedOut ? `Time ran out (${Math.round((quiz.speed || SPEED_SECONDS * 1000) / 1000)} seconds). A fact you know well should come back faster: this one is now due for review.`
-      : confusion ? `You chose <b>${fmt(view.choices[chosen])}</b>. ${fmt(meaningOf(confusion))}` : '') + cardPic(view.q, 'a') + (isLessonCard(view.q)
+      : confusion ? `You chose <b>${fmt(view.choices[chosen])}</b>. ${fmt(meaningOf(confusion))}` : '') + cardPic(view.q, 'a') + flipBox(view.q) + (isLessonCard(view.q)
       ? `<div id="lesson-slot">${right ? '<button class="micro-btn how-btn" id="show-how-btn" data-click="showLesson()">💡 Show me how</button>' : lessonBox(view.q, { mode: 'recall', view, prefix: 'cb', figure: view.q.chart || null })}</div>`
       : howBox(view.q, { ctx: { mode: 'recall', view, prefix: 'cb', figure: view.q.chart || null } }));
   if (isLessonCard(view.q) && right) stepper = null;
@@ -2351,7 +2357,7 @@ function showAnsweredView(view) {
   if (!$('cb-0')) $('choices-area').innerHTML = choiceButtons(view.choices, 'pick', { view });
   view.choices.forEach((_, i) => { const b = $('cb-' + i); if (!b) return; b.disabled = true; if (i === view.ans) b.classList.add('correct'); else if (i === r.chosen) b.classList.add('wrong'); });
   if ($('hint-area')) $('hint-area').innerHTML = '';
-  $('exp-area').innerHTML = explanationBox(r.right, view.choices[view.ans], view.q.exp, '', '') + cardPic(view.q, 'a') + howBox(view.q, { static: true });
+  $('exp-area').innerHTML = explanationBox(r.right, view.choices[view.ans], view.q.exp, '', '') + cardPic(view.q, 'a') + flipBox(view.q) + howBox(view.q, { static: true });
   $('nxt-area').innerHTML = '';
   $('go-on').innerHTML = `<button class="next-btn next-card-btn" id="next-card-btn" data-click="nextQ()">${quiz.idx + 1 >= quiz.items.length ? 'See results →' : 'Next card →'}</button>`;
   paintGiveaway(view.q);
