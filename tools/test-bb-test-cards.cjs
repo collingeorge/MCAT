@@ -154,4 +154,9 @@ for (const [id, p] of Object.entries(PICS)) {
   assert.equal(!!q, !!p.q, id + ': setup picture only when marked q');
   if (q) for (const secret of [p.res, p.out, p.note].filter(Boolean)) assert(!q.includes(pctx.esc(secret)), id + ': setup picture hides the answer');
 }
+// Flip it (data/bb-flips.js, 2026-12-07): one short line per card, keyed by a real B/B card id, shown under the answer.
+vm.runInContext(fs.readFileSync(root + '/data/bb-flips.js', 'utf8').replace(/^const /mg, 'var '), ctx);
+const FLIPS = ctx.BB_FLIPS;
+assert(Object.keys(FLIPS).length >= 200 && Object.entries(FLIPS).every(([id, f]) => picIds.includes(id) && typeof f === 'string' && f.length > 10 && f.length <= 120), 'flip lines: real card ids, one short line each');
+assert(appSrc.includes("cardPic(view.q, 'a') + flipBox(view.q) + (isLessonCard") && appSrc.includes("cardPic(view.q, 'a') + flipBox(view.q) + howBox"), 'flip line shown under the answer');
 console.log('B/B Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods, ' + Object.keys(PICS).length + ' pictures');
