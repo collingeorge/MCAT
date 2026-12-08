@@ -48,6 +48,11 @@ async function main(){
  cloud={revision:4,payload:{schema:1,values:{mcat2_stats:{biology:{c:9,t:10}}}}};
  data.set(api.storageKey('mcat2_stats'),JSON.stringify({biology:{c:7,t:8}}));api.changed();await api.sync();assert.equal(cloud.revision,4,'A newer remote snapshot cannot be silently overwritten');assert.match(el('account-status').textContent,/Another device/);
  await api.choose('cloud');assert.equal(JSON.parse(data.get(api.storageKey('mcat2_stats'))).biology.c,9);
+ // Sync now (2026-12-07): when the cloud copy differs, this browser's signed-in copy is saved over it, with no question.
+ cloud={revision:7,payload:{schema:1,values:{mcat2_stats:{biology:{c:1,t:2}}}}};
+ data.set(api.storageKey('mcat2_stats'),JSON.stringify({biology:{c:10,t:11}}));api.changed();await api.syncNow();
+ assert.equal(cloud.revision,8);assert.equal(cloud.payload.values.mcat2_stats.biology.c,10,"Sync now saves this browser's copy");assert.match(el('sync-toast').textContent,/Synced\. All your progress is saved/);
+ assert.equal(JSON.parse(data.get(api.storageKey('mcat2_stats'))).biology.c,10,'The device copy is kept');
  await api.logout();assert.equal(api.storageKey('mcat2_stats'),'mcat2_stats');assert.equal(JSON.parse(data.get('mcat2_stats')).biology.c,4,'Guest progress is preserved');
  el('account-email').value=loginUser.email;el('account-password').value='test-only-password';await api.action('login');
  assert(api.storageKey('mcat2_stats').includes(A),'Signing back in automatically restores the account scope');
