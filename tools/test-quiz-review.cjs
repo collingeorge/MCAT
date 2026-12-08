@@ -91,6 +91,25 @@ assert.equal(run('masteryQuizMissCards(masteryLoad(), { subj: "cp" }).length'), 
 run('goHome()');
 run('showProgress()'); assert.match(el('results-body').innerHTML, /Past quizzes \(1\)/, 'on Progress too');
 
+// ── High-yield warm-up (the user, 2026-12-08): 50 cards, every content category and topic, mostly the most-tested
+// methods, 1–2 low-yield ones; a different card per method each day ──
+for (const s of ['cp', 'bb', 'ps']) {
+  const w = JSON.parse(run(`(() => { const d = masteryDeck('${s}', 'flashcards'), w = masteryWarmupCards('${s}'), top = Math.max(...d.map(q => Number(q.freq) || 1));
+    return JSON.stringify({ n: w.length, ids: new Set(w.map(q => q.id)).size, cats: [new Set(w.map(masteryCategory)).size, new Set(d.map(masteryCategory)).size],
+      topics: [new Set(w.map(q => q.s)).size, new Set(d.map(q => q.s)).size], top: w.filter(q => (Number(q.freq) || 1) === top).length, inDeck: w.every(q => d.includes(q)) }); })()`));
+  assert.equal(w.n, 50, s + ': 50 cards'); assert.equal(w.ids, 50, s + ': no card twice'); assert(w.inDeck, s + ': from the core deck');
+  assert.equal(w.cats[0], w.cats[1], s + ': every content category'); assert.equal(w.topics[0], w.topics[1], s + ': every topic');
+  assert(w.top >= 1, s + ': the most-tested method is in');
+}
+assert.equal(run('masteryWarmupCards("cars").length'), 0, 'not CARS (whole passages)');
+assert(run('(() => { const a = masteryWarmupCards("bb", 50, "2026-12-08").map(q => q.id), b = masteryWarmupCards("bb", 50, "2026-12-09").map(q => q.id); return a.some(id => !b.includes(id)); })()'), 'other cards the next day');
+// Before the quiz: the misses (7 left), the quiz's cards, then the warm-up up to 60 with the quiz's cards, every topic.
+assert(run(`(() => { const l = masteryPreQuizCards('cp'), rest = l.filter(c => !/^qz:/.test(c.id)), d = masteryDeck('cp', 'flashcards');
+  return l.filter(c => /^qz:/.test(c.id)).length === 7 && rest.length === 60 && d.every(q => rest.some(c => c.s === q.s)); })()`), 'the review before the quiz ends with the warm-up');
+run('renderHome()'); assert.match(el('today-plan').innerHTML, /data-click="startWarmup\(\)">🔥 High-yield warm-up \(50\)/, 'a warm-up button on TODAY');
+run('startWarmup()'); assert.equal(run('quiz.label'), 'High-yield warm-up'); assert.equal(run('quiz.items.length'), 50);
+run('goHome()');
+
 // ── Backfill: a quiz taken before answers were saved comes back from the mistake log ──
 run(`(() => { const m = masteryLoad(), t = m.tests.at(-1); for (const k of ['answers', 'setId', 'answered', 'notReached', 'timedOut']) delete t[k]; masterySave(m); })()`);
 assert.equal(run('masteryLoad().tests.at(-1).answers'), undefined);
