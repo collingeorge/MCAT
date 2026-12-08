@@ -60,6 +60,8 @@ async function main() {
     assert.equal(row(req('/', { 'User-Agent': CHROME })), null, 'only browser navigations count');
     assert.equal(row(req('/missing.html'), 404), null); assert.equal(row(req('/', nav, 'HEAD')), null);
     assert.equal(row(req('/a%3Cb%3E.html')), null, 'odd page names are not stored');
+    for (const p of ['/about', '/about/', '/about.html']) assert.equal(row(req(p)).page, '/about.html', 'pages opened without .html count too: ' + p);
+    for (const p of ['/sw.js', '/robots.txt', '/data/cards.json', '/a/b']) assert.equal(row(req(p)), null, 'files and nested paths are not pages: ' + p);
     // The write: only the seven fields, after the response; a failing database never breaks the page.
     const writes = [], waits = [];
     const env = { VISITS: { prepare: sql => ({ bind: (...a) => ({ run: async () => { writes.push({ sql, a }); } }), run: async () => {} }) } };
