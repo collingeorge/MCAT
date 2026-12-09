@@ -109,6 +109,15 @@ assert(run(`(() => { const l = masteryPreQuizCards('cp'), rest = l.filter(c => !
   return l.filter(c => /^qz:/.test(c.id)).length === 8 && l.slice(0, 8).every(c => /^qz:/.test(c.id)) && rest.length === 60 && d.every(q => rest.some(c => c.s === q.s)); })()`), 'the review before the quiz: all the last quiz\'s misses, then the warm-up');
 run('renderHome()'); assert.match(el('today-plan').innerHTML, /data-click="startWarmup\(\)">🔥 High-yield warm-up \(50\)/, 'a warm-up button on TODAY');
 run('startWarmup()'); assert.equal(run('quiz.label'), 'High-yield warm-up'); assert.equal(run('quiz.items.length'), 50);
+assert.equal(run('quiz.teachNew'), true, 'a new card in the warm-up opens its lesson first');
+run('goHome()');
+// Focus drills (the user, 2026-12-08): a graph drill (a graph or table on every card) and B/B amino acids (1A only), one
+// card per method; a new card opens its lesson first.
+for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const g = masteryFocusCards('${s}', 'graphs'); return g.length === 20 && new Set(g.map(q => q.method || q.id)).size === 20 && g.every(q => q.chart || Array.isArray(q.choiceFigs) || q.skill === 'SIRS 4'); })()`), s + ': graph drill');
+assert(run(`(() => { const a = masteryFocusCards('bb', 'aa'); return a.length > 5 && a.every(q => masteryCategory(q) === '1A'); })()`), 'amino acid drill: 1A only');
+assert.equal(run(`masteryFocusCards('cp', 'aa').length`), 0, 'amino acids only in B/B');
+assert.match(run(`masteryFocusBtns('bb')`), /startFocus\('aa'\)">🧬 Amino acids &amp; proteins \(\d+\)/);
+run(`startFocus('graphs')`); assert.equal(run('quiz.label'), 'Graph drill'); assert.equal(run('quiz.items.length'), 20); assert.equal(run('quiz.teachNew'), true);
 run('goHome()');
 
 // ── The score report scores a section from its quizzes (the user, 2026-12-08), graded like every other score: the last 3
