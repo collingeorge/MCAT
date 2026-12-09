@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.58-quiz-misses-first-2026-12-08';
+const ASSET_V = '?v=mcat-v3.59-focus-drills-2026-12-08';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1320,7 +1320,7 @@ function beginQuiz(questions, label, opts = {}) {
   const items = questions.map(x => (x && x.q && x.choices === undefined ? makeView(x.q, x.reason) : makeView(x)));
   // No mastery loop, shaky repeats or confusion follow-ups (2026-12-03). One exception (the user, 2026-12-05): a missed
   // card comes back a few cards later, the same card, until it is answered right; then it never comes back.
-  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: false, repeatMisses: opts.repeatMisses !== false, fixMode: !!opts.fixMode, weekMode: !!opts.weekMode, fixSeen: new Set(), speed: opts.speed || 0, tellDrill: !!opts.tellDrill, extras: 0, pending: null, mastery: opts.mastery || null,
+  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: false, repeatMisses: opts.repeatMisses !== false, fixMode: !!opts.fixMode, weekMode: !!opts.weekMode, fixSeen: new Set(), speed: opts.speed || 0, tellDrill: !!opts.tellDrill, teachNew: !!opts.teachNew, extras: 0, pending: null, mastery: opts.mastery || null,
     loop: new Map(), shakyDone: new Set(), lastForm: new Map(), cleared: 0, masteryDay: null, masteryCounted: null, topicOf: null });
   show('screen-quiz');
   startQuizTimer();
@@ -1680,7 +1680,10 @@ function renderQuizQuestion() {
   $('qm-subject').textContent = quiz.label;
   $('qm-score').textContent = `✓ ${correct}/${quiz.results.length}`;
   const flagged = !!flaggedIds()[q.id];
-  const why = view.reason === 'weak'
+  // A card never answered before, in a warm-up, drill or review, opens its lesson first (the user, 2026-12-08: "This
+  // was never taught or tested").
+  const isNew = !!quiz.teachNew && !view.result && !!teachOf(q) && !(loadMem()[q.baseId || q.id] || {}).seen;
+  const why = isNew && !view.reason ? 'New card: its lesson opens first' : view.reason === 'weak'
     ? `${REASONS.weak}: ${KEY_LABEL[q.key] || q.s}${(() => { const m = topicMastery(q.key); return m.p != null ? ` (${Math.round(m.p * 100)}% predicted)` : ''; })()}`
     : view.reason === 'loop' ? `${REASONS.loop} (${view.loopStreak || 0} of ${LOOP_TARGET} correct in a row)`
     : view.reason ? REASONS[view.reason] : '';
@@ -1708,7 +1711,7 @@ function renderQuizQuestion() {
   if ($('reveal-btn')) $('reveal-btn').focus({ preventScroll: true });
   startSpeedTimer();
   // In today's plan, every Practice Exam card opens its step-by-step lesson by itself.
-  if ((quiz.mastery === 'guided' || quiz.mastery === 'lessons' || quiz.mastery === 'followup') && teachOf(q)) teachStep(1);
+  if ((quiz.mastery === 'guided' || quiz.mastery === 'lessons' || quiz.mastery === 'followup' || isNew) && teachOf(q)) teachStep(1);
 }
 // Recall first: retrieving the answer before seeing options builds stronger memory
 // than recognizing it, so the choices stay hidden until you've thought of it
