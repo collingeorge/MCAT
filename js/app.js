@@ -1320,7 +1320,7 @@ function beginQuiz(questions, label, opts = {}) {
   const items = questions.map(x => (x && x.q && x.choices === undefined ? makeView(x.q, x.reason) : makeView(x)));
   // No mastery loop, shaky repeats or confusion follow-ups (2026-12-03). One exception (the user, 2026-12-05): a missed
   // card comes back a few cards later, the same card, until it is answered right; then it never comes back.
-  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: false, repeatMisses: opts.repeatMisses !== false, fixMode: !!opts.fixMode, weekMode: !!opts.weekMode, fixSeen: new Set(), speed: opts.speed || 0, tellDrill: !!opts.tellDrill, extras: 0, pending: null, mastery: opts.mastery || null,
+  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: false, repeatMisses: opts.repeatMisses !== false, fixMode: !!opts.fixMode, weekMode: !!opts.weekMode, fixSeen: new Set(), speed: opts.speed || 0, tellDrill: !!opts.tellDrill, teachNew: !!opts.teachNew, extras: 0, pending: null, mastery: opts.mastery || null,
     loop: new Map(), shakyDone: new Set(), lastForm: new Map(), cleared: 0, masteryDay: null, masteryCounted: null, topicOf: null });
   show('screen-quiz');
   startQuizTimer();
@@ -1680,7 +1680,10 @@ function renderQuizQuestion() {
   $('qm-subject').textContent = quiz.label;
   $('qm-score').textContent = `✓ ${correct}/${quiz.results.length}`;
   const flagged = !!flaggedIds()[q.id];
-  const why = view.reason === 'weak'
+  // A card never answered before, in a warm-up, drill or review, opens its lesson first (the user, 2026-12-08: "This
+  // was never taught or tested").
+  const isNew = !!quiz.teachNew && !view.result && !!teachOf(q) && !(loadMem()[q.baseId || q.id] || {}).seen;
+  const why = isNew && !view.reason ? 'New card: its lesson opens first' : view.reason === 'weak'
     ? `${REASONS.weak}: ${KEY_LABEL[q.key] || q.s}${(() => { const m = topicMastery(q.key); return m.p != null ? ` (${Math.round(m.p * 100)}% predicted)` : ''; })()}`
     : view.reason === 'loop' ? `${REASONS.loop} (${view.loopStreak || 0} of ${LOOP_TARGET} correct in a row)`
     : view.reason ? REASONS[view.reason] : '';
@@ -1708,7 +1711,7 @@ function renderQuizQuestion() {
   if ($('reveal-btn')) $('reveal-btn').focus({ preventScroll: true });
   startSpeedTimer();
   // In today's plan, every Practice Exam card opens its step-by-step lesson by itself.
-  if ((quiz.mastery === 'guided' || quiz.mastery === 'lessons' || quiz.mastery === 'followup') && teachOf(q)) teachStep(1);
+  if ((quiz.mastery === 'guided' || quiz.mastery === 'lessons' || quiz.mastery === 'followup' || isNew) && teachOf(q)) teachStep(1);
 }
 // Recall first: retrieving the answer before seeing options builds stronger memory
 // than recognizing it, so the choices stay hidden until you've thought of it
