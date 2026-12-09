@@ -1488,7 +1488,37 @@ function startWarmup() {
   if (!masteryBanksThen(startWarmup)) return;
   const list = masteryWarmupCards(masteryPlanNow().subj);
   if (!list.length) { masteryNotice('No cards for a warm-up yet.'); return; }
-  beginQuiz(list, 'High-yield warm-up', { adaptive: false });
+  beginQuiz(list, 'High-yield warm-up', { adaptive: false, teachNew: true });
+}
+// Focus drills (the user, 2026-12-08: "build anything that needs to be added"), from the core deck, one card per method,
+// the most-tested first, a different card per method each day; a card new to you opens its lesson first.
+// Graphs: a graph or table to read, or graphs as the choices (data skill 4 was the weakest). Amino acids: B/B 1A.
+const MASTERY_FOCUS = {
+  graphs: { label: '📈 Graph drill', title: 'Graph drill', n: 20, note: 'Read the graph or table, then answer.', pick: q => !!(q.chart || Array.isArray(q.choiceFigs) || q.skill === 'SIRS 4') },
+  aa: { label: '🧬 Amino acids &amp; proteins', title: 'Amino acids & proteins', n: 20, subj: ['bb'], note: 'Side chains, charge, structure and enzymes (AAMC 1A).', pick: q => masteryCategory(q) === '1A' }
+};
+function masteryFocusCards(subj, kind, day = localDay()) {
+  const f = MASTERY_FOCUS[kind];
+  if (!f || subj === 'cars' || (f.subj && !f.subj.includes(subj))) return [];
+  const deck = (masteryDeck(subj, 'flashcards') || []).filter(f.pick);
+  const turn = Math.floor(Date.parse(day) / 86400000) || 0, fq = cs => Math.max(...cs.map(q => Number(q.freq) || 1)), byM = new Map();
+  deck.forEach(q => { const k = q.method || q.id; if (!byM.has(k)) byM.set(k, []); byM.get(k).push(q); });
+  return [...byM.values()].sort((a, b) => fq(b) - fq(a) || b.length - a.length).slice(0, f.n).map(cs => cs[turn % cs.length])
+    .sort((a, b) => masteryCategory(a).localeCompare(masteryCategory(b)));
+}
+// The drill buttons under the warm-up on TODAY, with their card counts once the cards have loaded.
+function masteryFocusBtns(subj) {
+  const ready = typeof bankReady !== 'function' || (bankReady('cp') && bankReady('fl') && bankReady('cpt'));
+  return Object.entries(MASTERY_FOCUS).filter(([, f]) => subj !== 'cars' && (!f.subj || f.subj.includes(subj))).map(([k, f]) => {
+    let n = null; if (ready) { try { n = masteryFocusCards(subj, k).length; } catch (e) { n = null; } }
+    return n === 0 ? '' : '<div class="today-focus"><button class="new-quiz-btn today-start" data-click="startFocus(\'' + k + '\')">' + f.label + (n ? ' (' + n + ')' : '') + '</button><p class="muted-note">' + esc(f.note) + '</p></div>';
+  }).join('');
+}
+function startFocus(kind) {
+  if (!masteryBanksThen(() => startFocus(kind))) return;
+  const list = masteryFocusCards(masteryPlanNow().subj, kind);
+  if (!list.length) { masteryNotice('No cards for this drill yet.'); return; }
+  beginQuiz(list, MASTERY_FOCUS[kind].title, { adaptive: false, teachNew: true });
 }
 function masteryPreQuizLeft(subj, m = masteryLoad()) {
   const done = new Set(((m.days || {})[localDay()] || {}).preDone || []);
@@ -1498,7 +1528,7 @@ function startPreQuiz() {
   if (!masteryBanksThen(startPreQuiz)) return;
   const left = masteryPreQuizLeft(masteryPlanNow().subj);
   if (!left.length) { startMasteryTest('daily'); return; }
-  beginQuiz(left, 'Review before the quiz', { adaptive: false, fixMode: true, mastery: 'prequiz' });
+  beginQuiz(left, 'Review before the quiz', { adaptive: false, fixMode: true, mastery: 'prequiz', teachNew: true });
 }
 // "Answered 18 of 30 · 10 of 18 right (56%) · 12 not reached" (the scaled score counts unanswered as wrong, as the
 // real test does). An older row without `answered` reads as all answered.
@@ -1696,6 +1726,6 @@ function masteryCard() {
   const wk = typeof CPTQ !== 'undefined' && CPTQ.length ? masteryWeekMissCards().length + masteryQuizMissCards(masteryLoad(), { from: localDay(new Date(Date.now() - 6 * 86400000)) }).length : null;
   const todayLinks = plan.status === 'study' ? '<div class="today-extras">' + (wk !== 0 ? btn('🔁 This week’s misses' + (wk ? ' (' + wk + ')' : ''), 'startWeekMisses()', false) + ' ' : '') + (typeof FULL_EXAMS !== 'undefined' && FULL_EXAMS.length ? '<a class="micro-btn today-start" href="exams.html">📝 Full-length exams (' + FULL_EXAMS.length + ')</a>' : '') + ' ' + btn('⚑ Flagged cards' + (typeof flaggedIds === 'function' && Object.keys(flaggedIds()).length ? ' (' + Object.keys(flaggedIds()).length + ')' : ''), 'showFlags()', false) + '<p class="muted-note">Misses: every flashcard you missed in the last 7 days and have not fixed yet, all sections. Full-length: all four sections, timed, with the real breaks.</p></div>' : '';
   // High-yield warm-up at the top of TODAY (the user, 2026-12-08: "move it to the top").
-  const warmTop = plan.status === 'study' && ['cp', 'bb', 'ps'].includes(plan.subj) ? '<div class="today-extras today-warmup">' + btn('🔥 High-yield warm-up (' + MASTERY_WARMUP_N + ')', 'startWarmup()') + '<p class="muted-note">Every topic, mostly the most-tested ones. Take it before a quiz or a full-length test.</p></div>' : '';
+  const warmTop = plan.status === 'study' && ['cp', 'bb', 'ps'].includes(plan.subj) ? '<div class="today-extras today-warmup">' + btn('🔥 High-yield warm-up (' + MASTERY_WARMUP_N + ')', 'startWarmup()') + '<p class="muted-note">Every topic, mostly the most-tested ones. Take it before a quiz or a full-length test.</p>' + masteryFocusBtns(plan.subj) + '</div>' : '';
   return head + warmTop + latest + weak + mastered + body + todayLinks + (plan.status === 'study' ? unseenLine(plan) : '') + sections + masteryPastHtml(masteryLoad()) + controls;
 }
