@@ -138,9 +138,10 @@ function masteryCleanReview(t) {
   if (t.backfilled === true) out.backfilled = true;
   return out;
 }
-// Current section: the one the student picked, else the first not yet mastered (in path order).
+// Current section: the one the student picked (a mastered one too: the user, 2026-12-10, revisit any section),
+// else the first not yet mastered (in path order).
 function masterySubject(m, today) {
-  if (m.current && !(m.passed[m.current] && m.passed[m.current] < today)) return m.current;
+  if (m.current) return m.current;
   return MASTERY.order.find(s => !(m.passed[s] && m.passed[s] < today)) || null;
 }
 // Distinct test days (latest test of each day) ending at the most recent one, counted while at or above goal.
@@ -1645,7 +1646,8 @@ function masteryCard() {
   // Fix today's sub-topics as soon as the day's plan is shown.
   if (plan.status === 'study') { const m = masteryLoad(), d = localDay(), before = JSON.stringify(m.days[d] || null); masteryDayRow(m, plan.subj); if (JSON.stringify(m.days[d]) !== before) { masterySave(m); plan = masteryPlanNow(m); } }
   const name = s => esc(masteryName(s));
-  const path = plan.order.map(s => '<span class="mastery-chip' + (plan.passed[s] ? ' done' : s === plan.subj ? ' on' : '') + '">' + (plan.passed[s] ? '✓ ' : '') + name(s) + '</span>').join('<span class="mastery-arrow" aria-hidden="true">→</span>');
+  // Each chip switches TODAY to that section (the user, 2026-12-10: move on or go back by hand).
+  const path = plan.order.map(s => '<button type="button" class="mastery-chip' + (s === plan.subj ? ' on' : plan.passed[s] ? ' done' : '') + '" data-click="setMasterySubject(\'' + s + '\')" aria-pressed="' + (s === plan.subj) + '" title="Study ' + name(s) + ' now">' + (plan.passed[s] ? '✓ ' : '') + name(s) + '</button>').join('<span class="mastery-arrow" aria-hidden="true">→</span>');
   const head = '<div class="today-head"><div><div class="section-label">TODAY › Section mastery</div><div class="today-date">' + (plan.subj ? '<b>' + name(plan.subj) + '</b> · goal ' + plan.goal + ' on ' + MASTERY.passDays + ' days in a row' : 'All sections mastered') + '</div></div></div>' +
     '<div class="mastery-path">' + path + '</div>';
   if (plan.status === 'complete') return head + '<p class="today-alldone">✓ Every section in the path is at goal. Keep your scores up with due reviews and full-length practice.</p>';
@@ -1720,7 +1722,7 @@ function masteryCard() {
       return '<li class="today-step' + (s.done ? ' done' : '') + '"><span class="today-num" aria-hidden="true">' + (s.done ? '✓' : num) + '</span><div class="today-body"><div class="today-title"><b>' + title + '</b>' + (count ? ' <span class="today-count">' + count + '</span>' : '') + time + '</div><div class="today-detail">' + detail + '</div>' + button + '</div></li>';
     }).join('') + '</ol>';
   }
-  const mastered = plan.masteredToday ? '<p class="today-alldone">✓ ' + name(plan.subj) + ' reached goal on ' + MASTERY.passDays + ' days in a row. The next section starts tomorrow.</p>' : '';
+  const mastered = plan.masteredToday ? '<p class="today-alldone">✓ ' + name(plan.subj) + ' reached goal on ' + MASTERY.passDays + ' days in a row. The next section starts tomorrow, or tap any section above.</p>' : '';
   const controls = '<details class="mastery-settings"><summary>Path settings</summary><label>Goal <select data-change="setMasteryGoal(this.value)">' + MASTERY.goals.map(g => '<option value="' + g + '"' + (g === plan.goal ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></label> <label>Cards a day <select data-change="setMasteryPerDay(this.value)">' + MASTERY.perDay.map(n => '<option value="' + n + '"' + (n === plan.perDay ? ' selected' : '') + '>' + n + ' + ' + n + '</option>').join('') + '</select></label> <label>Study this section now <select data-change="setMasterySubject(this.value)"><option value="">Next in path</option>' + MASTERY.order.map(s => '<option value="' + s + '"' + (s === plan.subj && masteryLoad().current === s ? ' selected' : '') + '>' + name(s) + '</option>').join('') + '</select></label>' + (plan.status === 'study' ? ' ' + btn('Retake diagnostic', "startMasteryTest('diagnostic')", false) : '') + '</details>';
   // Untimed full C/P sections (59 questions, no timer), for working every question through.
   const sj = plan.subj, sa = sj === 'cp' ? '' : ",false,'" + sj + "'";
