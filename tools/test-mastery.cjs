@@ -125,6 +125,9 @@ assert.equal(plan(g, '2026-12-03').streak, 0); assert.equal(plan(g, '2026-12-03'
 // Picking a subject studies it now, out of order.
 p = plan({ current: 'ps' }, '2026-11-20');
 assert.equal(p.subj, 'ps'); assert.equal(p.status, 'diagnostic');
+// A mastered section can be picked again (the user, 2026-12-10): its plan, quiz and sections come back.
+p = plan({ ...m, current: 'cp' }, '2026-11-20');
+assert.equal(p.subj, 'cp'); assert.equal(p.status, 'study'); assert(p.steps.some(s => s.id === 'test'));
 // Bad or synced-garbage data never crashes the plan.
 assert.equal(plan({ tests: [null, { subj: 'x' }], days: [], passed: 5, goal: 7 }, '2026-11-20').subj, 'cp');
 // All subjects mastered.
