@@ -119,6 +119,9 @@ assert.equal(run(`masteryFocusCards('cp', 'aa').length`), 0, 'amino acids only i
 assert.match(run(`masteryFocusBtns('bb')`), /startFocus\('aa'\)">🧬 Amino acids &amp; proteins \(\d+\)/);
 run(`startFocus('graphs')`); assert.equal(run('quiz.label'), 'Graph drill'); assert.equal(run('quiz.items.length'), 20); assert.equal(run('quiz.teachNew'), true);
 run('goHome()');
+// Tell-apart sets (the user, 2026-12-09): every B/B card with a pair, in set order, offered whatever section is studied.
+for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs'), all = BB_GAP_CARDS.filter(c => c.pair); return p.length === all.length && p.length >= 18 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets');
+assert.match(run(`masteryFocusBtns('cp')`), /startFocus\('pairs'\)">🔀 Tell-apart sets \(\d+\)/);
 
 // ── The score report scores a section from its quizzes (the user, 2026-12-08), graded like every other score: the last 3
 // quizzes and diagnostics pooled (here the diagnostic 30/59 and the quiz 10/30), the same raw-to-scaled table, ± band

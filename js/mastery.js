@@ -1495,21 +1495,24 @@ function startWarmup() {
 // Graphs: a graph or table to read, or graphs as the choices (data skill 4 was the weakest). Amino acids: B/B 1A.
 const MASTERY_FOCUS = {
   graphs: { label: '📈 Graph drill', title: 'Graph drill', n: 20, note: 'Read the graph or table, then answer.', pick: q => !!(q.chart || Array.isArray(q.choiceFigs) || q.skill === 'SIRS 4') },
-  aa: { label: '🧬 Amino acids &amp; proteins', title: 'Amino acids & proteins', n: 20, subj: ['bb'], note: 'Side chains, charge, structure and enzymes (AAMC 1A).', pick: q => masteryCategory(q) === '1A' }
+  aa: { label: '🧬 Amino acids &amp; proteins', title: 'Amino acids & proteins', n: 20, subj: ['bb'], note: 'Side chains, charge, structure and enzymes (AAMC 1A).', pick: q => masteryCategory(q) === '1A' },
+  // Tell-apart sets (2026-12-09): 2–3 B/B cards per missed concept that flip one detail, kept in set order. from: the
+  // deck they come from, so the button stays on TODAY while another section is being studied.
+  pairs: { label: '🔀 Tell-apart sets', title: 'Tell-apart sets', n: 40, from: 'bb', byId: true, note: 'Each set flips one detail. Spot what changed.', pick: q => !!q.pair }
 };
 function masteryFocusCards(subj, kind, day = localDay()) {
   const f = MASTERY_FOCUS[kind];
-  if (!f || subj === 'cars' || (f.subj && !f.subj.includes(subj))) return [];
-  const deck = (masteryDeck(subj, 'flashcards') || []).filter(f.pick);
+  if (!f || (!f.from && (subj === 'cars' || (f.subj && !f.subj.includes(subj))))) return [];
+  const deck = (masteryDeck(f.from || subj, 'flashcards') || []).filter(f.pick);
   const turn = Math.floor(Date.parse(day) / 86400000) || 0, fq = cs => Math.max(...cs.map(q => Number(q.freq) || 1)), byM = new Map();
   deck.forEach(q => { const k = q.method || q.id; if (!byM.has(k)) byM.set(k, []); byM.get(k).push(q); });
   return [...byM.values()].sort((a, b) => fq(b) - fq(a) || b.length - a.length).slice(0, f.n).map(cs => cs[turn % cs.length])
-    .sort((a, b) => masteryCategory(a).localeCompare(masteryCategory(b)));
+    .sort((a, b) => f.byId ? String(a.id).localeCompare(String(b.id)) : masteryCategory(a).localeCompare(masteryCategory(b)));
 }
 // The drill buttons under the warm-up on TODAY, with their card counts once the cards have loaded.
 function masteryFocusBtns(subj) {
   const ready = typeof bankReady !== 'function' || (bankReady('cp') && bankReady('fl') && bankReady('cpt'));
-  return Object.entries(MASTERY_FOCUS).filter(([, f]) => subj !== 'cars' && (!f.subj || f.subj.includes(subj))).map(([k, f]) => {
+  return Object.entries(MASTERY_FOCUS).filter(([, f]) => f.from || (subj !== 'cars' && (!f.subj || f.subj.includes(subj)))).map(([k, f]) => {
     let n = null; if (ready) { try { n = masteryFocusCards(subj, k).length; } catch (e) { n = null; } }
     return n === 0 ? '' : '<div class="today-focus"><button class="new-quiz-btn today-start" data-click="startFocus(\'' + k + '\')">' + f.label + (n ? ' (' + n + ')' : '') + '</button><p class="muted-note">' + esc(f.note) + '</p></div>';
   }).join('');
