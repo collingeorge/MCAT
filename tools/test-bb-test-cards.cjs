@@ -123,7 +123,7 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
   assert(Array.isArray(GAP) && GAP.length >= 20, 'B/B gap cards');
   for (const c of GAP) {
     const w = c.id + ': ';
-    assert(/^bbt-gap-\d{2}$/.test(c.id) && !gids.has(c.id) && !ids.has(c.id), w + 'id'); gids.add(c.id);
+    assert(/^bbt-gap-\d{2,3}$/.test(c.id) && !gids.has(c.id) && !ids.has(c.id), w + 'id'); gids.add(c.id);
     assert(CATS.includes(c.aamc) && DISCS.includes(c.disc) && SKILLS.includes(c.skill) && c.method && c.s, w + 'aamc / disc / skill / method');
     assert(!c.passage && !c.pid && !c.figures, w + 'no passage');
     assert(Array.isArray(c.choices) && c.choices.length === 4 && new Set(c.choices).size === 4 && Number.isInteger(c.ans) && c.ans >= 0 && c.ans < 4, w + 'choices and key');
