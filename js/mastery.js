@@ -1499,7 +1499,9 @@ const MASTERY_FOCUS = {
   aa: { label: '🧬 Amino acids &amp; proteins', title: 'Amino acids & proteins', n: 20, subj: ['bb'], note: 'Side chains, charge, structure and enzymes (AAMC 1A).', pick: q => masteryCategory(q) === '1A' },
   // Tell-apart sets (2026-12-09): 2–3 B/B cards per missed concept that flip one detail, kept in set order. from: the
   // deck they come from, so the button stays on TODAY while another section is being studied.
-  pairs: { label: '🔀 Tell-apart sets', title: 'Tell-apart sets', n: 40, from: 'bb', byId: true, note: 'Each set flips one detail. Spot what changed.', pick: q => !!q.pair }
+  pairs: { label: '🔀 Tell-apart sets', title: 'Tell-apart sets', n: 40, from: 'bb', byId: true, note: 'Each set flips one detail. Spot what changed.', pick: q => !!q.pair && !q.round },
+  // Second set (the user, 2026-12-10): the misses of the second B/B practice section, to drill a week later.
+  pairs2: { label: '🔀 Tell-apart sets 2', title: 'Tell-apart sets 2', n: 40, from: 'bb', byId: true, note: 'From your second B/B section. Each set flips one detail.', pick: q => q.round === 2 }
 };
 function masteryFocusCards(subj, kind, day = localDay()) {
   const f = MASTERY_FOCUS[kind];
@@ -1508,7 +1510,7 @@ function masteryFocusCards(subj, kind, day = localDay()) {
   const turn = Math.floor(Date.parse(day) / 86400000) || 0, fq = cs => Math.max(...cs.map(q => Number(q.freq) || 1)), byM = new Map();
   deck.forEach(q => { const k = q.method || q.id; if (!byM.has(k)) byM.set(k, []); byM.get(k).push(q); });
   return [...byM.values()].sort((a, b) => fq(b) - fq(a) || b.length - a.length).slice(0, f.n).map(cs => cs[turn % cs.length])
-    .sort((a, b) => f.byId ? String(a.id).localeCompare(String(b.id)) : masteryCategory(a).localeCompare(masteryCategory(b)));
+    .sort((a, b) => f.byId ? String(a.id).localeCompare(String(b.id), undefined, { numeric: true }) : masteryCategory(a).localeCompare(masteryCategory(b)));
 }
 // The drill buttons under the warm-up on TODAY, with their card counts once the cards have loaded.
 function masteryFocusBtns(subj) {
