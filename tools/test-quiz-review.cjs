@@ -120,7 +120,10 @@ assert.match(run(`masteryFocusBtns('bb')`), /startFocus\('aa'\)">🧬 Amino acid
 run(`startFocus('graphs')`); assert.equal(run('quiz.label'), 'Graph drill'); assert.equal(run('quiz.items.length'), 20); assert.equal(run('quiz.teachNew'), true);
 run('goHome()');
 // Tell-apart sets (the user, 2026-12-09): every B/B card with a pair, in set order, offered whatever section is studied.
-for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs'), all = BB_GAP_CARDS.filter(c => c.pair); return p.length === all.length && p.length >= 18 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets');
+for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs'), all = BB_GAP_CARDS.filter(c => c.pair && !c.round); return p.length === all.length && p.length >= 18 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets');
+// Tell-apart sets 2 (the user, 2026-12-10): the second section's cards, in number order (bbt-gap-100 after 99).
+for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs2'), all = BB_GAP_CARDS.filter(c => c.round === 2); return p.length === all.length && p.length >= 30 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 2');
+assert.match(run(`masteryFocusBtns('ps')`), /startFocus\('pairs2'\)">🔀 Tell-apart sets 2 \(\d+\)/);
 assert.match(run(`masteryFocusBtns('cp')`), /startFocus\('pairs'\)">🔀 Tell-apart sets \(\d+\)/);
 
 // ── The score report scores a section from its quizzes (the user, 2026-12-08), graded like every other score: the last 3
