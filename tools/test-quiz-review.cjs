@@ -124,6 +124,8 @@ for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusC
 // Tell-apart sets 2 (the user, 2026-12-10): the second section's cards, in number order (bbt-gap-100 after 99).
 for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs2'), all = BB_GAP_CARDS.filter(c => c.round === 2); return p.length === all.length && p.length >= 30 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 2');
 assert.match(run(`masteryFocusBtns('ps')`), /startFocus\('pairs2'\)">🔀 Tell-apart sets 2 \(\d+\)/);
+for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs3'), all = BB_GAP_CARDS.filter(c => c.round === 3); return p.length === all.length && p.length >= 30 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 3');
+assert.match(run(`masteryFocusBtns('ps')`), /startFocus\('pairs3'\)">🔀 Tell-apart sets 3 \(\d+\)/);
 assert.match(run(`masteryFocusBtns('cp')`), /startFocus\('pairs'\)">🔀 Tell-apart sets \(\d+\)/);
 
 // ── The score report scores a section from its quizzes (the user, 2026-12-08), graded like every other score: the last 3
