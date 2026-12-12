@@ -128,6 +128,22 @@ for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusC
 assert.match(run(`masteryFocusBtns('ps')`), /startFocus\('pairs3'\)">🔀 Tell-apart sets 3 \(\d+\)/);
 for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs4'), all = BB_GAP_CARDS.filter(c => c.round === 4); return p.length === all.length && p.length >= 39 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 4');
 assert.match(run(`masteryFocusBtns('ps')`), /startFocus\('pairs4'\)">🔀 Tell-apart sets 4 \(\d+\)/);
+
+// Yield labels (the user, 2026-12-12): every flashcard says high, moderate or low yield; the counts match the cards.
+run("bankReady('cpt'); bankReady('fl')");
+for (const pool of ['CPTQ', 'AQB_QBANK', 'FLQ']) {
+  const none = JSON.parse(run(`JSON.stringify(${pool}.filter(q => !yieldOf(q)).map(q => q.id))`));
+  assert(run(`${pool}.length`) > 300 && none.length === 0, pool + ' cards with no yield label: ' + none.slice(0, 5));
+}
+assert.equal(run('AQB_RULES.filter(q => yieldOf(q)).length'), 0, 'test-strategy rules carry no yield');
+// Recount: distinct AAMC questions per topic, by method (a B/B skill card also counts for its question's topic).
+for (const [s, re] of [['cp', '^[45][A-E]$'], ['ps', '^([6-9]|10)[A-C]$'], ['cars', '^(CMP|RWT|RBT)$']]) {
+  const got = JSON.parse(run(`(() => { const by = {}; for (const q of CPTQ.filter(c => new RegExp('${re}').test(c.aamc))) { const t = yieldOf(q).topic; for (const r of [...(q.from || []), ...(q.twinOf || [])]) (by[t] = by[t] || new Set()).add(String(r).split('#')[0]); } return JSON.stringify(Object.fromEntries(Object.entries(by).map(([t, x]) => [t, x.size]))); })()`));
+  const want = JSON.parse(run(`JSON.stringify(YIELD_N['${s}'])`));
+  for (const t of Object.keys(got)) assert.equal(want[t], got[t], s + ' yield count: ' + t);
+}
+assert.deepEqual(JSON.parse(run('JSON.stringify([0, 6, 7, 17, 18].map(yieldLevel))')), ['low', 'low', 'moderate', 'moderate', 'high']);
+assert.match(run("yieldHtml(CPTQ.find(q => q.method === 'memory type'))"), /yield-high">🔥 High yield<.*Memory: \d+ questions on 6 AAMC tests\./, 'the label names its topic and count');
 assert.match(run(`masteryFocusBtns('cp')`), /startFocus\('pairs'\)">🔀 Tell-apart sets \(\d+\)/);
 
 // ── The score report scores a section from its quizzes (the user, 2026-12-08), graded like every other score: the last 3
