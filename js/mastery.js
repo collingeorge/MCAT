@@ -1503,7 +1503,9 @@ const MASTERY_FOCUS = {
   // Second set (the user, 2026-12-10): the misses of the second B/B practice section, to drill a week later.
   pairs2: { label: '🔀 Tell-apart sets 2', title: 'Tell-apart sets 2', n: 40, from: 'bb', byId: true, note: 'From your second B/B section. Each set flips one detail.', pick: q => q.round === 2 },
   // Third set (the user, 2026-12-11): the misses of the third B/B practice section.
-  pairs3: { label: '🔀 Tell-apart sets 3', title: 'Tell-apart sets 3', n: 40, from: 'bb', byId: true, note: 'From your third B/B section. Each set flips one detail.', pick: q => q.round === 3 }
+  pairs3: { label: '🔀 Tell-apart sets 3', title: 'Tell-apart sets 3', n: 40, from: 'bb', byId: true, note: 'From your third B/B section. Each set flips one detail.', pick: q => q.round === 3 },
+  // Fourth set (the user, 2026-12-12): the misses of the AAMC B/B practice test.
+  pairs4: { label: '🔀 Tell-apart sets 4', title: 'Tell-apart sets 4', n: 40, from: 'bb', byId: true, note: 'From your AAMC B/B practice test. Each set flips one detail.', pick: q => q.round === 4 }
 };
 function masteryFocusCards(subj, kind, day = localDay()) {
   const f = MASTERY_FOCUS[kind];
