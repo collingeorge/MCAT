@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.64-tell-apart-4-2026-12-12';
+const ASSET_V = '?v=mcat-v3.65-yield-labels-2026-12-12';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -324,6 +324,213 @@ const isAamc = q => !!q && (q.subj === AAMC_SECTION.id || q.subj === FL_SECTION.
 const isCpt = q => !!q && q.subj === CPT_SECTION.id;
 const bankOf = q => (isCpt(q) ? CPTQ : isFl(q) ? FLQ : isAamc(q) ? AQB : QB);
 const lookupQ = id => QB_BY_ID.get(id) || AQB_BY_ID.get(id) || FLQ_BY_ID.get(id) || CPTQ_BY_ID.get(id);
+// ── Yield labels (the user, 2026-12-12: rank every flashcard high, moderate or low yield) ──
+// How many questions of the six AAMC practice tests (Practice Exams 1, 3, 4, 5, 6 and the Sample Test) ask each topic.
+// High: 3 or more per test (18+); moderate: 1 or 2 per test (7–17); low: 1 or fewer (0–6). Counted from the Practice
+// Test flashcards, each a twin of an AAMC question (`from`, `twinOf`), by the card's method. A B/B card whose method is a
+// reasoning skill also counts for the topic its question names. tools/test-quiz-review.cjs recounts C/P, P/S and CARS.
+const YIELD_N = {
+  bb: { "Cell cycle & division": 7, "Experiments & data": 60, "Knockouts & blocked pathways": 31, "Inheritance & crosses": 18, "X inactivation & dosage": 2, "Phosphorylation & kinases": 8, "Amino acids & proteins": 29, "DNA replication & repair": 4, "Codons & translation": 10, "Gene expression & splicing": 21, "DNA & RNA structure": 13, "Enzymes": 35, "Metabolism": 32, "Hormones & feedback": 24, "Protein targeting & organelles": 15, "Nerve signals": 15, "Membrane transport & osmosis": 20, "Muscle": 7, "Kidney": 5, "Blood, heart & lungs": 10, "Immune & lymph": 12, "Microbes & viruses": 11, "Reproduction & development": 3, "Evolution & populations": 5, "Biomolecule classes": 8, "Physics & chemistry in biology": 16, "Skin, bone & tissues": 2, "Digestion": 1 },
+  cp: { "Amino acids & proteins": 30, "Enzymes & kinetics": 25, "Acids, bases & buffers": 20, "Solubility & equilibrium": 12, "Thermodynamics & reaction energy": 24, "Moles & stoichiometry": 23, "Gases": 9, "Electrochemistry & redox": 10, "Circuits & electric fields": 16, "Light & optics": 10, "Photons & atoms": 22, "Nuclear & half-life": 14, "Sound & waves": 7, "Fluids & pressure": 11, "Forces, work & power": 11, "Lab separations & spectra": 14, "Organic reactions": 21, "Bonding & molecular shape": 22, "Stereochemistry & naming": 7, "Sugars & nucleic acids": 8, "Membranes & nerves": 2, "Data & experiment logic": 18 },
+  ps: { "Read graphs & tables": 33, "Study design & methods": 48, "Apply the passage to results": 20, "Memory": 19, "Cognitive development (Piaget)": 4, "Thinking, language & problem solving": 11, "Conditioning & learning": 26, "Senses & perception": 20, "Brain & nervous system": 17, "Sleep, drugs & consciousness": 7, "Emotion & stress": 13, "Motivation": 6, "Psychological disorders": 8, "Personality & traits": 12, "Attitudes & persuasion": 7, "Groups & social influence": 20, "Self & identity": 14, "Attribution, prejudice & stigma": 16, "Culture & socialization": 12, "Health & society": 8, "Roles, status & organizations": 8, "Sociology theories": 12, "Inequality & social class": 10, "Population & globalization": 3 },
+  cars: { "Main idea & purpose": 22, "Strengthen or weaken": 29, "New information & new cases": 85, "Function of a detail or example": 32, "Support & evidence for a claim": 33, "Author’s view & attitude": 23, "Meaning of words in context": 23, "Inference & assumptions": 36, "Find it in the passage": 35 },
+  skill: { CMP: 98, RWT: 91, RBT: 129 },
+};
+// The topic of a card with a method (the first match wins).
+const YIELD_METHOD = {
+  bb: [
+    ["Cell cycle & division", /mitosis|oncogene|cyclin|microtubule|growth-arrest|halts cycle/i],
+    ["Experiments & data", /(?<!breathing )control\b(?!led)|read table|hypothesis|evidence against|study variables|passage purpose|pulse-chase|link experiment|lab technique|helper|restriction site|band matching/i],
+    ["Knockouts & blocked pathways", /pathway block|knock|malate|blocked step|block the|operon (none|off)|substrate \+ operon|strain without|brake|MAO|too much NE/i],
+    ["Inheritance & crosses", /dominance|cross prob|x-linked|pedigree|penetrance|autosomal|affected ×|carrier ×|two-gene|germline inher/i],
+    ["X inactivation & dosage", /x inactivation|dosage|replication timing/i],
+    ["Phosphorylation & kinases", /phospho(?!diester)|phosphat(e turns|ase)|kinase|OH sites/i],
+    ["Amino acids & proteins", /amino acid side|side chain|net charge|peptide fragments|protein structure/i],
+    ["DNA replication & repair", /dna replication|telomer/i],
+    ["Codons & translation", /translation and|codons|amino acids lost|trna/i],
+    ["Gene expression & splicing", /gene expression|splicing|transcription|induced enzyme|bacterial-only/i],
+    ["DNA & RNA structure", /nucleotide structure|which phosphate/i],
+    ["Enzymes", /enzyme inhibitor|enzyme class|hydrolase|oxidoreductase|activation energy|km,|never change|allosteric/i],
+    ["Metabolism", /citric|fed vs|atp |enzyme location|electron transport|gluconeo|pentose|ketone|hypoxia|oxygen present|acetyl|can make glucose|fermentation|complex i/i],
+    ["Hormones & feedback", /hormone (source|made)|feedback loop|cortisol|insulin|diabetes|receptor type/i],
+    ["Protein targeting & organelles", /targeting|organelle|signal sequence|cleavage site|secreted|cytoskeleton|motor protein|junction/i],
+    ["Cell cycle & division", /mitosis|oncogene|cyclin|microtubule|growth-arrest/i],
+    ["Nerve signals", /action potential|synaptic|nervous|glial|resting|channel opens|ariz|neuron|axon|sympathetic/i],
+    ["Membrane transport & osmosis", /membrane transport|pump direction|osmolarity/i],
+    ["Muscle", /muscle/i],
+    ["Kidney", /nephron/i],
+    ["Blood, heart & lungs", /vessel|air and blood|hemoglobin|exchange function|surfactant|breath|co2/i],
+    ["Immune & lymph", /immun|lymph|lacteal/i],
+    ["Microbes & viruses", /virus|prion|fung|yeast|bacteri/i],
+    ["Reproduction & development", /germ layer|cleavage|gastrul|induction|reproduct|fertiliz|pregnan|sperm|testes|menstr|gameto/i],
+    ["Evolution & populations", /evolution|drift|selection|hardy|founder/i],
+    ["Biomolecule classes", /biomolecule|steroid|name clues/i],
+    ["Physics & chemistry in biology", /physics|châtelier|half-life|chiral|keq|reduction potential/i],
+    ["Skin, bone & tissues", /skin|tissue|thermo/i],
+  ],
+  cp: [
+    ["Amino acids & proteins", /amino acid|peptide|protein charge|unfold|denatur|disulfide|side-chain|phosphorylatable|free amine/i],
+    ["Enzymes & kinetics", /enzyme|michaelis|lineweaver|\bping|catalytic|kcat|ic50|hill|vmax|alloster|pathway inhib|cofactor|phosphate label/i],
+    ["Acids, bases & buffers", /ioniz?ation state|\[H|henderson|polyprotic|ka·kb|weak base|neutralization/i],
+    ["Solubility & equilibrium", /common-ion|k\/ksp|châtelier|like dissolves/i],
+    ["Thermodynamics & reaction energy", /catalyst|thermodynamic vs|ΔG|energy diagram|combustion|surface area|rate const|heat q|phase diagram/i],
+    ["Moles & stoichiometry", /moles from mol|limiting|molar mass|mass percent|mole fraction|balance|molecular formula|standard curve|net reaction/i],
+    ["Gases", /gas|molar volume|kelvin/i],
+    ["Electrochemistry & redox", /e°cell|faraday|redox|pourbaix|electrolyt/i],
+    ["Circuits & electric fields", /ohm|capacit|field|inside a conductor|resistiv|charge q/i],
+    ["Light & optics", /lens|refraction|focal|color vision|\bpulses?\b/i],
+    ["Photons & atoms", /photon|electron config|fluoresc|ionization-energy|periodic|unpaired|beer/i],
+    ["Nuclear & half-life", /half-life|radioactive|nucleon|fusion/i],
+    ["Sound & waves", /doppler|wave/i],
+    ["Fluids & pressure", /continuity|hydrostatic|buoyan|pressure/i],
+    ["Forces, work & power", /power|kinematic|vector|impulse|atwood|work =|motion graph/i],
+    ["Lab separations & spectra", /chromatog|rf from|boiling|gel elec|nmr|ir o|analytical/i],
+    ["Organic reactions", /e1 |sn2|carbocation|esterif|aldol|alcohol oxid|carbonyl|hydrolysis|exchangeable|abstraction/i],
+    ["Bonding & molecular shape", /vsepr|polarity|intermolec|σ|hybrid|lewis|h-bond donor|solid types|functional group|metal ion|amphipathic|steroid/i],
+    ["Stereochemistry & naming", /chiral|enantiomer|iupac|cyclohexane/i],
+    ["Sugars & nucleic acids", /sugar|glycosid|nucleo|base pairing|tautomer/i],
+    ["Membranes & nerves", /chemiosmotic|action potential/i],
+    ["Data & experiment logic", /evidence|data table|proportional|given formula|dimensional|metric/i],
+  ],
+  ps: [
+    ["Read graphs & tables", /graph|table|read (bar|line|odds|starred|grouped|serial|stereotype)|correlation|fits? LEAST|figure/i],
+    ["Study design & methods", /\b(iv|dv)\b|confound|(research|nonresponse|report|sampling|exclusion|which) bias|design(?! removes)|outlier|validity|generaliz(ability|e to)|research method|study method|name the method|measure|control var|comparison group|operational|manipulation check|cohort|mean|variab|feasible|which method|diverse pop|constant/i],
+    ["Apply the passage to results", /hypothesis|conclusion|prediction|finding|result|extend|combine two|contradicts|explaining variable|interaction to group|passage list|assumption/i],
+    ["Memory", /memory|serial|spreading|interference|rehears|schema/i],
+    ["Cognitive development (Piaget)", /piaget/i],
+    ["Thinking, language & problem solving", /language|linguistic|fixedness|problem-solving|intelligence|attention|confirmation|classify two/i],
+    ["Conditioning & learning", /condition|operant|reinforce|extinct|learning|behaviorist|behaviorism|stimulus|shaping|\bucr\b|mirror|habituat|generalization vs/i],
+    ["Senses & perception", /eye|gestalt|photorec|rods|hue|cues(?! )|weber.s law|jnd|signal detection|perception|senses|receptor type|pheromone|monocular|channel gating/i],
+    ["Brain & nervous system", /brain|nervous|neuro|split|lobe|excitotox|plastic|membrane potential|sympathetic|somatic|blood pressure|dissociation/i],
+    ["Sleep, drugs & consciousness", /rem |alcohol|drug|tolerance|substance|dopamine/i],
+    ["Emotion & stress", /emotion|stress|arousal|adaptation|hostility|nonverbal|display rules/i],
+    ["Motivation", /motivat|maslow/i],
+    ["Psychological disorders", /disorder|symptom|abnormal|depression|dementia|biological cause/i],
+    ["Personality & traits", /personality|(?<!bureaucracy )trait|big five|freud|defense|rogers|genes? versus|match theory to appr/i],
+    ["Attitudes & persuasion", /attitude|dissonance|persuasion|elaboration|compliance|exposure/i],
+    ["Groups & social influence", /influence|group (pol|dec)|polariz|facilitation|loafing|bystander|dyad|reference group|group type|prosocial|inclusive|attraction|attachment|GAM/i],
+    ["Self & identity", /identity|erikson|self-conc|efficacy|locus|looking|kohlberg|mead|parenting/i],
+    ["Attribution, prejudice & stigma", /attribution|actor|prophecy|self-serving|stigma|scapegoat|ism to|ethnocen|discrimination|in-group|labeling|group bias|predicts bias/i],
+    ["Culture & socialization", /sociali[sz]|assimil|cultur|deviance|gender|sex versus|glass/i],
+    ["Health & society", /medicali|\bsick|health|life course|support|determinants|social integration/i],
+    ["Roles, status & organizations", /role|status|bureau|goffman|organiz/i],
+    ["Sociology theories", /sociolog|functional|symbolic|latent|conflict|anomie|construct|paradigm|social approach|match theory to process/i],
+    ["Inequality & social class", /\bses\b|mobility|strati|segreg|capital|intersection|world systems|unequal/i],
+    ["Population & globalization", /gentri|globali|economy|demograph/i],
+  ],
+  cars: [
+    ["Main idea & purpose", /main|central|theme|thesis|primary purpose|author.s purpose|summar/i],
+    ["Strengthen or weaken", /weaken|strengthen|challenge|contradict|contrary|flaw|credib|test a|testable/i],
+    ["New information & new cases", /new |apply|analog|parallel|extend|predict|relevance|outside|view new/i],
+    ["Function of a detail or example", /function|purpose of|role of|rhetoric|effect of|implication of/i],
+    ["Support & evidence for a claim", /support|evidence|claim|generaliz/i],
+    ["Author’s view & attitude", /attitude|view|author|belief/i],
+    ["Meaning of words in context", /meaning|word|define|term|phrase|definition|paraphrase/i],
+    ["Inference & assumptions", /infer|impl|assum|premise|cause|explain|explan|logical|depends|standard|outcome/i],
+    ["Find it in the passage", /detail|stated|passage|identify|example|compar|contrast|paradox|theory|finding|time of|relationship|alternative/i],
+  ],
+};
+// The topic of a card without one (Question Bank and Practice Exam cards), by words in the question and its answer.
+const YIELD_WORDS = {
+  bb: [
+    ["Membrane transport & osmosis", /osmosis|osmoti|osmol|hypertonic|hypotonic|isotonic|distilled water|cotransport|freeze-tolerant|uniport|symport|antiport|facilitated diffusion|fluid mosaic/i],
+    ["Muscle", /\bmuscle (type|fiber|contract)|sarcomere|troponin|tropomyosin|myosin|striated|skeletal muscle/i],
+    ["Cell cycle & division", /mitosis|meiosis|mitotic|meiotic|cell cycle|cyclin|anaphase|metaphase|spindle|nondisjunction|oncogen|tumor suppressor|apopto|checkpoint|chromosome sets|sets of chromosomes|centromere|lead to cancer|initiate cancer/i],
+    ["X inactivation & dosage", /x[- ]inactiv|dosage|barr bod|heterochromatin/i],
+    ["Inheritance & crosses", /\bcross(es|ed)?\b|pedigree|allele|genotype|phenotype|autosomal|x-linked|heterozyg|homozyg|recessive|dominant|inherit|linkage|recombination freq|carrier|loss-of-function|location of its gene|\bxo\b/i],
+    ["Evolution & populations", /evolution|natural selection|genetic drift|hardy|speciation|fitness|allele freq|founder|bottleneck|species|selection favors|isolating|mule/i],
+    ["DNA replication & repair", /replication|dna polymerase|dna repair|telomer|okazaki|helicase|dna ligase|mismatch repair|excision/i],
+    ["Codons & translation", /codon|translat|\btrna|ribosom|reading frame|nonsense|missense|frameshift/i],
+    ["Gene expression & splicing", /transcri|splic|intron|exon|operon|promoter|enhancer|mrna|gene expression|histone|methylat|epigen|chromatin|polyadenyl|antisense|\brna/i],
+    ["DNA & RNA structure", /phosphodiester|base pair|purine|pyrimidine|nucleotide|double helix|\bGC\b|dna strand|dna/i],
+    ["Phosphorylation & kinases", /kinase|phosphoryl|phosphatase/i],
+    ["Microbes & viruses", /virus|viral|virion|bacteri|plasmid|phage|prion|fung|yeast|prokaryot|gram-|antibiotic|conjugation|lysogen/i],
+    ["Immune & lymph", /immun|antibod|antigen|\b[tb] cells?|\b[tb] lymph|macrophage|lymph|cytokine|inflam|neutrophil|mhc|vaccin|thymus|spleen/i],
+    ["Kidney", /nephron|kidney|\brenal|\burin|glomerul|aldosterone|vasopressin|\badh\b|loop of henle|collecting duct|proximal tubule/i],
+    ["Blood, heart & lungs", /\blungs?\b|alveol|\bheart|cardiac|ventric|atri(um|a)\b|capillar|arter(y|i)|\bveins?\b|venous|hemoglobin|blood pressure|surfactant|erythrocyt|red blood|platelet|clot|breath|inspir|ventilat|pulmon|bicarbonate|vasoconstrict/i],
+    ["Muscle", /\bmuscle/i],
+    ["Nerve signals", /neuron|\baxon|synap|action potential|neurotrans|myelin|sympathetic|acetylcholine|resting potential|membrane potential|nervous|\bbrain|reflex|glia|retina|hair cell/i],
+    ["Hormones & feedback", /hormone|insulin|glucagon|cortisol|thyroid|pituitar|endocrin|estrogen|testosterone|progesterone|\blh\b|\bfsh\b|parathyroid|adrenal|second messenger|\bcamp\b|g protein|receptor/i],
+    ["Reproduction & development", /embryo|ectoderm|mesoderm|endoderm|germ layer|sperm|\bovar|ovulat|\buter|testis|testes|oocyte|placent|gamete|stem cell|neural crest|fertiliz|blastul|gastrul|menstru|oogenesis|polar bod|ectopic|pregnan/i],
+    ["Digestion", /digest|\bbile|pancrea|stomach|intestin|gastric|\bliver|chylomicron|pepsin|lipase|villi/i],
+    ["Skin, bone & tissues", /\bskin|epitheli|connective|epiderm|\bbone|osteo|cartilage|collagen|sweat|thermoreg|shiver|body temperature|thermogen|cold climate|core temp|body weight/i],
+    ["Metabolism", /glycoly|citric|krebs|\batp\b|electron transport|oxidative phos|gluconeo|glycogen|ketone|β-oxid|fatty acid ox|pentose|ferment|lactate|nadh|nadph|mitochond|acetyl|fasting|anaerob|metaboli/i],
+    ["Enzymes", /enzym|inhibitor|catal|\bkm\b|vmax|activation energy|substrate|cofactor|active site/i],
+    ["Amino acids & proteins", /amino acid|side chain|peptide|protein (structure|fold)|α-heli|β-sheet|disulfide|denatur|isoelectric|\bpI\b|residue|lysine|cysteine|protein/i],
+    ["Protein targeting & organelles", /golgi|endoplasmic|\ber\b|lysosom|peroxisom|organelle|nucleolus|secret|cytoskelet|microtubul|actin|cilia|flagell|centriole|nucleus|junction/i],
+    ["Biomolecule classes", /lipid|steroid|carbohydrate|saccharide|sugar|glycosid|triglycer|phospholipid|nucleic acid/i],
+    ["Experiments & data", /experiment|control|western|southern|northern|pcr|gel|data|table|figure|result|hypothesis|study|assay|agonist|dose|evidence|passage|hypotheses/i],
+    ["Membrane transport & osmosis", /membrane|cholesterol|channel|diffusion|pump|transporter/i],
+  ],
+  cp: [
+    ["Nuclear & half-life", /half-li(fe|ves)|radioact|radioiso|nucleon|fusion|fission|nuclear|isotope|decay|positron|alpha particle|beta particle|neutron/i],
+    ["Sound & waves", /doppler|sound|\bdb\b|decibel|standing wave|wavelength and speed|string|pipe|harmonic|resonan(ce|t) freq|intensity level|ultrasound|beat|destructive interf|transverse|longitudinal/i],
+    ["Light & optics", /\blens|mirror|refract|diffract|focal|diopt|polariz(ed|er)|slit|laser|prism|image|total internal|magnif|light (ray|travel|pass)|light beam|glass|optics|opsin/i],
+    ["Fluids & pressure", /fluid|buoy|float|submerg|viscos|hydrostat|gauge pressure|density|bernoulli|poiseuille|blood flow|pipe|pascal|hydraulic|manometer|depth|free surface|arterial/i],
+    ["Circuits & electric fields", /circuit|resist(or|ance|ivity)|capacit|voltage|volt\b|current|electric field|coulomb|point charge|magnetic|ohm|dielectric|ammeter|conductor|charged? (particle|plate)/i],
+    ["Electrochemistry & redox", /redox|oxidiz|oxidation (state|number)|reducing agent|galvanic|electroly|anode|cathode|battery|faraday|reduction potential|half-reaction|e°|reduced/i],
+    ["Lab separations & spectra", /chromatog|\btlc|\brf\b|distill|extract|electrophor|\bnmr|\bir\b|infrared|mass spec|recrystall|centrifug|spectrosc|uv-vis|\bgel|elut|\bhplc/i],
+    ["Photons & atoms", /photon|emission|absorb|quantum|orbital|electron config|valence|ioniz?ation energy|electron affinity|electronegativ|atomic radi|periodic|element|fluoresc|photoelectric|unpaired|work function|isoelectronic|halogen|alkali|bohr|electrons|\bion\b|protons|p-block|noble|frequency|wavelength|radius|\belectron\b/i],
+    ["Stereochemistry & naming", /chiral|stereo|enantiom|diastereom|meso\b|racemic|optical(ly)? (rot|act)|specific rotation|iupac|\b[RS] config|epimer|anomer|conformation|cis|chair|isomer/i],
+    ["Sugars & nucleic acids", /sugar|glucose|fructose|saccharid|glycosid|nucleotide|nucleoside|\bdna|\brna|base pair|purine|starch|cellulose|glycogen|aldose|ketose|hypoxanthine|uracil|deoxycyt/i],
+    ["Enzymes & kinetics", /enzym|\bkm\b|\bk_?m\b|kcat|vmax|inhibitor|lineweaver|michaelis|allosteric|coenzyme|cofactor|active site|nad|substrate|phosphorylat/i],
+    ["Amino acids & proteins", /amino acid|peptide|protein|side chain|isoelectric|\bpi\b|lysine|histidine|cysteine|residue|disulfide|denatur/i],
+    ["Acids, bases & buffers", /\bph\b|\bpka|\bpoh|\bacid|\bbase\b|buffer|titrat|\bka\b|\bkb\b|conjugate|equivalence|proton donor|neutraliz/i],
+    ["Gases", /ideal gas|\bgas\b|\bgases|partial pressure|stp|boyle|charles|avogadro|effus|real gas/i],
+    ["Solubility & equilibrium", /solub|\bksp|precipit|common[- ]ion|equilibri|le châtelier|saturated|\bkeq|reaction quotient|dissol/i],
+    ["Organic reactions", /sn1|sn2|\be1|\be2|aldol|ester|aldehyde|ketone|alcohol|carboxylic|amide|amine|nucleophil|electrophil|grignard|nabh|lialh|carbocation|leaving group|hydrolys|alkene|enolate|imine|acetal|anhydride|acyl|phenol|organic chem/i],
+    ["Forces, work & power", /force|friction|accelerat|velocity|speed|kinetic energy|potential energy|\bwork\b|\bpower|torque|newton|momentum|collision|incline|projectile|spring|pulley|lever|joule|displacement|\bmass .* (slides|falls)|dropped|pendulum|center of mass|m\/s|\bN\b.*\bm\b|lifts?\b/i],
+    ["Thermodynamics & reaction energy", /enthalp|entrop|gibbs|Δg|Δh|Δs|exotherm|endotherm|spontaneous|heat|calorim|temperature|catalyst|activation|rate (law|constant|of)|reaction order|rate-|first-order|boil|melt|sublim|phase|freez|triple point|thermal|mechanism|kinetic(ally)?|vapor pressure|specific heat/i],
+    ["Bonding & molecular shape", /hybrid|\bbond|polar|dipole|hydrogen[- ]bond|intermolec|van der waals|london|geometry|vsepr|lewis|formal charge|resonance|ionic|covalent|lipid|micelle|steroid|functional group|ligand|complex ion|chelat|molecul/i],
+    ["Moles & stoichiometry", /\bmol(es|ar|arity|ality)?\b|stoichio|limiting|empirical|molar mass|percent by mass|balanced|dilut|concentration|mass percent|yield|grams|coefficient|solution|react|decompos/i],
+    ["Data & experiment logic", /data|experiment|table|graph|figure|result|study|control|uncertain|unit|measure|plot|slope|hypothesis|percent|error|test concepts|drug|label/i],
+  ],
+  ps: [
+    ["Cognitive development (Piaget)", /piaget|preoperational|sensorimotor|concrete operational|formal operational|conservation|object permanence|egocentr/i],
+    ["Conditioning & learning", /condition(ed|ing)|reinforc|punish|extinction|operant|shaping|habituat|observational learning|modeling|latent learning|learned helpless|skinner|bandura|reward|insight learning|escape|avoidance learn|(ratio|interval) schedule|\bparts assembled|sensitization/i],
+    ["Memory", /memor|recall|recogni[sz]|forget|encoding|retriev|serial position|chunk|mnemonic|amnesia|interference|rehears|schema|primacy|priming|remember/i],
+    ["Sleep, drugs & consciousness", /sleep|\brem\b|dream|circadian|drug|alcohol|stimulant|depressant|opioid|withdrawal|tolerance|addict|hypno|consciousness|caffeine/i],
+    ["Psychological disorders", /disorder|schizo|depressi|bipolar|mania|anxiety|phobia|ptsd|obsess|delusion|hallucinat|dissociat|dementia|alzheimer|parkinson|symptom/i],
+    ["Thinking, language & problem solving", /heuristic|problem[- ]solv|functional fixed|language|phonem|morphem|syntax|semantic|whorf|linguist|broca|wernicke|intelligen|attention|algorithm|bias in (think|judg)|confirmation bias|mental set|availability|representative/i],
+    ["Senses & perception", /percept|sensor|sensation|gestalt|weber|threshold|signal detection|retina|\brods?\b|cones?\b|cochlea|auditory|visual|vision|depth|monocular|binocular|taste|olfact|smell|top-down|bottom-up|vestibul|hearing/i],
+    ["Motivation", /motivat|maslow|drive|incentive|instinct|self-determination|intrinsic|extrinsic|homeostasis/i],
+    ["Emotion & stress", /emotion|stress|coping|james-lange|cannon|schachter|arousal|fear|anger|cortisol|appraisal|facial express/i],
+    ["Brain & nervous system", /\bbrain|cortex|lobe|hippocamp|amygdal|hypothalam|neurotrans|dopamine|serotonin|\bgaba|neuron|hemisphere|autonomic|sympathetic|\bfmri|\beeg|twin|herit|gene|adoption|synap|potentiation/i],
+    ["Self & identity", /self-concept|self-esteem|self-effic|identity|erikson|locus|looking[- ]glass|\bmead\b|kohlberg|moral|freud.s stage|psychosocial|vygotsky|proximal|attachment|parenting|generalized other|temperament/i],
+    ["Personality & traits", /personalit|\btraits?\b|freud|\bego\b|superego|defense mech|rogers|humanis|projection|big five|repress|psychoanal|self-actual/i],
+    ["Attitudes & persuasion", /attitude|dissonance|persua|elaboration|compliance|foot-in|door-in|peripheral|mere exposure|central route/i],
+    ["Attribution, prejudice & stigma", /attribut|prejudice|stereotyp|discriminat|stigma|in-group|out-group|ethnocentr|self-fulfilling|self-serving|just[- ]world|halo|racis|scapegoat|cultural relativ|labeling/i],
+    ["Roles, status & organizations", /role (strain|conflict|exit)|status|bureaucra|impression|dramaturg|front stage|back stage|organization|oligarchy|mcdonald/i],
+    ["Groups & social influence", /group|conform|obey|obedien|bystander|diffusion of resp|facilitat|loafing|deindivid|peer|crowd|mob|altruis|social network|helping|aggress|attraction|milgram|asch|presence of others|social psych|pluralistic/i],
+    ["Population & globalization", /demograph|fertility|mortality|migrat|urban|globaliz|population|birth rate|suburb|gentrif|aging/i],
+    ["Health & society", /medicaliz|sick role|health|illness|epidemi|illness experience|healthcare|patient|life course|social support/i],
+    ["Inequality & social class", /mobility|social class|socioeconomic|\bses\b|inequal|poverty|stratif|meritocra|cultural capital|social capital|intersection|segregat|caste|wealth|income|privilege|social reproduct|prestige/i],
+    ["Culture & socialization", /cultur|sociali[sz]|norm|assimil|\bmores|folkway|taboo|devian|differential assoc|strain theory|gender|subculture|multicult|\bsex\b|ritual|symbol/i],
+    ["Sociology theories", /functionalis|conflict theor|symbolic interact|social construct|exchange|rational choice|feminis|manifest|latent function|anomie|durkheim|marx|weber|paradigm|institution|religio|family|education|secular|socially constructed/i],
+    ["Study design & methods", /independent variable|dependent variable|confound|validity|reliab|random|sample|sampling|experiment|control|study|research|ethic|correlat|longitudinal|cross-sectional|participants|consent|blind|causal|mean|median|statistic/i],
+  ],
+};
+const YIELD_LEVELS = { high: ['🔥 High yield', 'Know it cold. Write it down.'], moderate: ['Moderate yield', 'Know the main idea.'], low: ['Low yield', 'Learn it last.'] };
+const yieldLevel = n => (n >= 18 ? 'high' : n >= 7 ? 'moderate' : 'low');
+// {level, n, topic} of a flashcard; null for anything else (quiz questions, test-strategy rules).
+function yieldOf(card) {
+  if (!card || !(isCpt(card) || isAamc(card)) || AAMC_RULES_KEYS.has(card.key)) return null;
+  const q = (card.baseId && lookupQ(card.baseId)) || card, a = String(q.aamc || '');
+  const s = /^[123][A-D]$/.test(a) ? 'bb' : /^[45][A-E]$/.test(a) ? 'cp' : /^(?:[6-9]|10)[A-C]$/.test(a) ? 'ps' : YIELD_N.skill[a] ? 'cars' : '';
+  if (!s) return null;
+  // A Practice Exam card takes the topic of the flashcard that twins its question, so the two always agree.
+  const twin = !q.method && q.src ? CPTQ.find(c => (c.twinOf || []).includes(q.src)) : null, method = q.method || (twin && twin.method);
+  const m = method && YIELD_METHOD[s].find(([, re]) => re.test(method));
+  if (m) return { level: yieldLevel(YIELD_N[s][m[0]]), n: YIELD_N[s][m[0]], topic: m[0] };
+  if (s === 'cars') return { level: yieldLevel(YIELD_N.skill[a]), n: YIELD_N.skill[a], topic: '' };
+  const text = q.q + ' ' + ((q.choices || [])[q.ans] || ''), w = YIELD_WORDS[s].find(([, re]) => re.test(text)) || YIELD_WORDS[s].find(([, re]) => re.test(q.s));
+  return w ? { level: yieldLevel(YIELD_N[s][w[0]]), n: YIELD_N[s][w[0]], topic: '' } : null;
+}
+function yieldHtml(q) {
+  const y = yieldOf(q);
+  if (!y) return '';
+  return `<div class="yield-row"><span class="yield yield-${y.level}">${YIELD_LEVELS[y.level][0]}</span><span class="yield-why">${YIELD_LEVELS[y.level][1]}${y.topic ? ` ${esc(y.topic)}: ${y.n} question${y.n === 1 ? '' : 's'} on 6 AAMC tests.` : ''}</span></div>`;
+}
 const countAamcKeys = keys => keys.reduce((n, k) => n + (AQB_KEY_COUNTS[k] || 0), 0);
 
 // Lookup tables keyed by names that also appear in stored data are prototype-free, so a stored
@@ -1693,6 +1900,7 @@ function renderQuizQuestion() {
         <span class="q-tag">${esc(subjLabel(q))} · ${esc(KEY_LABEL[q.key] || q.s)}${q.aamc ? ` · AAMC ${esc(q.aamc)}` : ''}</span>
         <button class="flag-btn${flagged ? ' on' : ''}" id="flag-btn" data-click="flagCurrent()" aria-pressed="${flagged}" title="Flag for later review (F)">⚑ ${flagged ? 'Flagged' : 'Flag'}</button>
       </div>
+      ${yieldHtml(q)}
       ${quiz.speed ? `<div class="speed-bar"><div class="speed-fill" id="speed-fill"></div></div>` : ''}
       ${why ? `<div class="q-reason"><span>Why this question: ${esc(why)}</span></div>` : ''}
       ${cardPassageHtml(q)}
