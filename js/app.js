@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.67-section-today-2026-12-16';
+const ASSET_V = '?v=mcat-v3.68-write-down-2026-12-16';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -2128,6 +2128,19 @@ function giveawayBox(q) {
       ? `<p><b>🌍 Universal rule.</b> It comes back on the MCAT.</p><p class="giveaway-write"><b>✏️ Write down:</b> ${fmt(g.rule)}</p>`
       : `<p><b>📍 One-time rule.</b> Only this passage's data. Nothing to write down: next time, look for the same kind of clue.</p>`) + '</div>';
 }
+// 📝 Write this down (the user, 2026-12-16: the cards explained the answer but never said what to keep): once a C/P or
+// P/S flashcard is answered, a moderate- or high-yield card shows its Rule to reuse and its tell. Low-yield cards show
+// none (asked about once a test). B/B cards keep their giveaway box above.
+function writeDownBox(q) {
+  if (!q || !/^(cpt|pst)-/.test(q.id || '') || !teachOf(q)) return '';
+  const y = yieldOf(q);
+  if (!y || y.level === 'low') return '';
+  const st = teachOf(q).find(s => /^\*\*Rule to reuse:\*\*/.test(String(s.text || '')));
+  if (!st) return '';
+  const t = tellOf(q);
+  return `<div class="how-hint giveaway-box write-down-box" role="note"><p class="giveaway-write"><b>📝 Write this down:</b> ${fmt(String(st.text).replace(/^\*\*Rule to reuse:\*\*\s*/, ''))}</p>` +
+    (t ? `<p><b>🔍 Tell:</b> ${fmt(t.spot)}</p>` : '') + '</div>';
+}
 function giveawayFigure(q, f) {
   const box = document.querySelector('#quiz-body .question-box');
   if (!box) return null;
@@ -2421,7 +2434,7 @@ function finishPick(chosen, other = null, answerMs = null) {
     else if (i === chosen) b.classList.add('wrong');
   });
   $('qm-score').textContent = `✓ ${quiz.results.filter(r => r.right).length}/${quiz.results.length}`;
-  $('exp-area').innerHTML = giveawayBox(view.q) + finalTwoFeedback(view, chosen, other) + explanationBox(right, view.choices[view.ans], view.q.exp, issueUrl(`Recall · ${view.q.s}`, view.q.q),
+  $('exp-area').innerHTML = giveawayBox(view.q) + writeDownBox(view.q) + finalTwoFeedback(view, chosen, other) + explanationBox(right, view.choices[view.ans], view.q.exp, issueUrl(`Recall · ${view.q.s}`, view.q.q),
     timedOut ? `Time ran out (${Math.round((quiz.speed || SPEED_SECONDS * 1000) / 1000)} seconds). A fact you know well should come back faster: this one is now due for review.`
       : confusion ? `You chose <b>${fmt(view.choices[chosen])}</b>. ${fmt(meaningOf(confusion))}` : '') + cardPic(view.q, 'a') + flipBox(view.q) + (isLessonCard(view.q)
       ? `<div id="lesson-slot">${right ? '<button class="micro-btn how-btn" id="show-how-btn" data-click="showLesson()">💡 Show me how</button>' : lessonBox(view.q, { mode: 'recall', view, prefix: 'cb', figure: view.q.chart || null })}</div>`
