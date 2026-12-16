@@ -877,8 +877,10 @@ function masteryWholePassages(list, all, n) {
 }
 // The flashcards missed in the last 7 days, every section: cards missed in a step (the day rows' misses) and the
 // twin cards of questions missed on a diagnostic or quiz (twinMisses). A passage's cards stay together.
-function masteryWeekMissCards(m = masteryLoad(), now = Date.now()) {
+// subj (the user, 2026-12-16): only that section's cards; none given, every section.
+function masteryWeekMissCards(m = masteryLoad(), now = Date.now(), subj) {
   if (typeof CPTQ === 'undefined') return [];
+  const cats = subj ? new Set(MASTERY.topics[subj] || []) : null;
   const from = localDay(new Date(now - 6 * 86400000)), last = new Map(), twins = new Map(), fixed = (m && m.fixed) || {};
   const later = (map, k, d) => { if (!(map.get(k) >= d)) map.set(k, d); };
   Object.entries(m.days || {}).forEach(([d, r]) => { if (d >= from && r && Array.isArray(r.misses)) r.misses.forEach(x => { if (typeof x === 'string') later(last, x, d); }); });
@@ -886,13 +888,14 @@ function masteryWeekMissCards(m = masteryLoad(), now = Date.now()) {
   // The day a card was last missed: its own miss, or a missed test question it twins. A card fixed in a review on or
   // after that day is left out (the user, 2026-12-06).
   const missDay = q => (q.twinOf || []).reduce((d, x) => (twins.get(x) > d ? twins.get(x) : d), last.get(q.id) || '');
-  return CPTQ.filter(q => { const d = missDay(q); return d && !(fixed[q.id] && fixed[q.id] >= d); }).sort((a, b) => a.id.localeCompare(b.id));
+  return CPTQ.filter(q => { if (cats && !cats.has(masteryCategory(q))) return false; const d = missDay(q); return d && !(fixed[q.id] && fixed[q.id] >= d); }).sort((a, b) => a.id.localeCompare(b.id));
 }
 function startWeekMisses() {
   if (!masteryBanksThen(startWeekMisses)) return;
-  const list = [...masteryQuizMissCards(masteryLoad(), { from: localDay(new Date(Date.now() - 6 * 86400000)) }), ...masteryWeekMissCards()];
-  if (!list.length) { masteryNotice('No misses in the last 7 days. Nice work.'); return; }
-  beginQuiz(list, 'This week’s misses', { adaptive: false, fixMode: true });
+  const subj = masteryPlanNow().subj;
+  const list = [...masteryQuizMissCards(masteryLoad(), { subj, from: localDay(new Date(Date.now() - 6 * 86400000)) }), ...masteryWeekMissCards(masteryLoad(), Date.now(), subj)];
+  if (!list.length) { masteryNotice('No ' + masteryShort(subj) + ' misses in the last 7 days. Nice work.'); return; }
+  beginQuiz(list, 'This week’s ' + masteryShort(subj) + ' misses', { adaptive: false, fixMode: true });
 }
 // Review your misses (the user, 2026-12-06): TODAY starts with this section's cards missed before today and not fixed
 // since, the most-missed first, MASTERY.reviewPerRun at a time. Today's misses are retried at the end of the session.
@@ -1507,6 +1510,9 @@ const MASTERY_FOCUS = {
   // Fourth set (the user, 2026-12-12): the misses of the AAMC B/B practice test.
   pairs4: { label: '🔀 Tell-apart sets 4', title: 'Tell-apart sets 4', n: 40, from: 'bb', byId: true, note: 'From your AAMC B/B practice test. Each set flips one detail.', pick: q => q.round === 4 }
 };
+// Short section names for TODAY's buttons (the user, 2026-12-16: each chip shows only its own section's work).
+const MASTERY_SHORT = { cp: 'C/P', bb: 'B/B', ps: 'P/S', cars: 'CARS' };
+function masteryShort(subj) { return MASTERY_SHORT[subj] || ''; }
 function masteryFocusCards(subj, kind, day = localDay()) {
   const f = MASTERY_FOCUS[kind];
   if (!f || (!f.from && (subj === 'cars' || (f.subj && !f.subj.includes(subj))))) return [];
@@ -1521,7 +1527,7 @@ function masteryFocusBtns(subj) {
   const ready = typeof bankReady !== 'function' || (bankReady('cp') && bankReady('fl') && bankReady('cpt'));
   return Object.entries(MASTERY_FOCUS).filter(([, f]) => f.from ? f.from === subj : (subj !== 'cars' && (!f.subj || f.subj.includes(subj)))).map(([k, f]) => {
     let n = null; if (ready) { try { n = masteryFocusCards(subj, k).length; } catch (e) { n = null; } }
-    return n === 0 ? '' : '<div class="today-focus"><button class="new-quiz-btn today-start" data-click="startFocus(\'' + k + '\')">' + f.label + (n ? ' (' + n + ')' : '') + '</button><p class="muted-note">' + esc(f.note) + '</p></div>';
+    return n === 0 ? '' : '<div class="today-focus"><button class="new-quiz-btn today-start" data-click="startFocus(\'' + k + '\')">' + (k === 'graphs' ? '📈 ' + masteryShort(subj) + ' graph drill' : f.label) + (n ? ' (' + n + ')' : '') + '</button><p class="muted-note">' + esc(f.note) + '</p></div>';
   }).join('');
 }
 function startFocus(kind) {
@@ -1603,11 +1609,12 @@ function masteryBackfill(m) {
 function masteryPastList(m) { const ready = typeof bankReady !== 'function' || bankReady('cp');
   return m.tests.filter(t => MASTERY_SET_SUBJS.includes(t.subj) && Number.isFinite(t.t) && masteryTestSetId(t) && (!ready || masterySetById(masteryTestSetId(t)))).slice().sort((a, b) => b.t - a.t); }
 // Past quizzes, newest first (TODAY and Progress): the date, the score, how many were answered, and Review.
-function masteryPastHtml(m, open) {
+// subj (the user, 2026-12-16): TODAY lists only that section's quizzes; Progress lists all.
+function masteryPastHtml(m, open, subj) {
   if (typeof bankReady === 'function' && bankReady('cp') && masteryBackfill(m)) masterySave(m);
-  const rows = masteryPastList(m);
+  const rows = masteryPastList(m).filter(t => !subj || t.subj === subj);
   if (!rows.length) return '';
-  return '<details class="mastery-past"' + (open ? ' open' : '') + '><summary>Past quizzes (' + rows.length + ')</summary><ul class="past-list">' + rows.map(t =>
+  return '<details class="mastery-past"' + (open ? ' open' : '') + '><summary>Past ' + (subj ? masteryShort(subj) + ' ' : '') + 'quizzes (' + rows.length + ')</summary><ul class="past-list">' + rows.map(t =>
     '<li><span class="past-what">' + esc(t.day) + ' · ' + (t.kind === 'diagnostic' ? 'Diagnostic' : 'Quiz') + ' · <b>' + t.scaled + '</b> · ' + (Number.isInteger(t.answered) ? 'answered ' + t.answered + ' of ' + t.total : t.correct + ' of ' + t.total + ' right') + '</span> ' +
     '<button class="micro-btn" data-click="masteryReview(' + t.t + ')">Review</button></li>').join('') + '</ul></details>';
 }
@@ -1733,10 +1740,10 @@ function masteryCard() {
   // Untimed full C/P sections (59 questions, no timer), for working every question through.
   const sj = plan.subj, sa = sj === 'cp' ? '' : ",false,'" + sj + "'";
   const sections = MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && masteryPoolSets(sj).length !== 0 || (MASTERY_SET_SUBJS.includes(sj) && plan.status === 'study' && !bankReady('cp')) ? '<div class="today-sections"><b>Untimed practice sections</b> <span class="muted-note">' + secQ + ' questions each, in the exam’s layout, no timer; not counted toward the goal.</span><div>' + [1, 2, 3].map(k => { const s = masterySavedSection(k, sj), rs = sj === 'cp' ? '' : ",'" + sj + "'"; return s ? btn('Resume Section ' + k + ' at Q' + (Math.min(s.idx, secQ - 1) + 1), 'startCpSection(' + k + sa + ')', false) + ' ' + btn('Restart Section ' + k, 'startCpSection(' + k + ',true' + rs + ')', false) : btn('Section ' + k, 'startCpSection(' + k + sa + ')', false); }).join(' ') + '</div>' + masterySectionRulesBlock(sj) + (typeof tellMovesHtml === 'function' ? '<details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drills</summary>' + tellMovesHtml() + '</details>' : '') + '</div>' : ['bb', 'ps'].includes(sj) && plan.status === 'study' && typeof tellMovesHtml === 'function' ? '<div class="today-sections"><details class="elim-today rules-sheet"><summary><b>🔍 Spot the tell</b> · the moves and the ⏱ Tell drill</summary>' + tellMovesHtml() + '</details></div>' : '';
-  // One tap for every card missed this week, all sections (the user, 2026-11-29), and the full-length exams.
-  const wk = typeof CPTQ !== 'undefined' && CPTQ.length ? masteryWeekMissCards().length + masteryQuizMissCards(masteryLoad(), { from: localDay(new Date(Date.now() - 6 * 86400000)) }).length : null;
-  const todayLinks = plan.status === 'study' ? '<div class="today-extras">' + (wk !== 0 ? btn('🔁 This week’s misses' + (wk ? ' (' + wk + ')' : ''), 'startWeekMisses()', false) + ' ' : '') + (typeof FULL_EXAMS !== 'undefined' && FULL_EXAMS.length ? '<a class="micro-btn today-start" href="exams.html">📝 Full-length exams (' + FULL_EXAMS.length + ')</a>' : '') + ' ' + btn('⚑ Flagged cards' + (typeof flaggedIds === 'function' && Object.keys(flaggedIds()).length ? ' (' + Object.keys(flaggedIds()).length + ')' : ''), 'showFlags()', false) + '<p class="muted-note">Misses: every flashcard you missed in the last 7 days and have not fixed yet, all sections. Full-length: all four sections, timed, with the real breaks.</p></div>' : '';
+  // One tap for every card of this section missed this week (2026-11-29; one section only since 2026-12-16), and the full-length exams.
+  const wk = typeof CPTQ !== 'undefined' && CPTQ.length ? masteryWeekMissCards(masteryLoad(), Date.now(), plan.subj).length + masteryQuizMissCards(masteryLoad(), { subj: plan.subj, from: localDay(new Date(Date.now() - 6 * 86400000)) }).length : null;
+  const todayLinks = plan.status === 'study' ? '<div class="today-extras">' + (wk !== 0 ? btn('🔁 This week’s ' + masteryShort(plan.subj) + ' misses' + (wk ? ' (' + wk + ')' : ''), 'startWeekMisses()', false) + ' ' : '') + (typeof FULL_EXAMS !== 'undefined' && FULL_EXAMS.length ? '<a class="micro-btn today-start" href="exams.html">📝 Full-length exams (' + FULL_EXAMS.length + ')</a>' : '') + ' ' + btn('⚑ Flagged cards' + (typeof flaggedIds === 'function' && Object.keys(flaggedIds()).length ? ' (' + Object.keys(flaggedIds()).length + ')' : ''), 'showFlags()', false) + '<p class="muted-note">Misses: every ' + masteryShort(plan.subj) + ' flashcard you missed in the last 7 days and have not fixed yet. Full-length: all four sections, timed, with the real breaks.</p></div>' : '';
   // High-yield warm-up at the top of TODAY (the user, 2026-12-08: "move it to the top").
-  const warmTop = plan.status === 'study' && ['cp', 'bb', 'ps'].includes(plan.subj) ? '<div class="today-extras today-warmup">' + btn('🔥 High-yield warm-up (' + MASTERY_WARMUP_N + ')', 'startWarmup()') + '<p class="muted-note">Every topic, mostly the most-tested ones. Take it before a quiz or a full-length test.</p>' + masteryFocusBtns(plan.subj) + '</div>' : '';
-  return head + warmTop + latest + weak + mastered + body + todayLinks + (plan.status === 'study' ? unseenLine(plan) : '') + sections + masteryPastHtml(masteryLoad()) + controls;
+  const warmTop = plan.status === 'study' && ['cp', 'bb', 'ps'].includes(plan.subj) ? '<div class="today-extras today-warmup">' + btn('🔥 ' + masteryShort(plan.subj) + ' high-yield warm-up (' + MASTERY_WARMUP_N + ')', 'startWarmup()') + '<p class="muted-note">Every ' + masteryShort(plan.subj) + ' topic, mostly the most-tested ones. Take it before a quiz or a full-length test.</p>' + masteryFocusBtns(plan.subj) + '</div>' : '';
+  return head + warmTop + latest + weak + mastered + body + todayLinks + (plan.status === 'study' ? unseenLine(plan) : '') + sections + masteryPastHtml(masteryLoad(), false, plan.subj) + controls;
 }
