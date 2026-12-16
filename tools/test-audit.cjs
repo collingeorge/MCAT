@@ -78,6 +78,13 @@ run(`(() => { const byId = new Map(BB_TEST_CARDS.map(c => [c.id, c]));
 assert.match(run("giveawayBox(BB_TEST_CARDS.find(c => c.id === 'bbt-pe1-113a'))"), /Universal rule[\s\S]*Write down:[\s\S]*mutant allele is dominant/);
 assert.match(run("giveawayBox(BB_TEST_CARDS.find(c => c.id === 'bbt-st-149a'))"), /One-time rule/);
 assert.equal(run("giveawayBox({ id: 'cpt-x', q: 'x' })"), '');
+// 📝 Write this down (the user, 2026-12-16): a moderate- or high-yield C/P or P/S card shows its Rule to reuse and its
+// tell once answered; a low-yield card shows none; B/B keeps its giveaway box.
+run("bankReady('cpt')");
+assert.match(run("writeDownBox(CPTQ.find(c => c.id === 'pst-pe1-172a'))"), /Write this down:[\s\S]*primacy and recency[\s\S]*Tell:/);
+assert(run("(() => { const cs = CPTQ.filter(c => /^(cpt|pst)-/.test(c.id)); return cs.length > 600 && cs.every(c => { const y = yieldOf(c); return !!writeDownBox(c) === !!(y && y.level !== 'low'); }); })()"), 'a write-down box on every moderate and high yield C/P and P/S card, none on low');
+assert(run("CPTQ.some(c => /^(cpt|pst)-/.test(c.id) && yieldOf(c) && yieldOf(c).level === 'low')"), 'some low-yield cards to leave out');
+assert.equal(run("writeDownBox(CPTQ.find(c => /^bbt-/.test(c.id)))"), '', 'B/B keeps its giveaway box');
 // B/B cards show key facts, not the passage (2026-12-05): only the marked sentences.
 assert.equal(run("cardPassageText(BB_TEST_CARDS.find(c => c.id === 'bbt-pe1-115a'))"), 'People with this cancer have RΔ4 transcripts in tumor tissue only. Their healthy tissues make only normal RWT mRNA.');
 assert.match(run("cardPassageHtml(BB_TEST_CARDS.find(c => c.id === 'bbt-pe1-115a'))"), /Key facts/);
