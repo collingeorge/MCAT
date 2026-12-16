@@ -65,7 +65,7 @@ assert.equal(t.scaled, run('rawToScaled(100 * 10 / 30)'), 'the scaled score coun
 
 // ── Past quizzes and review ──
 run('goHome(); renderHome()');
-assert.match(el('today-plan').innerHTML, /Past quizzes \(1\)/); assert.match(el('today-plan').innerHTML, /answered 18 of 30/);
+assert.match(el('today-plan').innerHTML, /Past C\/P quizzes \(1\)/); assert.match(el('today-plan').innerHTML, /answered 18 of 30/);
 assert.match(el('today-plan').innerHTML, new RegExp('masteryReview\\(' + t.t + '\\)'));
 run(`masteryReview(${t.t})`);
 let r = el('results-body').innerHTML;
@@ -107,7 +107,7 @@ assert(run('(() => { const a = masteryWarmupCards("bb", 50, "2026-12-08").map(q 
 // the warm-up up to 60 with the quiz's cards, every topic.
 assert(run(`(() => { const l = masteryPreQuizCards('cp'), rest = l.filter(c => !/^qz:/.test(c.id)), d = masteryDeck('cp', 'flashcards');
   return l.filter(c => /^qz:/.test(c.id)).length === 8 && l.slice(0, 8).every(c => /^qz:/.test(c.id)) && rest.length === 60 && d.every(q => rest.some(c => c.s === q.s)); })()`), 'the review before the quiz: all the last quiz\'s misses, then the warm-up');
-run('renderHome()'); assert.match(el('today-plan').innerHTML, /data-click="startWarmup\(\)">🔥 High-yield warm-up \(50\)/, 'a warm-up button on TODAY');
+run('renderHome()'); assert.match(el('today-plan').innerHTML, /data-click="startWarmup\(\)">🔥 C\/P high-yield warm-up \(50\)/, 'a warm-up button on TODAY, named for its section');
 run('startWarmup()'); assert.equal(run('quiz.label'), 'High-yield warm-up'); assert.equal(run('quiz.items.length'), 50);
 assert.equal(run('quiz.teachNew'), true, 'a new card in the warm-up opens its lesson first');
 run('goHome()');
@@ -117,6 +117,7 @@ for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const g = masteryFocusC
 assert(run(`(() => { const a = masteryFocusCards('bb', 'aa'); return a.length > 5 && a.every(q => masteryCategory(q) === '1A'); })()`), 'amino acid drill: 1A only');
 assert.equal(run(`masteryFocusCards('cp', 'aa').length`), 0, 'amino acids only in B/B');
 assert.match(run(`masteryFocusBtns('bb')`), /startFocus\('aa'\)">🧬 Amino acids &amp; proteins \(\d+\)/);
+assert.match(run(`masteryFocusBtns('ps')`), /startFocus\('graphs'\)">📈 P\/S graph drill/, 'the graph drill names its section');
 run(`startFocus('graphs')`); assert.equal(run('quiz.label'), 'Graph drill'); assert.equal(run('quiz.items.length'), 20); assert.equal(run('quiz.teachNew'), true);
 run('goHome()');
 // Tell-apart sets (the user, 2026-12-09): every B/B card with a pair, in set order. Their buttons show only on B/B (2026-12-16).
@@ -159,7 +160,7 @@ assert.match(run(`masteryFocusBtns('bb')`), /startFocus\('pairs'\)">🔀 Tell-ap
 // ── Backfill: a quiz taken before answers were saved comes back from the mistake log ──
 run(`(() => { const m = masteryLoad(), t = m.tests.at(-1); for (const k of ['answers', 'setId', 'answered', 'notReached', 'timedOut']) delete t[k]; masterySave(m); })()`);
 assert.equal(run('masteryLoad().tests.at(-1).answers'), undefined);
-run('renderHome()'); assert.match(el('today-plan').innerHTML, /Past quizzes \(1\)/, 'today\'s quiz reappears in Past quizzes');
+run('renderHome()'); assert.match(el('today-plan').innerHTML, /Past C\/P quizzes \(1\)/, 'today\'s quiz reappears in Past quizzes');
 const b = JSON.parse(run('JSON.stringify(masteryLoad().tests.at(-1))'));
 assert.equal(b.backfilled, true); assert.equal(b.setId, 'cp_half_1'); assert.equal(b.answered, 18);
 assert.deepEqual(b.answers.map(a => [a.chosen, a.right]), t.answers.map(a => [a.chosen, a.right]), 'every answer rebuilt');
