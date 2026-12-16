@@ -1498,7 +1498,7 @@ const MASTERY_FOCUS = {
   graphs: { label: '📈 Graph drill', title: 'Graph drill', n: 20, note: 'Read the graph or table, then answer.', pick: q => !!(q.chart || Array.isArray(q.choiceFigs) || q.skill === 'SIRS 4') },
   aa: { label: '🧬 Amino acids &amp; proteins', title: 'Amino acids & proteins', n: 20, subj: ['bb'], note: 'Side chains, charge, structure and enzymes (AAMC 1A).', pick: q => masteryCategory(q) === '1A' },
   // Tell-apart sets (2026-12-09): 2–3 B/B cards per missed concept that flip one detail, kept in set order. from: the
-  // deck they come from, so the button stays on TODAY while another section is being studied.
+  // deck they come from; their buttons show only while that section is studied (the user, 2026-12-16).
   pairs: { label: '🔀 Tell-apart sets', title: 'Tell-apart sets', n: 40, from: 'bb', byId: true, note: 'Each set flips one detail. Spot what changed.', pick: q => !!q.pair && !q.round },
   // Second set (the user, 2026-12-10): the misses of the second B/B practice section, to drill a week later.
   pairs2: { label: '🔀 Tell-apart sets 2', title: 'Tell-apart sets 2', n: 40, from: 'bb', byId: true, note: 'From your second B/B section. Each set flips one detail.', pick: q => q.round === 2 },
@@ -1519,7 +1519,7 @@ function masteryFocusCards(subj, kind, day = localDay()) {
 // The drill buttons under the warm-up on TODAY, with their card counts once the cards have loaded.
 function masteryFocusBtns(subj) {
   const ready = typeof bankReady !== 'function' || (bankReady('cp') && bankReady('fl') && bankReady('cpt'));
-  return Object.entries(MASTERY_FOCUS).filter(([, f]) => f.from || (subj !== 'cars' && (!f.subj || f.subj.includes(subj)))).map(([k, f]) => {
+  return Object.entries(MASTERY_FOCUS).filter(([, f]) => f.from ? f.from === subj : (subj !== 'cars' && (!f.subj || f.subj.includes(subj)))).map(([k, f]) => {
     let n = null; if (ready) { try { n = masteryFocusCards(subj, k).length; } catch (e) { n = null; } }
     return n === 0 ? '' : '<div class="today-focus"><button class="new-quiz-btn today-start" data-click="startFocus(\'' + k + '\')">' + f.label + (n ? ' (' + n + ')' : '') + '</button><p class="muted-note">' + esc(f.note) + '</p></div>';
   }).join('');
