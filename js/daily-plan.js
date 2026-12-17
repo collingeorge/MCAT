@@ -303,4 +303,5 @@ function renderDailyPlan() {
   dailyPlanRenderedDay = localDay();
   // A bad synced record must never take down the rest of the home page.
   try { el.innerHTML = masteryCard() + '<details class="today-dateplan"><summary>Test date &amp; full-length calendar</summary>' + testDateCard() + '</details>'; } catch (e) { el.innerHTML = '<div class="section-label">TODAY › Start here</div><p class="muted-note">Today\u2019s plan could not be built from the saved progress. Your other study tools below still work.</p>'; }
+  if (typeof renderHomePages === 'function') renderHomePages();
 }

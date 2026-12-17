@@ -75,3 +75,105 @@ body.exam-mode .chart-figure svg{width:100%;height:auto;max-width:640px}
   body.exam-mode .passage-layout #pp-question-box{height:auto;padding:16px 16px 40px}
   body.exam-mode #screen-passage .quiz-meta{gap:10px;min-height:46px}
 }
+
+/* Simple menu (2026-12-12): one bar with Today, Practice, Progress, Help and Settings. body[data-view] is the page
+   shown (js/pages.js); each menu page shows only its own parts. Study screens are unchanged. */
+.site-bar{background:#fff;border-bottom:1px solid var(--border)}
+.site-bar-in{max-width:960px;margin:auto;padding:12px 32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.site-name{font:21px/1.3 var(--serif);color:var(--navy);text-decoration:none;white-space:nowrap}
+.site-nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.site-nav a{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:8px 16px;border-radius:6px;font-size:18px;font-weight:600;color:var(--navy);text-decoration:none}
+.site-nav a:last-child{margin-left:auto}
+.site-nav a:hover{background:var(--blue-light)}
+.site-nav a[aria-current=page]{background:var(--navy);color:#fff}
+body.exam-mode .site-bar{display:none!important}
+
+/* Which parts each menu page shows */
+#screen-home>.wrap{max-width:960px;padding-top:32px}
+#screen-about>.wrap,body[data-view=score-report] #screen-results>.wrap{max-width:960px;padding-top:32px}
+#screen-home .mode-toggle,#screen-home .aamc-menu,#screen-home #home-score,#screen-home #home-actions,#screen-home .hero-badge{display:none}
+body:not([data-view=index]) #today-simple,body:not([data-view=index]) #screen-home .today-full,
+body:not([data-view=practice]) #practice-home,
+body:not([data-view=settings]) #settings-home,body:not([data-view=settings]) #settings-form,
+body:not([data-view=settings]) #account-panel:not([data-urgent=true]){display:none}
+body:is([data-view=index],[data-view=practice],[data-view=settings]) :is(.home-hero,#exam-config,#aamc-config,#flprep-config,#start-btn){display:none}
+body:is([data-view=index],[data-view=practice],[data-view=settings],[data-view=exams],[data-view=aamc],[data-view=flprep],[data-view=about],[data-view=score-report]) .study-timer:not(.break-due):not(.on-break){display:none}
+body:is([data-view=about],[data-view=score-report]) #app-nav{display:none}
+#screen-home .home-hero{padding:0 0 20px;margin-bottom:20px}
+#screen-home .hero-title{font-size:34px;line-height:1.2;letter-spacing:0;margin:0 0 6px}
+#screen-home .hero-sub{display:block;margin:0}
+.home-back{display:inline-flex;align-items:center;min-height:44px;font-size:18px;font-weight:600;color:var(--navy)}
+
+/* Shared parts of the menu pages */
+.home-h1{font:400 34px/1.2 var(--serif);color:var(--navy);margin:0 0 6px;text-wrap:balance}
+.home-h2{font:600 20px/1.3 var(--sans);color:var(--navy);margin:34px 0 12px}
+.home-lead{margin:0 0 22px;font-size:18px;line-height:1.6;color:var(--muted);max-width:60ch}
+.home-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.home-pick button{min-height:48px;padding:10px 8px;font-size:18px;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--border-med);border-radius:6px;cursor:pointer}
+.home-pick button[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:var(--blue-light)}
+.home-next{background:var(--navy);color:#fff;border-radius:10px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:28px}
+.home-next p{margin:0}
+.home-next-k{font-size:17px;color:#cfdde4}
+.home-next-t{font:400 30px/1.25 var(--serif);margin:4px 0 6px!important}
+.home-next-d{font-size:18px;line-height:1.5;color:#e7eef1;max-width:46ch}
+.home-go{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:56px;box-sizing:border-box;padding:12px 32px;font-size:20px;font-weight:700;color:var(--navy);background:#fff;border:0;border-radius:8px;text-decoration:none;cursor:pointer}
+.home-go:hover{background:#f3ead6;color:var(--navy)}
+.home-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--border);border-radius:10px}
+.home-list>li{display:flex;align-items:center;gap:16px;padding:15px 20px;font-size:18px;line-height:1.45}
+.home-list>li+li{border-top:1px solid var(--border)}
+.home-grow{flex:1;min-width:0}
+.home-grow b{display:block;color:var(--navy)}
+.home-grow span{color:var(--muted)}
+.home-num{flex:none;width:34px;height:34px;box-sizing:border-box;border:2px solid var(--border-med);border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:700;color:var(--muted)}
+.home-list .done .home-num{background:#2c6a45;border-color:#2c6a45;color:#fff}
+.home-time{font-size:17px;color:var(--muted);white-space:nowrap}
+.home-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.home-small{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:8px 16px;font-size:18px;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--border-med);border-radius:6px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.home-small:hover{background:var(--blue-light);color:var(--navy)}
+.home-up{font-weight:600;color:var(--navy);padding:8px 0}
+.home-resume{margin-bottom:16px}
+.home-score{margin:18px 0 0;font-size:18px;line-height:1.6;color:var(--muted)}
+.home-score b,.home-score a{color:var(--navy)}
+.home-group{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:12px}
+.home-group>summary{display:flex;align-items:center;gap:16px;padding:18px 22px;font-size:18px;line-height:1.45;cursor:pointer;list-style:none}
+.home-group>summary::-webkit-details-marker{display:none}
+.home-group>summary b{font:400 23px/1.3 var(--serif)}
+.home-group>summary::after{content:'+';font-size:28px;line-height:1;color:var(--amber-dark)}
+.home-group[open]>summary::after{content:'–'}
+.home-group>.home-list{border:0;border-top:1px solid var(--border);border-radius:0 0 10px 10px}
+.today-full{margin-top:28px}
+.today-full>summary{display:inline-flex;align-items:center;min-height:44px;font-size:18px;font-weight:600;color:var(--navy);text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
+.today-full>.results-card{margin-top:12px}
+.home-form,.home-panel,.home-words{background:#fff;border:1px solid var(--border);border-radius:10px;margin:0 0 16px}
+.home-form label{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 20px;font-size:18px}
+.home-form label+label,.home-bar+.home-bar,.home-words>div+div{border-top:1px solid var(--border)}
+.home-form select{min-height:44px;padding:8px 10px;font-size:18px;color:var(--navy);background:#fff;border:1px solid var(--border-med);border-radius:6px}
+.home-signin{margin-bottom:16px}
+#account-login-btn.home-small{margin:0;font:600 18px/1.4 var(--sans);color:var(--navy);background:#fff;border-color:var(--border-med);border-radius:6px;padding:8px 16px}
+.home-words>div{padding:13px 20px;font-size:18px;line-height:1.5}
+.home-words dt{font-weight:700;color:var(--navy)}
+.home-words dd{margin:0;color:var(--muted)}
+.home-bar{display:grid;grid-template-columns:130px minmax(0,1fr) 48px;gap:16px;align-items:center;padding:14px 20px;font-size:18px}
+.home-bar strong{font-size:21px;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+.home-track{position:relative;height:12px;border-radius:6px;background:var(--dim)}
+.home-fill{height:100%;border-radius:6px;background:var(--navy)}
+.home-goal{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--amber-dark)}
+@media(max-width:700px){
+  .site-bar-in{padding:10px 12px 8px;gap:4px}
+  .site-name{font-size:19px;padding:0 6px}
+  .site-nav{flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;gap:0}
+  .site-nav a{padding:8px 5px;font-size:16px}
+  .site-nav a:last-child{margin-left:0}
+  #screen-home>.wrap,#screen-about>.wrap,body[data-view=score-report] #screen-results>.wrap{padding-top:22px}
+  .home-h1,#screen-home .hero-title{font-size:29px}
+  .home-pick{grid-template-columns:1fr 1fr}
+  .home-next{flex-direction:column;align-items:stretch;padding:22px 20px;gap:18px}
+  .home-list>li{flex-wrap:wrap;gap:8px 12px;padding:14px 16px}
+  .home-list>li>.home-grow{flex:1 1 calc(100% - 60px)}
+  .home-list .home-time{flex:1}
+  .home-list>li:has(.home-num) .home-time{margin-left:46px}
+  .home-btns{margin-left:auto}
+  .home-form label{flex-wrap:wrap;padding:13px 16px}
+  .home-bar{grid-template-columns:minmax(0,1fr) 48px;gap:6px 12px;padding:13px 16px}
+  .home-track{grid-column:1/-1;grid-row:2}
+}

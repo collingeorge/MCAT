@@ -50,4 +50,18 @@ for(const p of ['passages','recall','aamc','flprep','exams','score-report','abou
   assert(g.run("bankReady('fl')"));
   assert.equal(g.run('FLQ.length'), g.run('BANK_COUNTS.fl')); assert.equal(g.run('FL_TESTS.length'), g.run('BANK_COUNTS.flTests'));
   assert.equal(g.run("FLQ.filter(q => /^pe\\d-cp:/.test(q.src)).length"), g.run('BANK_COUNTS.flCp')); }
+// The menu (the user, 2026-12-12): Today, Practice, Progress, Help and Settings; each page draws its own parts.
+{ const g = fixture('/study/mcat/practice.html'), index = fs.readFileSync(root + '/index.html', 'utf8');
+  assert.equal(g.run('activeScreen'), 'screen-home'); assert.match(g.location.pathname, /practice.html$/, 'Practice has its own page');
+  assert.match(g.node('practice-home').innerHTML, /Learn with flashcards[\s\S]*Test yourself[\s\S]*Fix your mistakes[\s\S]*Learn the shortcuts/, 'four groups');
+  assert.match(g.node('today-simple').innerHTML, /What to study today[\s\S]*Starting test[\s\S]*startMasteryTest\('diagnostic'\)/, 'a new student starts with the starting test');
+  assert.match(g.node('settings-form').innerHTML, /setMasteryGoal[\s\S]*setStudyTimerGoal[\s\S]*resetProgress\(\)/, 'settings');
+  g.run(`store.set(KEYS.subjectPath,{tests:[{subj:'cp',day:localDay(),t:1,kind:'diagnostic',correct:30,total:59,pct:51,scaled:122,version:'cp_diag2',cats:{'5D':{c:2,t:14}}}]});goHome()`);
+  const steps = JSON.parse(g.run('JSON.stringify(homeSteps(masteryPlanNow()).map(s => s.name))'));
+  assert.deepEqual(steps.slice(-4), ['Rules warm-up', 'Flashcards', 'Guided cards', 'Quiz'], 'Today lists the plan\'s own steps in order');
+  assert.match(g.node('today-simple').innerHTML, /Do this next/); assert.match(g.node('practice-home').innerHTML, /startCpSection\(1,false,'cp'\)/);
+  g.run('showProgress()'); assert.match(g.node('results-body').innerHTML, /How am I doing\?[\s\S]*Score report: all the details/);
+  g.run('showAbout()'); assert.match(g.node('about-body').innerHTML, /How this works[\s\S]*Sources, terms and privacy/);
+  for (const p of ['index', 'practice', 'score-report', 'about', 'settings']) assert(index.includes('<a data-study-page="' + p + '" href="' + p + '.html">'), p + ' is in the menu');
+  for (const p of ['practice', 'settings']) assert.match(fs.readFileSync(root + '/' + p + '.html', 'utf8'), /js\/pages.js/, p + '.html is generated'); }
 console.log('PASS: static entry pages, direct links, passage IDs, transient-session guards, screen URLs, history and native new-tab links.');

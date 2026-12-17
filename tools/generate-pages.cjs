@@ -11,6 +11,6 @@ const shell = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<s
 write('index.html', shell);
 write('js/app.js', fs.readFileSync(path.join(root, 'js/app.js'), 'utf8').replace(/^const ASSET_V = '[^']*';$/m, "const ASSET_V = '" + V + "';"));
 // recall.html: the Recall page was removed; old links and bookmarks still load the app, which opens Overview.
-const pages = ["recall","passages","exams","aamc","flprep","score-report","about","recall-session","passage-session","exam-session","results","exam-results"];
+const pages = ["practice","settings","recall","passages","exams","aamc","flprep","score-report","about","recall-session","passage-session","exam-session","results","exam-results"];
 for (const page of pages) write(page + '.html', shell.replace('<title>MCAT Study App</title>', '<title>' + page.replaceAll('-', ' ') + ' | MCAT Study App</title>'));
 console.log('Generated ' + pages.length + ' static entry pages; scripts at ' + V + '.');
