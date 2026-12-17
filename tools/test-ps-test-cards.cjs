@@ -118,12 +118,13 @@ assert(CARDS.filter(c => c.tell).length >= CARDS.length * 0.9, 'most P/S cards c
   }
 }// The AAMC P/S mix: every category is present.
 for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + cat + ' has cards');
-// Card pictures for C/P and P/S (v3.72, data/cp-pics.js and data/ps-pics.js, the same kinds as B/B's data/bb-pics.js):
-// every C/P and P/S card has one drawing that draws with cardPic in js/app.js, shown after answering only.
+// Card pictures for C/P, P/S (v3.72) and CARS (v3.73) ( data/cp-pics.js and data/ps-pics.js, the same kinds as B/B's data/bb-pics.js):
+// every C/P, P/S and CARS card has one drawing that draws with cardPic in js/app.js, shown after answering only.
 {
   const pctx0 = vm.createContext({});
   vm.runInContext(fs.readFileSync(root + '/data/cp-test-cards.js', 'utf8').replace(/^const /mg, 'var '), pctx0);
-  for (const [file, name, cards] of [['cp-pics.js', 'CP_PICS', pctx0.CP_TEST_CARDS], ['ps-pics.js', 'PS_PICS', CARDS]]) {
+  vm.runInContext(fs.readFileSync(root + '/data/cars-test-cards.js', 'utf8').replace(/^const /mg, 'var '), pctx0);
+  for (const [file, name, cards] of [['cp-pics.js', 'CP_PICS', pctx0.CP_TEST_CARDS], ['ps-pics.js', 'PS_PICS', CARDS], ['cars-pics.js', 'CARS_PICS', pctx0.CARS_TEST_CARDS]]) {
     vm.runInContext(fs.readFileSync(root + '/data/' + file, 'utf8').replace(/^const /mg, 'var '), pctx0);
     const PICS = pctx0[name];
     assert.deepEqual(Object.keys(PICS).sort(), Array.from(cards, c => c.id).sort(), 'one picture per card: ' + file);
