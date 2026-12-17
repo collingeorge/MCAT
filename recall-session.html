@@ -11,18 +11,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/portfolio-theme.css?v=20261206"></head>
-<body>
+<link rel="stylesheet" href="css/portfolio-theme.css?v=20261212"></head>
+<body data-view="index">
 <a class="study-skip" href="#screen-home">Skip to study content</a>
-<div class="study-status">Independent study · Local or account-synced progress · Sources &amp; limitations documented</div>
-<header class="study-masthead"><div class="study-masthead-inner"><a class="study-brand" href="https://collinbgeorge.com/"><span class="study-brand-name">Collin B. George</span><span class="study-brand-sub">Clinical education &amp; research</span></a><nav aria-label="Portfolio navigation"><a href="https://collinbgeorge.com/">Portfolio home ↗</a><a href="https://collinbgeorge.com/projects/mcat-study/">Study guide &amp; sources ↗</a><button id="account-login-btn" type="button" data-click="McatAccount.open()">Sign in / Create account</button></nav></div></header>
-<nav class="study-pages" aria-label="MCAT pages"><div class="wrap"><a data-study-page="index" href="index.html">Overview</a><a data-study-page="exams" href="exams.html">Full-length exams</a><a data-study-page="aamc" href="aamc.html">AAMC Prep</a><a data-study-page="score-report" href="score-report.html">Score report</a><a data-study-page="about" href="about.html">About & sources</a></div></nav>
+<header class="site-bar"><div class="site-bar-in"><a class="site-name" data-study-page="index" href="index.html">MCAT Study App</a>
+<nav class="site-nav" aria-label="Main"><a data-study-page="index" href="index.html">Today</a><a data-study-page="practice" href="practice.html">Practice</a><a data-study-page="score-report" href="score-report.html">Progress</a><a data-study-page="about" href="about.html">Help</a><a data-study-page="settings" href="settings.html">Settings</a></nav></div></header>
 <div id="page-notice" class="wrap advice" role="status" hidden></div>
 <div class="study-timer-header">
 <section id="study-timer" class="study-timer" aria-label="Study time and break guidance"></section>
 <nav id="app-nav" class="app-nav" aria-label="Page navigation" hidden>
   <div class="wrap app-nav-inner">
-    <button type="button" id="home-back-btn" class="home-back-btn" data-click="goHome()" aria-label="Return to Home"><span aria-hidden="true">←</span> Home</button>
+    <button type="button" id="home-back-btn" class="home-back-btn" data-click="goHome()" aria-label="Return to Today"><span aria-hidden="true">←</span> Today</button>
   </div>
 </nav>
 </div>
@@ -31,15 +30,24 @@
 <!-- HOME -->
 <main id="screen-home">
   <div class="wrap">
+    <section id="today-simple" aria-label="What to study today"></section>
+    <section id="practice-home" aria-label="Practice"></section>
+    <section id="settings-home" aria-label="Settings">
+      <h1 class="home-h1">Settings</h1>
+      <p class="home-lead">Change these only if you want to.</p>
+      <ul class="home-list home-signin"><li><div class="home-grow"><b>Account</b><span>Sign in to keep your progress on every device.</span></div><button id="account-login-btn" type="button" class="home-small" data-click="McatAccount.open()">Sign in / Create account</button></li></ul>
+    </section>
     <header class="home-hero">
+      <a class="home-back" data-study-page="practice" href="practice.html">← Practice</a>
       <div class="hero-badge" id="hero-badge"></div>
       <h1 class="hero-title">MCAT <span>Study App</span></h1>
       <div class="hero-divider"></div>
-      <p class="hero-sub">TODAY · AAMC Prep · Passages · Full-length exams · Collin B. George</p>
+      <p class="hero-sub"></p>
     </header>
 
-    <section id="today-plan" class="results-card today-plan" aria-label="Today's study plan"></section>
+    <details class="today-full"><summary>See the full plan</summary><section id="today-plan" class="results-card today-plan" aria-label="Full study plan"></section></details>
     <section id="account-panel" class="results-card" aria-label="Account and cloud progress"></section>
+    <div id="settings-form"></div>
     <div id="home-score"></div>
     <div class="home-actions" id="home-actions"></div>
 
@@ -59,7 +67,7 @@
       <div class="config-card" id="aamc-progress"></div>
       <div class="config-card">
         <div class="section-label">Question Bank cards</div>
-        <p class="muted-note">Original questions written from the concepts tested in the AAMC question packs and question bank. Pick the packs and topics you want below, then press Start. No AAMC passages, questions or explanations are reproduced. These cards never appear in Recall, Smart Session, practice mixes, reviews, drills, the TODAY plan or score estimates.</p>
+        <p class="muted-note">Pick your topics below. Then press Start at the bottom. Original questions; no AAMC text is reproduced.</p>
         <div class="section-label mt-16">Questions per session</div>
         <div class="count-row" id="aamc-count-row"></div>
       </div>
@@ -85,7 +93,7 @@
       <div class="config-card" id="fl-progress"></div>
       <div class="config-card">
         <div class="section-label">Practice Exam cards</div>
-        <p class="muted-note">One card for each concept tested on the AAMC full-length practice exams, checked against AAMC's answers. Pick the tests you want below, then press Start. Original wording; no AAMC passages, questions or explanations are reproduced. These cards never appear in Recall, the Question Bank cards, Smart Session, mixes, reviews, drills, the TODAY plan or score estimates.</p>
+        <p class="muted-note">Pick your tests below. Then press Start at the bottom. Original questions; no AAMC text is reproduced.</p>
         <div class="section-label mt-16">Cards per session</div>
         <div class="count-row" id="fl-count-row"></div>
       </div>
@@ -104,7 +112,7 @@
 
     <button class="start-btn" id="start-btn" data-click="startSession()">Start →</button>
     <footer class="footer">
-      <a href="about.html" data-study-page="about">About &amp; disclaimers</a> · <a href="https://github.com/collingeorge/MCAT" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/collingeorge/MCAT/issues" target="_blank" rel="noopener">Report an issue</a> · <a href="about.html#terms">Terms of Service</a> · <a href="about.html#privacy">Privacy Policy</a> · <a href="about.html#license">License</a>
+      <a href="about.html" data-study-page="about">Help</a> · <a href="https://collinbgeorge.com/">Collin B. George</a> · <a href="https://collinbgeorge.com/projects/mcat-study/">Study guide &amp; sources</a> · <a href="https://github.com/collingeorge/MCAT" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/collingeorge/MCAT/issues" target="_blank" rel="noopener">Report an issue</a> · <a href="about.html#terms">Terms of Service</a> · <a href="about.html#privacy">Privacy Policy</a> · <a href="about.html#license">License</a>
       <div class="footer-legal">MCAT® is a registered trademark of the Association of American Medical Colleges (AAMC), which does not endorse this app. Not affiliated with the AAMC. For study use only. Not medical advice; score estimates are not predictions.</div>
     </footer>
   </div>
@@ -182,29 +190,30 @@
   </div>
 </main>
 
-<script src="js/actions.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/data-css.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/passages-cars.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/qb-aamc-bio.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/qb-aamc-chem.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/qb-aamc-phys.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/qb-aamc-biochem.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/qb-aamc-iqb.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/qb-aamc-cars.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/qb-aamc-rules.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/exam1.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/exam2-cp.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/exam2-bb.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/exam2-ps.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="data/exams.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/study-path.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/learning-evidence.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/daily-plan.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/mastery.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/study-timer.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/cloud-config.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/account.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/app.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
-<script src="js/pages.js?v=mcat-v3.69-all-sections-2026-12-16"></script>
+<script src="js/actions.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/data-css.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/passages-cars.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/qb-aamc-bio.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/qb-aamc-chem.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/qb-aamc-phys.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/qb-aamc-biochem.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/qb-aamc-iqb.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/qb-aamc-cars.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/qb-aamc-rules.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/exam1.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/exam2-cp.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/exam2-bb.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/exam2-ps.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="data/exams.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/study-path.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/learning-evidence.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/daily-plan.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/mastery.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/home.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/study-timer.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/cloud-config.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/account.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/app.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
+<script src="js/pages.js?v=mcat-v3.70-simple-menu-2026-12-16"></script>
 </body>
 </html>
