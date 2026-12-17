@@ -118,4 +118,26 @@ assert(CARDS.filter(c => c.tell).length >= CARDS.length * 0.9, 'most P/S cards c
   }
 }// The AAMC P/S mix: every category is present.
 for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + cat + ' has cards');
+// Card pictures for C/P and P/S (v3.72, data/cp-pics.js and data/ps-pics.js, the same kinds as B/B's data/bb-pics.js):
+// every C/P and P/S card has one drawing that draws with cardPic in js/app.js, shown after answering only.
+{
+  const pctx0 = vm.createContext({});
+  vm.runInContext(fs.readFileSync(root + '/data/cp-test-cards.js', 'utf8').replace(/^const /mg, 'var '), pctx0);
+  for (const [file, name, cards] of [['cp-pics.js', 'CP_PICS', pctx0.CP_TEST_CARDS], ['ps-pics.js', 'PS_PICS', CARDS]]) {
+    vm.runInContext(fs.readFileSync(root + '/data/' + file, 'utf8').replace(/^const /mg, 'var '), pctx0);
+    const PICS = pctx0[name];
+    assert.deepEqual(Object.keys(PICS).sort(), Array.from(cards, c => c.id).sort(), 'one picture per card: ' + file);
+    const appSrc = fs.readFileSync(root + '/js/app.js', 'utf8').replace(/\r\n/g, '\n');
+    const PIC_END = "console.error('card picture', e); return ''; }\n}";
+    const picSrc = appSrc.slice(appSrc.indexOf('// ── Card pictures'), appSrc.indexOf(PIC_END) + PIC_END.length);
+    const pctx = vm.createContext({ [name]: PICS, console, esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') });
+    vm.runInContext(picSrc.replace(/^const /mg, 'var ').replace(/^let /mg, 'var ') + '\nthis.cardPic = cardPic; this.PIC_KINDS = PIC_KINDS;', pctx);
+    for (const [id, p] of Object.entries(PICS)) {
+      assert(pctx.PIC_KINDS[p.k], id + ': picture kind ' + p.k);
+      const a = pctx.cardPic({ id }, 'a');
+      assert(a.startsWith('<figure class="card-pic card-pic-a">') && !/NaN|undefined/.test(a), id + ': answer picture draws');
+      assert(!p.q && !pctx.cardPic({ id }, 'q'), id + ': no setup picture');
+    }
+  }
+}
 console.log('P/S Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');
