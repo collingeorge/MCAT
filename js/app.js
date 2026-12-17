@@ -283,8 +283,8 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.71-short-rules-2026-12-16';
-const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
+const ASSET_V = '?v=mcat-v3.72-card-pics-2026-12-17';
+const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
 const bankDone = Object.create(null), bankLoading = Object.create(null);
@@ -1630,7 +1630,7 @@ function stemFigs(q) {
   return imgs.length ? `<div class="struct-row">${imgs.map((im, i) => `<figure class="struct-fig">${im}${imgs.length > 1 ? `<figcaption>${i + 1}</figcaption>` : ''}</figure>`).join('')}</div>` : '';
 }
 // ── Card pictures (the user, 2026-12-07: "a picture says 1,000 words"): every B/B flashcard has a small drawing of
-// its idea (data/bb-pics.js, BB_PICS by card id). After answering, the full picture shows under the verdict; before
+// its idea (data/bb-pics.js, BB_PICS by card id; C/P and P/S since v3.72: data/cp-pics.js CP_PICS, data/ps-pics.js PS_PICS). After answering, the full picture shows under the verdict; before
 // answering, a card marked q: true shows a setup version that never gives the answer away (the start of a DNA
 // experiment, an ion and its direction, the data). About a dozen reusable kinds keep every picture the same look.
 // The drawings are 360 units wide with 22-unit text: on a 375 px phone the drawing is about 280 px wide, so text
@@ -1850,7 +1850,8 @@ const PIC_KINDS = {
 };
 // Picture for a card: side 'q' (before answering; only cards marked q: true) or 'a' (after).
 function cardPic(q, side) {
-  const p = typeof BB_PICS !== 'undefined' && q ? BB_PICS[q.baseId || q.id] : null;
+  const id = q && (q.baseId || q.id);
+  const p = !id ? null : (typeof BB_PICS !== 'undefined' && BB_PICS[id]) || (typeof CP_PICS !== 'undefined' && CP_PICS[id]) || (typeof PS_PICS !== 'undefined' && PS_PICS[id]) || null;
   if (!p || !PIC_KINDS[p.k] || (side === 'q' && !p.q)) return '';
   try {
     picHead = 'pic-head-' + (++picSeq);
