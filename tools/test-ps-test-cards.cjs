@@ -126,7 +126,7 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
   for (const [file, name, cards] of [['cp-pics.js', 'CP_PICS', pctx0.CP_TEST_CARDS], ['ps-pics.js', 'PS_PICS', CARDS]]) {
     vm.runInContext(fs.readFileSync(root + '/data/' + file, 'utf8').replace(/^const /mg, 'var '), pctx0);
     const PICS = pctx0[name];
-    assert.deepEqual(Object.keys(PICS).sort(), cards.map(c => c.id).sort(), 'one picture per card: ' + file);
+    assert.deepEqual(Object.keys(PICS).sort(), Array.from(cards, c => c.id).sort(), 'one picture per card: ' + file);
     const appSrc = fs.readFileSync(root + '/js/app.js', 'utf8').replace(/\r\n/g, '\n');
     const PIC_END = "console.error('card picture', e); return ''; }\n}";
     const picSrc = appSrc.slice(appSrc.indexOf('// ── Card pictures'), appSrc.indexOf(PIC_END) + PIC_END.length);
