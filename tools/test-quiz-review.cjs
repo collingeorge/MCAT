@@ -117,6 +117,8 @@ for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const g = masteryFocusC
 assert(run(`(() => { const a = masteryFocusCards('bb', 'aa'); return a.length > 5 && a.every(q => masteryCategory(q) === '1A'); })()`), 'amino acid drill: 1A only');
 assert.equal(run(`masteryFocusCards('cp', 'aa').length`), 0, 'amino acids only in B/B');
 assert.match(run(`masteryFocusBtns('bb')`), /startFocus\('aa'\)">🧬 Amino acids &amp; proteins \(\d+\)/);
+// Amino acid side chains (2026-12-17): all 20 read-the-side-chain cards, in id order.
+assert(run(`(() => { const p = masteryFocusCards('bb', 'aminos'); return p.length === 20 && p.every((q, i) => q.id === 'bbt-gap-' + (185 + i)); })()`), 'amino acid side chain drill');
 assert.match(run(`masteryFocusBtns('ps')`), /startFocus\('graphs'\)">📈 P\/S graph drill/, 'the graph drill names its section');
 run(`startFocus('graphs')`); assert.equal(run('quiz.label'), 'Graph drill'); assert.equal(run('quiz.items.length'), 20); assert.equal(run('quiz.teachNew'), true);
 run('goHome()');
