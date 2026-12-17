@@ -9,8 +9,8 @@
     if (framed) document.documentElement.hidden = true;
   }
   if (typeof history === 'undefined' || !location.pathname) return;
-  const titles = {index:'Overview',exams:'Full-length exams',aamc:'AAMC Prep',flprep:'AAMC Prep · Practice Exam cards','score-report':'Score report',about:'About & sources','recall-session':'Flashcard session','passage-session':'Passage session','exam-session':'Exam session',results:'Session results','exam-results':'Exam results'};
-  // passages.html (the removed Passages tab) and recall.html have no route: old links open Overview.
+  const titles = {index:'Today',practice:'Practice',settings:'Settings',exams:'Full-length exams',aamc:'Cards by topic',flprep:'Cards by exam','score-report':'Progress',about:'Help','recall-session':'Flashcard session','passage-session':'Passage session','exam-session':'Exam session',results:'Session results','exam-results':'Exam results'};
+  // passages.html (the removed Passages tab) and recall.html have no route: old links open Today.
   const modes = {exams:'exam',aamc:'aamc',flprep:'flprep'};
   let applying = false;
   let current = 'index';
@@ -30,9 +30,14 @@
     $('home-actions').hidden = focused;
     if ($('today-plan')) $('today-plan').hidden = focused;
     const heading = document.querySelector('.hero-title');
-    heading.textContent = focused ? {exams:'Full-length exams',aamc:'AAMC Prep',flprep:'AAMC Prep'}[page] : 'MCAT Study App';
+    const rules = page === 'aamc' && typeof aamcView === 'function' && aamcView() === 'rules';
+    heading.textContent = rules ? 'Rules and passage guides' : focused ? titles[page] : 'MCAT Study App';
+    const sub = document.querySelector('.hero-sub');
+    if (sub) sub.textContent = rules ? 'Learn a rule. Then try it.' : {exams:'Timed, like the real MCAT. Your progress is saved if you stop.',aamc:'You choose the topics.',flprep:'You choose the practice exam.'}[page] || '';
+    // The page shown: css/portfolio-theme.css shows each page's own parts by it.
+    if (document.body && document.body.dataset) document.body.dataset.view = page;
     document.title = titles[page] + ' | MCAT Study App';
-    const parent = {'recall-session':'aamc','passage-session':'index','exam-session':'exams',results:'score-report','exam-results':'exams',flprep:'aamc'}[page] || page;
+    const parent = {'recall-session':'index','passage-session':'index','exam-session':'practice','exam-results':'practice',exams:'practice',aamc:'practice',flprep:'practice',results:'score-report'}[page] || page;
     document.querySelectorAll('[data-study-page]').forEach(a => {
       if (a.dataset.studyPage === parent) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
@@ -72,9 +77,9 @@
         if (saved) { openLastExamReview(ei); actual = 'exam-results'; }
         else { actual = 'exams'; notice = 'No completed exam for this link is saved in this browser. Choose an exam below.'; }
       } else {
-        const fallback = {'recall-session':'aamc','passage-session':'index','exam-session':'exams',results:'score-report'};
+        const fallback = {'recall-session':'index','passage-session':'index','exam-session':'exams',results:'score-report'};
         actual = fallback[actual];
-        notice = 'Session links do not contain answers or a live attempt. Choose or resume practice below; saved progress stays in this browser.';
+        notice = 'That session has ended. Your progress is saved. Press Start to keep going.';
       }
     }
     if (modes[actual]) setMode(modes[actual], false);
@@ -89,7 +94,7 @@
     main.setAttribute('tabindex','-1');
     main.focus({preventScroll:true});
   }
-  window.McatPages = {screen, mode:(mode, replace = false) => write({exam:'exams',aamc:'aamc',flprep:'flprep'}[mode],replace)};
+  window.McatPages = {screen, mode:(mode, replace = false) => { write({exam:'exams',aamc:'aamc',flprep:'flprep'}[mode],replace); if (window.scrollTo) window.scrollTo(0, 0); }, open:page => write(page)};
   document.addEventListener('click', e => {
     const link = e.target.closest('a[data-study-page]');
     if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

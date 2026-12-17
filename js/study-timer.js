@@ -90,6 +90,7 @@ function renderStudyTimer(now = Date.now()) {
   const node = $('study-break-message');
   if (node.textContent !== message) node.textContent = message;
   host.classList.toggle('break-due',due && !s.breakUntil);
+  host.classList.toggle('on-break',!!s.breakUntil);   // the menu pages show the timer only when a break is due or running
   setIfChanged($('study-break-actions'), 'hidden', !!s.breakUntil || !canStartStudyBreak());
   setIfChanged($('study-resume'), 'hidden', !s.breakUntil);
 }

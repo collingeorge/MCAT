@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.69-all-sections-2026-12-16';
+const ASSET_V = '?v=mcat-v3.70-simple-menu-2026-12-16';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -3017,15 +3017,16 @@ function showProgress() {
   snapshotEstimate();
   // Recall-deck cards (readiness, plan pace, topic map, recall speed, per-topic recall stats) were removed with the decks.
   $('results-body').innerHTML = `
-    <div class="results-hero"><div class="r-label">Score report & progress</div></div>
+    ${homeProgressHtml()}
+    ${typeof masteryPastHtml === 'function' ? (h => h ? `<div class="results-card"><div class="section-label">My tests</div>${h}</div>` : '')(masteryPastHtml(masteryLoad(), true, masteryPlanNow().subj)) : ''}
+    ${examHistoryCard()}
+    <details class="today-full"><summary>Score report: all the details</summary>
     ${scoreReportCards()}
     ${officialScoresCard()}
     ${mistakeCard()}
     ${calibrationCard()}
-    ${examHistoryCard()}
-    ${typeof masteryPastHtml === 'function' ? (h => h ? `<div class="results-card"><div class="section-label">Section mastery quizzes</div>${h}</div>` : '')(masteryPastHtml(masteryLoad(), true)) : ''}
-    <div class="btn-row"><button class="new-quiz-btn secondary" data-click="goHome()">Home</button></div>
-    <button class="text-btn danger" data-click="resetProgress()">Reset all progress on this device…</button>`;
+    </details>
+    <div class="btn-row"><button class="new-quiz-btn secondary" data-click="goHome()">Back to Today</button></div>`;
 }
 function resetProgress() {
   if (!confirm('Erase recall stats, memory history, flags, passage scores, estimates and exam history for the active study profile? If signed in, this cleared copy will replace your cloud study progress when synced. This cannot be undone.')) return;
@@ -3901,8 +3902,8 @@ function showAbout() {
   show('screen-about');
   const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
   $('about-body').innerHTML = `
-    <div class="results-hero"><div class="r-label">About &amp; disclaimers</div></div>
-    <div class="results-card about">
+    ${homeHelpHtml()}
+    <details class="results-card about today-full" id="about-details"${['#terms', '#privacy', '#license'].includes(location.hash) ? ' open' : ''}><summary>Sources, terms and privacy</summary>
       <h2>About this app</h2>
       <p>MCAT Study App is a free, source-available study tool by Collin B. George. It offers a daily study plan, AAMC-concept flashcards, AAMC-style Chem/Phys passages and timed full-length practice exams. Accounts are optional; guest study remains available, with no ads or study fees. The source code and content are on ${link(REPO_URL, 'GitHub')}.</p>
 
@@ -3937,7 +3938,7 @@ function showAbout() {
       <p>The app's software is licensed under ${link('https://polyformproject.org/licenses/noncommercial/1.0.0', 'PolyForm Noncommercial 1.0.0')} and its study content under ${link('https://creativecommons.org/licenses/by-nc/4.0/', 'Creative Commons BY-NC 4.0')}. You may use, share and adapt them for noncommercial purposes with credit to Collin B. George. Commercial use needs a separate written license.</p>
 
       <p class="muted-note">Terms of Service, Privacy Policy and License last updated November 30, 2026.</p>
-    </div>
+    </details>
     <div class="btn-row"><button class="new-quiz-btn secondary" data-click="goHome()">Home</button></div>`;
   // Footer links open about.html#terms, #privacy or #license: show that section.
   const section = (location.hash || '').slice(1);
