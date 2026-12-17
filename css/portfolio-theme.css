@@ -86,6 +86,10 @@ body.exam-mode .chart-figure svg{width:100%;height:auto;max-width:640px}
 .site-nav a:last-child{margin-left:auto}
 .site-nav a:hover{background:var(--blue-light)}
 .site-nav a[aria-current=page]{background:var(--navy);color:#fff}
+/* Sign in / My account, always in the top menu (the user, 2026-12-16) */
+.site-account{order:2;min-height:44px;padding:8px 16px;border:2px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+.site-account:hover{background:var(--blue-light)}
+.site-nav{order:1}
 body.exam-mode .site-bar{display:none!important}
 
 /* Which parts each menu page shows */
@@ -164,6 +168,8 @@ body:is([data-view=about],[data-view=score-report]) #app-nav{display:none}
   .site-nav{flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;gap:0}
   .site-nav a{padding:8px 5px;font-size:16px}
   .site-nav a:last-child{margin-left:0}
+  .site-account{order:1;margin-left:auto;min-height:40px;padding:6px 12px;font-size:16px}
+  .site-nav{order:2}
   #screen-home>.wrap,#screen-about>.wrap,body[data-view=score-report] #screen-results>.wrap{padding-top:22px}
   .home-h1,#screen-home .hero-title{font-size:29px}
   .home-pick{grid-template-columns:1fr 1fr}
