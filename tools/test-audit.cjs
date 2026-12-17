@@ -75,7 +75,7 @@ run(`(() => { const byId = new Map(BB_TEST_CARDS.map(c => [c.id, c]));
     for (const [f, r, k] of cells) { const t = f === 'c' ? c.chart : (c.figures || [])[f];
       if (!t || !Array.isArray(t.columns) || (r !== -1 && !t.rows[r]) || k < -1 || k >= t.columns.length) throw new Error('giveaway cell: ' + id + ' ' + [f, r, k]); } }
   return true; })()`);
-assert.match(run("giveawayBox(BB_TEST_CARDS.find(c => c.id === 'bbt-pe1-113a'))"), /Universal rule[\s\S]*Write down:[\s\S]*mutant allele is dominant/);
+assert.match(run("giveawayBox(BB_TEST_CARDS.find(c => c.id === 'bbt-pe1-113a'))"), /Universal rule[\s\S]*Write down:[\s\S]*mutant dominant/);
 assert.match(run("giveawayBox(BB_TEST_CARDS.find(c => c.id === 'bbt-st-149a'))"), /One-time rule/);
 assert.equal(run("giveawayBox({ id: 'cpt-x', q: 'x' })"), '');
 // 📝 Write this down (the user, 2026-12-16): a moderate- or high-yield C/P or P/S card shows its Rule to reuse and its

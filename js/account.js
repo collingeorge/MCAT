@@ -304,7 +304,7 @@
     document.getElementById('account-identity').textContent=description;status(notice);
     document.getElementById('account-details').open=!!choice||recovering;   // signed out: folded (Sign in opens it)
     if(panel.dataset)panel.dataset.urgent=String(!!choice||recovering||!!(user&&breachNoticeShown()));   // needs an answer: shown on Today too, not only in Settings
-    const loginButton=document.getElementById('account-login-btn');if(loginButton)loginButton.textContent=user?'My account':'Sign in / Create account';
+    const loginButton=document.getElementById('account-login-btn');if(loginButton)loginButton.textContent=user?'My account':'Sign in / Create account';const navButton=document.getElementById('nav-account');if(navButton)navButton.textContent=user?'My account':'Sign in';
   }
   // Guests with no account on this browser never load the 218 KB SDK until they choose to sign in.
   // "Awaiting backend configuration" only when the config itself is missing or empty.
