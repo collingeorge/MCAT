@@ -121,15 +121,17 @@ assert.match(run(`masteryFocusBtns('ps')`), /startFocus\('graphs'\)">📈 P\/S g
 run(`startFocus('graphs')`); assert.equal(run('quiz.label'), 'Graph drill'); assert.equal(run('quiz.items.length'), 20); assert.equal(run('quiz.teachNew'), true);
 run('goHome()');
 // Tell-apart sets (the user, 2026-12-09): every B/B card with a pair, in set order. Their buttons show only on B/B (2026-12-16).
-for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs'), all = BB_GAP_CARDS.filter(c => c.pair && !c.round); return p.length === all.length && p.length >= 18 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets');
+for (const s of ['bb']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs'), all = BB_GAP_CARDS.filter(c => c.pair && !c.round); return p.length === all.length && p.length >= 18 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets');
 // Tell-apart sets 2 (the user, 2026-12-10): the second section's cards, in number order (bbt-gap-100 after 99).
-for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs2'), all = BB_GAP_CARDS.filter(c => c.round === 2); return p.length === all.length && p.length >= 30 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 2');
+for (const s of ['bb']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs2'), all = BB_GAP_CARDS.filter(c => c.round === 2); return p.length === all.length && p.length >= 30 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 2');
 assert.match(run(`masteryFocusBtns('bb')`), /startFocus\('pairs2'\)">🔀 Tell-apart sets 2 \(\d+\)/);
-for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs3'), all = BB_GAP_CARDS.filter(c => c.round === 3); return p.length === all.length && p.length >= 30 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 3');
+for (const s of ['bb']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs3'), all = BB_GAP_CARDS.filter(c => c.round === 3); return p.length === all.length && p.length >= 30 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 3');
 assert.match(run(`masteryFocusBtns('bb')`), /startFocus\('pairs3'\)">🔀 Tell-apart sets 3 \(\d+\)/);
-for (const s of ['cp', 'bb', 'ps']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs4'), all = BB_GAP_CARDS.filter(c => c.round === 4); return p.length === all.length && p.length >= 39 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 4');
+for (const s of ['bb']) assert(run(`(() => { const p = masteryFocusCards('${s}', 'pairs4'), all = BB_GAP_CARDS.filter(c => c.round === 4); return p.length === all.length && p.length >= 39 && p.every((q, i) => q.id === all[i].id); })()`), s + ': tell-apart sets 4');
 assert.match(run(`masteryFocusBtns('bb')`), /startFocus\('pairs4'\)">🔀 Tell-apart sets 4 \(\d+\)/);
 for (const s of ['cp', 'ps', 'cars']) assert.doesNotMatch(run(`masteryFocusBtns('${s}')`), /pairs/, s + ': no B/B tell-apart buttons');
+// Any section shows its own tell-apart sets (the user, 2026-12-16): none yet outside B/B, so none on C/P, P/S or CARS.
+for (const k of ['pairs', 'pairs2', 'pairs3', 'pairs4']) for (const s of ['cp', 'ps', 'cars']) assert.equal(run(`masteryFocusCards('${s}', '${k}').length`), 0, s + ': no ' + k);
 
 // Yield labels (the user, 2026-12-12): every flashcard says high, moderate or low yield; the counts match the cards.
 run("bankReady('cpt'); bankReady('fl')");
