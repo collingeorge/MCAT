@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.68-write-down-2026-12-16';
+const ASSET_V = '?v=mcat-v3.69-all-sections-2026-12-16';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -2123,16 +2123,20 @@ function giveawayOf(q) {
 function giveawayBox(q) {
   const g = giveawayOf(q), t = tellOf(q);
   if (!g) return '';
+  // A low-yield card (asked about once a test) has nothing to write down (the user, 2026-12-16), as on every section.
+  const y = yieldOf(q), low = !!y && y.level === 'low';
   return `<div class="how-hint giveaway-box giveaway-${g.kind}" id="giveaway-box" role="note"><p><b>🔍 The giveaway:</b> ${fmt(t.spot)}${g.lit ? ' <span class="giveaway-lit">(lit up above)</span>' : ''}</p>` +
-    (g.kind === 'universal'
+    (g.kind === 'universal' && low
+      ? `<p><b>Low yield.</b> Asked about once a test: nothing to write down.</p>`
+      : g.kind === 'universal'
       ? `<p><b>🌍 Universal rule.</b> It comes back on the MCAT.</p><p class="giveaway-write"><b>✏️ Write down:</b> ${fmt(g.rule)}</p>`
       : `<p><b>📍 One-time rule.</b> Only this passage's data. Nothing to write down: next time, look for the same kind of clue.</p>`) + '</div>';
 }
-// 📝 Write this down (the user, 2026-12-16: the cards explained the answer but never said what to keep): once a C/P or
-// P/S flashcard is answered, a moderate- or high-yield card shows its Rule to reuse and its tell. Low-yield cards show
-// none (asked about once a test). B/B cards keep their giveaway box above.
+// 📝 Write this down (the user, 2026-12-16: the cards explained the answer but never said what to keep): once a C/P, P/S or
+// CARS flashcard is answered, a moderate- or high-yield card shows its Rule to reuse and its tell. Low-yield cards show
+// none (asked about once a test). B/B cards keep their giveaway box above, which follows the same yield rule.
 function writeDownBox(q) {
-  if (!q || !/^(cpt|pst)-/.test(q.id || '') || !teachOf(q)) return '';
+  if (!q || !/^(cpt|pst|cart)-/.test(q.id || '') || !teachOf(q)) return '';
   const y = yieldOf(q);
   if (!y || y.level === 'low') return '';
   const st = teachOf(q).find(s => /^\*\*Rule to reuse:\*\*/.test(String(s.text || '')));

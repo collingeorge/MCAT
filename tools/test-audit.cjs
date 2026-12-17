@@ -82,7 +82,9 @@ assert.equal(run("giveawayBox({ id: 'cpt-x', q: 'x' })"), '');
 // tell once answered; a low-yield card shows none; B/B keeps its giveaway box.
 run("bankReady('cpt')");
 assert.match(run("writeDownBox(CPTQ.find(c => c.id === 'pst-pe1-172a'))"), /Write this down:[\s\S]*primacy and recency[\s\S]*Tell:/);
-assert(run("(() => { const cs = CPTQ.filter(c => /^(cpt|pst)-/.test(c.id)); return cs.length > 600 && cs.every(c => { const y = yieldOf(c); return !!writeDownBox(c) === !!(y && y.level !== 'low'); }); })()"), 'a write-down box on every moderate and high yield C/P and P/S card, none on low');
+assert(run("(() => { const cs = CPTQ.filter(c => /^(cpt|pst|cart)-/.test(c.id)); return cs.length > 900 && cs.every(c => { const y = yieldOf(c); return !!writeDownBox(c) === !!(y && y.level !== 'low'); }); })()"), 'a write-down box on every moderate and high yield C/P, P/S and CARS card, none on low');
+assert.match(run("writeDownBox(CPTQ.find(c => /^cart-/.test(c.id)))"), /Write this down:/, 'CARS cards too (the user, 2026-12-16: every section alike)');
+assert(run("CPTQ.filter(c => /^bbt-/.test(c.id) && giveawayOf(c) && giveawayOf(c).kind === 'universal').every(c => { const y = yieldOf(c); return /Write down:/.test(giveawayBox(c)) === !(y && y.level === 'low'); })"), 'B/B: write down only on moderate and high yield');
 assert(run("CPTQ.some(c => /^(cpt|pst)-/.test(c.id) && yieldOf(c) && yieldOf(c).level === 'low')"), 'some low-yield cards to leave out');
 assert.equal(run("writeDownBox(CPTQ.find(c => /^bbt-/.test(c.id)))"), '', 'B/B keeps its giveaway box');
 // B/B cards show key facts, not the passage (2026-12-05): only the marked sentences.
