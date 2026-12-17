@@ -89,7 +89,7 @@ assert.equal(run('masteryQuizMissCards(masteryLoad(), { subj: "cp" }).length'), 
 run('masteryNoteAnswer(quiz.items[0].q, true)');
 assert.equal(run('masteryQuizMissCards(masteryLoad(), { subj: "cp" }).length'), 7, 'right on the first try fixes one');
 run('goHome()');
-run('showProgress()'); assert.match(el('results-body').innerHTML, /Past quizzes \(1\)/, 'on Progress too');
+run('showProgress()'); assert.match(el('results-body').innerHTML, /Past C\/P quizzes \(1\)/, 'on Progress too, this section only');
 
 // ── High-yield warm-up (the user, 2026-12-08): 50 cards, every content category and topic, mostly the most-tested
 // methods, 1–2 low-yield ones; a different card per method each day ──
