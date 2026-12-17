@@ -8,7 +8,7 @@
 //   matches the exact versioned URL.
 // - The drawings (data/structures.js) and the sign-in SDK are cached the first time they are used, not at install.
 // Bump CACHE when deploying, then run node tools/generate-pages.cjs.
-const CACHE = 'mcat-v3.70-simple-menu-2026-12-16';
+const CACHE = 'mcat-v3.71-short-rules-2026-12-16';
 const V = '?v=' + CACHE;
 const NETWORK_TIMEOUT_MS = 4000, CACHED_TIMEOUT_MS = 1500;
 const SCRIPTS = [
@@ -18,7 +18,7 @@ const SCRIPTS = [
   'data/exam1.js', 'data/exam2-cp.js', 'data/exam2-bb.js', 'data/exam2-ps.js', 'data/exams.js',
 ];
 const ASSETS = [
-  "practice.html", "settings.html", "recall.html", "passages.html", "exams.html", "aamc.html", "flprep.html","score-report.html", "about.html", "recall-session.html", "passage-session.html", "exam-session.html", "results.html", "exam-results.html", './', 'css/portfolio-theme.css?v=20261212', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icon.svg',
+  "practice.html", "settings.html", "recall.html", "passages.html", "exams.html", "aamc.html", "flprep.html","score-report.html", "about.html", "recall-session.html", "passage-session.html", "exam-session.html", "results.html", "exam-results.html", './', 'css/portfolio-theme.css?v=20261216', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icon.svg',
   ...SCRIPTS.map(path => path + V),
 ];
 const RUNTIME = ['data/structures.js' + V, 'vendor/supabase-js-2.118.0.umd.js'];
