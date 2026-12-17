@@ -614,12 +614,13 @@ const masteryCoreCache = {};
 function masteryInCore(s, q) {
   const N = MASTERY_CORE_N[s];
   if (!N || !q) return true;
-  // Gap cards (BB_GAP_CARDS: outline topics the Practice Exam twins miss) are always in the core deck.
-  if (/^bbt-gap-/.test(q.baseId || q.id)) return true;
+  // Gap cards (BB_GAP_CARDS: outline topics the Practice Exam twins miss) are always in the core deck. Any section's
+  // gap cards (cpt-gap-, pst-gap-, cart-gap-) work the same way (the user, 2026-12-16: no edits per section).
+  if (/^(bbt|cpt|pst|cart)-gap-/.test(q.baseId || q.id)) return true;
   const c = masteryCoreCache[s];
   if (!c || c.n !== CPTQ.length) {
     const cats = new Set(MASTERY.topics[s]);
-    masteryCoreCache[s] = { n: CPTQ.length, ids: masteryCoreSet(CPTQ.filter(x => cats.has(masteryCategory(x)) && !/^bbt-gap-/.test(x.id)), N, masteryCategory) };
+    masteryCoreCache[s] = { n: CPTQ.length, ids: masteryCoreSet(CPTQ.filter(x => cats.has(masteryCategory(x)) && !/^(bbt|cpt|pst|cart)-gap-/.test(x.id)), N, masteryCategory) };
   }
   return masteryCoreCache[s].ids.has(q.baseId || q.id);
 }
@@ -1500,15 +1501,15 @@ function startWarmup() {
 const MASTERY_FOCUS = {
   graphs: { label: '📈 Graph drill', title: 'Graph drill', n: 20, note: 'Read the graph or table, then answer.', pick: q => !!(q.chart || Array.isArray(q.choiceFigs) || q.skill === 'SIRS 4') },
   aa: { label: '🧬 Amino acids &amp; proteins', title: 'Amino acids & proteins', n: 20, subj: ['bb'], note: 'Side chains, charge, structure and enzymes (AAMC 1A).', pick: q => masteryCategory(q) === '1A' },
-  // Tell-apart sets (2026-12-09): 2–3 B/B cards per missed concept that flip one detail, kept in set order. from: the
-  // deck they come from; their buttons show only while that section is studied (the user, 2026-12-16).
-  pairs: { label: '🔀 Tell-apart sets', title: 'Tell-apart sets', n: 40, from: 'bb', byId: true, note: 'Each set flips one detail. Spot what changed.', pick: q => !!q.pair && !q.round },
-  // Second set (the user, 2026-12-10): the misses of the second B/B practice section, to drill a week later.
-  pairs2: { label: '🔀 Tell-apart sets 2', title: 'Tell-apart sets 2', n: 40, from: 'bb', byId: true, note: 'From your second B/B section. Each set flips one detail.', pick: q => q.round === 2 },
-  // Third set (the user, 2026-12-11): the misses of the third B/B practice section.
-  pairs3: { label: '🔀 Tell-apart sets 3', title: 'Tell-apart sets 3', n: 40, from: 'bb', byId: true, note: 'From your third B/B section. Each set flips one detail.', pick: q => q.round === 3 },
-  // Fourth set (the user, 2026-12-12): the misses of the AAMC B/B practice test.
-  pairs4: { label: '🔀 Tell-apart sets 4', title: 'Tell-apart sets 4', n: 40, from: 'bb', byId: true, note: 'From your AAMC B/B practice test. Each set flips one detail.', pick: q => q.round === 4 }
+  // Tell-apart sets (2026-12-09): 2–3 cards per missed concept that flip one detail, kept in set order. Each section
+  // shows its own (pair / round on its gap cards; so far B/B only), and only while it is studied (the user, 2026-12-16).
+  pairs: { label: '🔀 Tell-apart sets', title: 'Tell-apart sets', n: 40, byId: true, note: 'Each set flips one detail. Spot what changed.', pick: q => !!q.pair && !q.round },
+  // Second set (the user, 2026-12-10): the misses of the second practice section, to drill a week later.
+  pairs2: { label: '🔀 Tell-apart sets 2', title: 'Tell-apart sets 2', n: 40, byId: true, note: 'From your second practice section. Each set flips one detail.', pick: q => q.round === 2 },
+  // Third set (the user, 2026-12-11): the misses of the third practice section.
+  pairs3: { label: '🔀 Tell-apart sets 3', title: 'Tell-apart sets 3', n: 40, byId: true, note: 'From your third practice section. Each set flips one detail.', pick: q => q.round === 3 },
+  // Fourth set (the user, 2026-12-12): the misses of the AAMC practice test.
+  pairs4: { label: '🔀 Tell-apart sets 4', title: 'Tell-apart sets 4', n: 40, byId: true, note: 'From your AAMC practice test. Each set flips one detail.', pick: q => q.round === 4 }
 };
 // Short section names for TODAY's buttons (the user, 2026-12-16: each chip shows only its own section's work).
 const MASTERY_SHORT = { cp: 'C/P', bb: 'B/B', ps: 'P/S', cars: 'CARS' };
@@ -1527,6 +1528,8 @@ function masteryFocusBtns(subj) {
   const ready = typeof bankReady !== 'function' || (bankReady('cp') && bankReady('fl') && bankReady('cpt'));
   return Object.entries(MASTERY_FOCUS).filter(([, f]) => f.from ? f.from === subj : (subj !== 'cars' && (!f.subj || f.subj.includes(subj)))).map(([k, f]) => {
     let n = null; if (ready) { try { n = masteryFocusCards(subj, k).length; } catch (e) { n = null; } }
+    // Tell-apart sets show once the cards have loaded and the section has some.
+    if (f.byId && n == null) return '';
     return n === 0 ? '' : '<div class="today-focus"><button class="new-quiz-btn today-start" data-click="startFocus(\'' + k + '\')">' + (k === 'graphs' ? '📈 ' + masteryShort(subj) + ' graph drill' : f.label) + (n ? ' (' + n + ')' : '') + '</button><p class="muted-note">' + esc(f.note) + '</p></div>';
   }).join('');
 }
