@@ -1500,6 +1500,8 @@ function startWarmup() {
 // Graphs: a graph or table to read, or graphs as the choices (data skill 4 was the weakest). Amino acids: B/B 1A.
 const MASTERY_FOCUS = {
   graphs: { label: '📈 Graph drill', title: 'Graph drill', n: 20, note: 'Read the graph or table, then answer.', pick: q => !!(q.chart || Array.isArray(q.choiceFigs) || q.skill === 'SIRS 4') },
+  // Amino acid side chains (the user, 2026-12-17): the 20 read-the-side-chain cards (bbt-gap-185 to 204), in order.
+  aminos: { label: '🧪 Amino acid side chains', title: 'Amino acid side chains', n: 20, subj: ['bb'], byId: true, note: 'Read the side chain: charge, polarity and bonds.', pick: q => /^amino acid side chain:/.test(q.method || '') },
   aa: { label: '🧬 Amino acids &amp; proteins', title: 'Amino acids & proteins', n: 20, subj: ['bb'], note: 'Side chains, charge, structure and enzymes (AAMC 1A).', pick: q => masteryCategory(q) === '1A' },
   // Tell-apart sets (2026-12-09): 2–3 cards per missed concept that flip one detail, kept in set order. Each section
   // shows its own (pair / round on its gap cards; so far B/B only), and only while it is studied (the user, 2026-12-16).
