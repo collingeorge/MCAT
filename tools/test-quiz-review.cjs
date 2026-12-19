@@ -101,7 +101,16 @@ for (const s of ['cp', 'bb', 'ps']) {
   assert.equal(w.cats[0], w.cats[1], s + ': every content category'); assert.equal(w.topics[0], w.topics[1], s + ': every topic');
   assert(w.top >= 1, s + ': the most-tested method is in');
 }
-assert.equal(run('masteryWarmupCards("cars").length'), 0, 'not CARS (whole passages)');
+// CARS (2026-12-19): 15 cards, one per most-tested question type, every CARS skill, same-passage cards together.
+{
+  const c = JSON.parse(run(`(() => { const d = masteryDeck('cars', 'flashcards'), w = masteryWarmupCards('cars'), top = Math.max(...d.map(q => Number(q.freq) || 1));
+    const runs = w.filter((q, i) => i === 0 || w[i - 1].pid !== q.pid).length;
+    return JSON.stringify({ n: w.length, ms: new Set(w.map(q => q.method)).size, cats: [new Set(w.map(masteryCategory)).size, new Set(d.map(masteryCategory)).size],
+      top: w.some(q => (Number(q.freq) || 1) === top), pids: new Set(w.map(q => q.pid)).size, runs, inDeck: w.every(q => d.includes(q)) }); })()`));
+  assert.equal(c.n, 15, 'CARS: 15 cards'); assert.equal(c.ms, 15, 'CARS: one per question type'); assert.equal(c.cats[0], c.cats[1], 'CARS: every skill');
+  assert(c.top && c.inDeck, 'CARS: the most-tested type, from the deck'); assert.equal(c.runs, c.pids, 'CARS: same-passage cards sit together');
+  assert(c.pids <= 8, 'CARS: few passages (' + c.pids + ')');
+}
 assert(run('(() => { const a = masteryWarmupCards("bb", 50, "2026-12-08").map(q => q.id), b = masteryWarmupCards("bb", 50, "2026-12-09").map(q => q.id); return a.some(id => !b.includes(id)); })()'), 'other cards the next day');
 // Before the quiz: the last quiz's 8 misses word for word (the one fixed in Retry missed too), the quiz's cards, then
 // the warm-up up to 60 with the quiz's cards, every topic.

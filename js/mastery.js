@@ -1456,7 +1456,7 @@ function masteryPreQuizCards(subj, m = masteryLoad()) {
   // Then the high-yield warm-up (the user, 2026-12-08): every topic this quiz misses, then the most-tested methods, up
   // to MASTERY_PREQUIZ_N with the quiz's cards. The misses don't count toward it, so fixing one never adds cards.
   const tail = list.slice(quiz0), topics = new Set(tail.map(c => c.s)), ms = new Set(tail.map(c => c.method || c.id));
-  const warm = masteryWarmupCards(subj);
+  const warm = subj === 'cars' ? [] : masteryWarmupCards(subj); // CARS reviews its quiz's cards only (whole passages)
   warm.forEach(c => { if (!topics.has(c.s)) { topics.add(c.s); ms.add(c.method || c.id); add(c); } });
   warm.forEach(c => { if (list.length - quiz0 < MASTERY_PREQUIZ_N && !ms.has(c.method || c.id)) { ms.add(c.method || c.id); add(c); } });
   return list;
@@ -1467,8 +1467,8 @@ function masteryPreQuizCards(subj, m = masteryLoad()) {
 // One card per method, a different one each day.
 const MASTERY_WARMUP_N = 50, MASTERY_PREQUIZ_N = 60;
 function masteryWarmupCards(subj, n = MASTERY_WARMUP_N, day = localDay()) {
-  // Not CARS: its cards are whole passages, too long for a warm-up.
-  const deck = subj === 'cars' ? null : masteryDeck(subj, 'flashcards');
+  if (subj === 'cars') return masteryCarsWarmupCards(day);
+  const deck = masteryDeck(subj, 'flashcards');
   if (!deck || !deck.length) return [];
   const turn = Math.floor(Date.parse(day) / 86400000) || 0, fq = q => Number(q.freq) || 1;
   const byM = new Map();
@@ -1488,6 +1488,31 @@ function masteryWarmupCards(subj, n = MASTERY_WARMUP_N, day = localDay()) {
   ms.forEach(mt => { if (out.length < n && !used.has(mt)) add(mt); });
   // In content-category order, so related cards sit together.
   return out.sort((a, b) => masteryCategory(a).localeCompare(masteryCategory(b)));
+}
+// CARS high-yield warm-up (the user, 2026-12-19): its cards are whole passages, so it is shorter: one card for each of
+// the most-tested question types (freq), every CARS skill in, a different card each day, and a card on a passage
+// already picked wins, so there is less to read. Same-passage cards sit together.
+const MASTERY_CARS_WARMUP_N = 15;
+function masteryCarsWarmupCards(day = localDay()) {
+  const deck = masteryDeck('cars', 'flashcards');
+  if (!deck || !deck.length) return [];
+  const turn = Math.floor(Date.parse(day) / 86400000) || 0, fq = q => Number(q.freq) || 1, byM = new Map();
+  deck.forEach(q => { const k = q.method || q.id; if (!byM.has(k)) byM.set(k, []); byM.get(k).push(q); });
+  const ms = [...byM.values()].map(cs => ({ cs, f: Math.max(...cs.map(fq)), cat: masteryCategory(cs[0]) })).sort((a, b) => b.f - a.f || b.cs.length - a.cs.length);
+  const pick = [], cats = new Set();
+  ms.forEach(mt => { if (!cats.has(mt.cat)) { cats.add(mt.cat); pick.push(mt); } });
+  ms.forEach(mt => { if (pick.length < MASTERY_CARS_WARMUP_N && !pick.includes(mt)) pick.push(mt); });
+  // Fewest passages: take the passage with the most question types still needed (ties turn by day), then repeat.
+  const need = new Set(pick.map(mt => mt.cs[0].method || mt.cs[0].id)), byP = new Map(), out = [];
+  deck.forEach(q => { const k = q.method || q.id; if (need.has(k)) { if (!byP.has(q.pid)) byP.set(q.pid, []); byP.get(q.pid).push(q); } });
+  const ps = [...byP.keys()].sort(), at = turn % ps.length, order = ps.slice(at).concat(ps.slice(0, at));
+  while (need.size) {
+    const gain = p => new Set(byP.get(p).map(q => q.method || q.id).filter(k => need.has(k))).size;
+    const best = order.reduce((b, p) => gain(p) > gain(b) ? p : b, order[0]);
+    if (!gain(best)) break;
+    byP.get(best).forEach(q => { const k = q.method || q.id; if (need.has(k)) { need.delete(k); out.push(q); } });
+  }
+  return out;
 }
 function startWarmup() {
   if (!masteryBanksThen(startWarmup)) return;
@@ -1749,6 +1774,6 @@ function masteryCard() {
   const wk = typeof CPTQ !== 'undefined' && CPTQ.length ? masteryWeekMissCards(masteryLoad(), Date.now(), plan.subj).length + masteryQuizMissCards(masteryLoad(), { subj: plan.subj, from: localDay(new Date(Date.now() - 6 * 86400000)) }).length : null;
   const todayLinks = plan.status === 'study' ? '<div class="today-extras">' + (wk !== 0 ? btn('🔁 This week’s ' + masteryShort(plan.subj) + ' misses' + (wk ? ' (' + wk + ')' : ''), 'startWeekMisses()', false) + ' ' : '') + (typeof FULL_EXAMS !== 'undefined' && FULL_EXAMS.length ? '<a class="micro-btn today-start" href="exams.html">📝 Full-length exams (' + FULL_EXAMS.length + ')</a>' : '') + ' ' + btn('⚑ Flagged cards' + (typeof flaggedIds === 'function' && Object.keys(flaggedIds()).length ? ' (' + Object.keys(flaggedIds()).length + ')' : ''), 'showFlags()', false) + '<p class="muted-note">Misses: every ' + masteryShort(plan.subj) + ' flashcard you missed in the last 7 days and have not fixed yet. Full-length: all four sections, timed, with the real breaks.</p></div>' : '';
   // High-yield warm-up at the top of TODAY (the user, 2026-12-08: "move it to the top").
-  const warmTop = plan.status === 'study' && ['cp', 'bb', 'ps'].includes(plan.subj) ? '<div class="today-extras today-warmup">' + btn('🔥 ' + masteryShort(plan.subj) + ' high-yield warm-up (' + MASTERY_WARMUP_N + ')', 'startWarmup()') + '<p class="muted-note">Every ' + masteryShort(plan.subj) + ' topic, mostly the most-tested ones. Take it before a quiz or a full-length test.</p>' + masteryFocusBtns(plan.subj) + '</div>' : '';
+  const warmTop = plan.status === 'study' ? '<div class="today-extras today-warmup">' + btn('🔥 ' + masteryShort(plan.subj) + ' high-yield warm-up (' + (plan.subj === 'cars' ? MASTERY_CARS_WARMUP_N : MASTERY_WARMUP_N) + ')', 'startWarmup()') + '<p class="muted-note">' + (plan.subj === 'cars' ? 'The most-tested CARS question types, one card each.' : 'Every ' + masteryShort(plan.subj) + ' topic, mostly the most-tested ones.') + ' Take it before a quiz or a full-length test.</p>' + masteryFocusBtns(plan.subj) + '</div>' : '';
   return head + warmTop + latest + weak + mastered + body + todayLinks + (plan.status === 'study' ? unseenLine(plan) : '') + sections + masteryPastHtml(masteryLoad(), false, plan.subj) + controls;
 }
