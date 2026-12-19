@@ -21,6 +21,13 @@ function homeQuizReview(subj) {
 function homeSteps(plan) {
   if (plan.status === 'diagnostic') return [{ name: 'Starting test', line: 'One full timed section. It finds your weak topics.', meta: homeMins(plan.subj === 'cars' ? 90 : MASTERY.diagSize * MASTERY.secondsPerItem / 60), fn: "startMasteryTest('diagnostic')", label: 'Start' }];
   const out = [], loaded = typeof CPTQ !== 'undefined' && CPTQ.length > 0;
+  // High-yield warm-up first (the user, 2026-12-19: on TODAY too), until today's cards are all answered.
+  const warm = loaded ? masteryWarmupProgress(plan.subj) : null;
+  if (warm && warm.n) {
+    const wDone = warm.done >= warm.n, cars = plan.subj === 'cars';
+    out.push({ name: 'High-yield warm-up', line: (warm.done && !wDone ? warm.done + ' of ' : '') + warm.n + (cars ? ' questions on the most-tested question types.' : ' cards on the most-tested topics.'),
+      meta: homeMins((warm.n - warm.done) * (cars ? 2 : 0.6)), done: wDone, fn: wDone ? 'startWarmup(true)' : 'startWarmup()', label: warm.done ? 'Continue' : 'Start' });
+  }
   const gaps = loaded ? masteryGapCards(plan.subj).length + masteryQuizMissCards(masteryLoad(), { subj: plan.subj }).length : 0;
   if (gaps) out.push({ name: 'Fix your misses', line: homeCards(gaps) + ' to fix. Get one right and it goes away.', meta: homeMins(Math.min(gaps, MASTERY.reviewPerRun) * 0.6), fn: 'startGapCards()', label: 'Start' });
   const old = loaded ? masteryWeekCards(plan.subj).length : 0;
