@@ -119,6 +119,13 @@ assert(run(`(() => { const l = masteryPreQuizCards('cp'), rest = l.filter(c => !
 run('renderHome()'); assert.match(el('today-plan').innerHTML, /data-click="startWarmup\(\)">🔥 C\/P high-yield warm-up \(50\)/, 'a warm-up button on TODAY, named for its section');
 run('startWarmup()'); assert.equal(run('quiz.label'), 'High-yield warm-up'); assert.equal(run('quiz.items.length'), 50);
 assert.equal(run('quiz.teachNew'), true, 'a new card in the warm-up opens its lesson first');
+// The warm-up on TODAY (the user, 2026-12-19): answered cards count, and Start continues with the rest.
+assert.equal(run('quiz.mastery'), 'warmup');
+run('masteryNoteAnswer(quiz.items[0], true); masteryNoteAnswer(quiz.items[1], false)');
+assert.equal(run('masteryWarmupProgress("cp").done'), 2, 'two warm-up cards answered today');
+run('goHome()'); run('startWarmup()'); assert.equal(run('quiz.items.length'), 48, 'the warm-up continues with the 48 cards left');
+run('goHome()'); run('startWarmup(true)'); assert.equal(run('quiz.items.length'), 50, 'again: the whole warm-up');
+run('(() => { const m = masteryLoad(), r = m.days[localDay()]; if (r) delete r.warmIds; masterySave(m); })()');
 run('goHome()');
 // Focus drills (the user, 2026-12-08): a graph drill (a graph or table on every card) and B/B amino acids (1A only), one
 // card per method; a new card opens its lesson first.
