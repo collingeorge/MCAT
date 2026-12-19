@@ -121,7 +121,7 @@ run('startWarmup()'); assert.equal(run('quiz.label'), 'High-yield warm-up'); ass
 assert.equal(run('quiz.teachNew'), true, 'a new card in the warm-up opens its lesson first');
 // The warm-up on TODAY (the user, 2026-12-19): answered cards count, and Start continues with the rest.
 assert.equal(run('quiz.mastery'), 'warmup');
-run('masteryNoteAnswer(quiz.items[0], true); masteryNoteAnswer(quiz.items[1], false)');
+run('masteryNoteAnswer(quiz.items[0].q, true); masteryNoteAnswer(quiz.items[1].q, false)');
 assert.equal(run('masteryWarmupProgress("cp").done'), 2, 'two warm-up cards answered today');
 run('goHome()'); run('startWarmup()'); assert.equal(run('quiz.items.length'), 48, 'the warm-up continues with the 48 cards left');
 run('goHome()'); run('startWarmup(true)'); assert.equal(run('quiz.items.length'), 50, 'again: the whole warm-up');
