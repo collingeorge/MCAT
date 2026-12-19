@@ -111,6 +111,17 @@ for (const s of ['cp', 'bb', 'ps']) {
   assert(c.top && c.inDeck, 'CARS: the most-tested type, from the deck'); assert.equal(c.runs, c.pids, 'CARS: same-passage cards sit together');
   assert(c.pids <= 8, 'CARS: few passages (' + c.pids + ')');
 }
+// CARS traps and Prove each word (the user, 2026-12-19): a wrong CARS pick names its trap and a rule to write down;
+// the drill cuts each card to the answer and the closest wrong choice, whole passages.
+{
+  const t = JSON.parse(run(`JSON.stringify((() => { const q = masteryDeck('cars', 'flashcards').find(c => c.choices.includes('conditional disappointment.')); return carsTrapOf(q, 'conditional disappointment.'); })())`));
+  assert.equal(t.name, 'Too weak'); assert.equal(t.note, 'No condition attached');
+  assert(run(`(() => { const q = masteryDeck('cars', 'flashcards')[0], v = makeView(q), w = v.ans === 0 ? 1 : 0; return /Your pick’s trap/.test(carsTrapBox(v, w)) && carsTrapBox(v, v.ans) === ''; })()`), 'trap box on a CARS miss only');
+  assert(run(`(() => { const l = masteryProveCards('2026-12-19'), ps = new Set(l.map(c => c.pid));
+    return l.length >= 15 && ps.size <= 4 && l.every(c => c.choices.length === 2 && c.pw && lookupQ(c.baseId).choices[lookupQ(c.baseId).ans] === c.choices[c.ans]); })()`), 'prove each word: 2 choices, the right one kept, few passages');
+  assert(run(`(() => { const c = masteryProveCards('2026-12-19')[0], v = makeView(c); return /Why the other choice fails/.test(carsTrapBox(v, v.ans)); })()`), 'the drill explains the other choice even when right');
+  assert(run(`masteryProveCards('2026-12-19').map(c => c.id).join() !== masteryProveCards('2026-12-20').map(c => c.id).join()`), 'other passages the next day');
+}
 assert(run('(() => { const a = masteryWarmupCards("bb", 50, "2026-12-08").map(q => q.id), b = masteryWarmupCards("bb", 50, "2026-12-09").map(q => q.id); return a.some(id => !b.includes(id)); })()'), 'other cards the next day');
 // Before the quiz: the last quiz's 8 misses word for word (the one fixed in Retry missed too), the quiz's cards, then
 // the warm-up up to 60 with the quiz's cards, every topic.

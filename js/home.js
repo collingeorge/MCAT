@@ -72,6 +72,7 @@ function homePracticeGroups() {
   if (study && masteryPracticeCount(subj)) learn.push({ name: 'Guided cards', line: 'Exam questions with step-by-step help.', meta: '', btns: go('Start', 'startMasteryGuided(true)') });
   learn.push({ name: 'Cards by topic', line: 'You choose the topics.', meta: homeCards(AQB_QBANK.length), btns: go('Open', "openAamcView('qbank')") });
   learn.push({ name: 'Cards by exam', line: 'You choose an AAMC practice exam.', meta: homeCards(flCount()), btns: go('Open', "openAamcView('exam')") });
+  if (study && subj === 'cars') learn.push({ name: 'Prove each word', line: 'Two close choices. Find the word with no proof.', meta: ready ? homeCards(masteryProveCards().length) : '', btns: go('Start', 'startProveDrill()') });
   if (study && subj !== 'cars' && fc('graphs') !== 0) learn.push({ name: sec + ' graph drill', line: 'Read a graph or table, then answer.', meta: '', btns: go('Start', "startFocus('graphs')") });
   if (study && subj === 'bb' && MASTERY_FOCUS.aminos && fc('aminos') !== 0) learn.push({ name: 'Amino acid side chains', line: 'Read the side chain: charge and bonds.', meta: '', btns: go('Start', "startFocus('aminos')") });
   if (study && subj === 'bb' && MASTERY_FOCUS.aa && fc('aa') !== 0) learn.push({ name: 'Amino acids and proteins', line: 'Side chains, charge and enzymes.', meta: '', btns: go('Start', "startFocus('aa')") });

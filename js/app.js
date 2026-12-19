@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.76-today-warmup-2026-12-19';
+const ASSET_V = '?v=mcat-v3.77-cars-prove-2026-12-19';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -2146,6 +2146,45 @@ function writeDownBox(q) {
   return `<div class="how-hint giveaway-box write-down-box" role="note"><p class="giveaway-write"><b>📝 Write this down:</b> ${fmt(String(st.text).replace(/^\*\*Rule to reuse:\*\*\s*/, ''))}</p>` +
     (t ? `<p><b>🔍 Tell:</b> ${fmt(t.spot)}</p>` : '') + '</div>';
 }
+// 🪤 CARS traps (the user, 2026-12-19: a rule to write down when a CARS answer is wrong). The wrong choice's label in the
+// explanation ("**Incorrect: X.** Too weak: …") names its trap; each trap has one rule to keep. The Prove-each-word drill
+// (two choices) shows it for the other choice even when the answer is right.
+const CARS_TRAPS = [
+  [/not responsive|true but|wrong (reason|relation|role)|doesn.t answer|off the question/i, 'Doesn’t answer the question', 'True isn’t enough. It must answer this question.'],
+  [/out of scope|irrelevant|off target|outside/i, 'Out of scope', 'No line says it? Cut it.'],
+  [/opposite|contradict|reverse/i, 'Opposite', 'Check direction: does the passage say the reverse?'],
+  [/too extreme|too strong|too broad|overstat|absolute/i, 'Too strong', 'Strong words need strong proof.'],
+  [/too weak|weak|soft/i, 'Too weak', 'Match the author’s strength. Softer is wrong too.'],
+  [/too narrow|partial|incomplete|not enough|only part/i, 'Too narrow', 'Cover the whole claim, not one part.'],
+  [/not supported|not stated|unsupported|no evidence|hard to test/i, 'No proof', 'No line proves it? Cut it.'],
+  [/voice|someone else|not the author/i, 'Wrong voice', 'Whose view is it: the author’s or someone quoted?'],
+  [/too literal/i, 'Too literal', 'Read the word as the passage uses it.'],
+  [/claim without example|not an example/i, 'Claim, not example', 'An example names a real case.'],
+  [/too far|unlikely|not analogous|not an alternative/i, 'Too far', 'Stay with what the passage gives you.']
+];
+const carsNorm = s => String(s || '').toLowerCase().replace(/[“”"'’.,;:!?\s]+$/g, '').replace(/^[“”"'’\s]+/, '').trim();
+function carsTrapOf(q, choice) {
+  if (!q || !/^cart-/.test(q.baseId || q.id || '')) return null;
+  let why = '';
+  for (const m of String(q.exp || '').matchAll(/\*\*Incorrect:\s*([\s\S]+?)\*\*\s*([^\n]*)/g)) if (carsNorm(m[1]) === carsNorm(choice)) { why = m[2].trim(); break; }
+  const head = why.split(/[:.;]/)[0], i = (q.choices || []).indexOf(choice), cut = (Array.isArray(q.cut) ? q.cut : []).find(g => Array.isArray(g.c) && g.c.includes(i));
+  // No known trap: the card's own label names it ("Aesthetic, not instrumental"), with the one rule every CARS choice obeys.
+  // A vague label ("Wrong. III contradicts …") is read from its whole sentence instead.
+  const vague = /^(wrong|incorrect|supported|supports|explained|consistent|shown|given|visible|logical)$/i.test(head.trim());
+  const own = head && head !== why && !vague && head.split(/\s+/).length <= 5 ? head.trim() : 'No proof';
+  const t = CARS_TRAPS.find(([re]) => re.test(head)) || (vague && CARS_TRAPS.find(([re]) => re.test(why))) || [null, own, 'Find the one word the passage can’t prove.'];
+  return { name: t[1], rule: t[2], note: cut ? cut.f : why.slice(head.length).replace(/^[:.;]\s*/, '') };
+}
+function carsTrapBox(view, chosen) {
+  const q = view && view.q;
+  if (!q || !/^cart-/.test(q.baseId || q.id || '')) return '';
+  const wrong = chosen != null && chosen !== view.ans, other = wrong ? chosen : q.pw && view.choices.length === 2 ? 1 - view.ans : null;
+  if (other == null) return '';
+  const src = q.pw ? lookupQ(q.baseId) || q : q, t = carsTrapOf(src, view.choices[other]);
+  if (!t) return '';
+  return `<div class="how-hint giveaway-box write-down-box cars-trap-box" role="note"><p><b>🪤 ${wrong ? 'Your pick’s trap' : 'Why the other choice fails'}:</b> ${esc(t.name)}.${t.note ? ' ' + fmt(t.note) + '.' : ''}</p>` +
+    `<p class="giveaway-write"><b>✏️ Write down:</b> ${esc(t.rule)}</p></div>`;
+}
 function giveawayFigure(q, f) {
   const box = document.querySelector('#quiz-body .question-box');
   if (!box) return null;
@@ -2439,7 +2478,7 @@ function finishPick(chosen, other = null, answerMs = null) {
     else if (i === chosen) b.classList.add('wrong');
   });
   $('qm-score').textContent = `✓ ${quiz.results.filter(r => r.right).length}/${quiz.results.length}`;
-  $('exp-area').innerHTML = giveawayBox(view.q) + writeDownBox(view.q) + finalTwoFeedback(view, chosen, other) + explanationBox(right, view.choices[view.ans], view.q.exp, issueUrl(`Recall · ${view.q.s}`, view.q.q),
+  $('exp-area').innerHTML = giveawayBox(view.q) + writeDownBox(view.q) + carsTrapBox(view, timedOut ? null : chosen) + finalTwoFeedback(view, chosen, other) + explanationBox(right, view.choices[view.ans], view.q.exp, issueUrl(`Recall · ${view.q.s}`, view.q.q),
     timedOut ? `Time ran out (${Math.round((quiz.speed || SPEED_SECONDS * 1000) / 1000)} seconds). A fact you know well should come back faster: this one is now due for review.`
       : confusion ? `You chose <b>${fmt(view.choices[chosen])}</b>. ${fmt(meaningOf(confusion))}` : '') + cardPic(view.q, 'a') + flipBox(view.q) + (isLessonCard(view.q)
       ? `<div id="lesson-slot">${right ? '<button class="micro-btn how-btn" id="show-how-btn" data-click="showLesson()">💡 Show me how</button>' : lessonBox(view.q, { mode: 'recall', view, prefix: 'cb', figure: view.q.chart || null })}</div>`
