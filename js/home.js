@@ -60,7 +60,7 @@ function homePracticeGroups() {
   // A drill's card count for this section; null until the cards load. Rows with 0 cards stay hidden (each section shows only its own work).
   const fc = k => { if (!ready) return null; try { return masteryFocusCards(subj, k).length; } catch (e) { return null; } };
   const learn = [], test = [], fix = [], tips = [];
-  if (study && subj !== 'cars') learn.push({ name: 'High-yield warm-up', line: 'The most-tested ' + sec + ' topics.', meta: homeCards(MASTERY_WARMUP_N), btns: go('Start', 'startWarmup()') });
+  if (study) learn.push({ name: 'High-yield warm-up', line: subj === 'cars' ? 'The most-tested CARS question types.' : 'The most-tested ' + sec + ' topics.', meta: homeCards(subj === 'cars' ? MASTERY_CARS_WARMUP_N : MASTERY_WARMUP_N), btns: go('Start', 'startWarmup()') });
   if (study) learn.push({ name: 'Flashcards', line: 'More ' + sec + ' cards, like real AAMC questions.', meta: '', btns: go('Start', 'startMasteryFlashcards(true)') });
   if (study && masteryPracticeCount(subj)) learn.push({ name: 'Guided cards', line: 'Exam questions with step-by-step help.', meta: '', btns: go('Start', 'startMasteryGuided(true)') });
   learn.push({ name: 'Cards by topic', line: 'You choose the topics.', meta: homeCards(AQB_QBANK.length), btns: go('Open', "openAamcView('qbank')") });
