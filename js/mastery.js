@@ -697,7 +697,7 @@ const masteryPracticeCount = s => (s !== 'cp' ? 0 : bankReady('fl') ? masteryPra
 function masteryLoad() { return masteryNormalize(store.get(KEYS.subjectPath, {})); }
 // Keeps 60 days; the card-id lists (seen, guidedIds, lessonIds; pracUsed from the removed passage step) matter
 // only on their own day, so earlier days drop them (they would otherwise make up most of the synced copy).
-const MASTERY_DAY_LISTS = ['seen', 'guidedIds', 'lessonIds', 'pracUsed'];
+const MASTERY_DAY_LISTS = ['seen', 'guidedIds', 'lessonIds', 'pracUsed', 'warmIds'];
 function masterySave(m) {
   const keepFrom = localDay(new Date(Date.now() - 86400000));   // yesterday too: a session can run past midnight
   const days = Object.fromEntries(Object.entries(m.days).sort().slice(-60).map(([d, r]) => [d, d >= keepFrom || !r || typeof r !== 'object' ? r : Object.fromEntries(Object.entries(r).filter(([k]) => !MASTERY_DAY_LISTS.includes(k)))]));
@@ -760,6 +760,8 @@ function masteryNoteAnswer(q, right) {
   const plan = masteryPlanNow(m), missStep = plan.steps.find(s => s.id === 'misses');
   if (missStep && missStep.ids.includes(id) && !(row.reviewed || []).includes(id)) { row.reviewed = [...(row.reviewed || []), id]; changed = true; }
   // Review before the quiz: each card answered today counts toward opening the quiz (masteryPreQuizLeft).
+  // High-yield warm-up (the user, 2026-12-19: on TODAY too): today's answered warm-up cards, so its step shows progress.
+  if (quiz.mastery === 'warmup' && !(row.warmIds || []).includes(id)) { row.warmIds = [...(row.warmIds || []), id].slice(-100); changed = true; }
   if (quiz.mastery === 'prequiz' && !(row.preDone || []).includes(id)) { row.preDone = [...(row.preDone || []), id].slice(-300); changed = true; }
   if (!right && (quiz.weekMode || ['guided', 'flashcards', 'misses', 'followup', 'lessons', 'prequiz'].includes(quiz.mastery))) { row.misses = [...new Set([...(row.misses || []), id])]; changed = true; }
   if (changed) masterySave(m);
@@ -1514,11 +1516,20 @@ function masteryCarsWarmupCards(day = localDay()) {
   }
   return out;
 }
-function startWarmup() {
-  if (!masteryBanksThen(startWarmup)) return;
-  const list = masteryWarmupCards(masteryPlanNow().subj);
+// Today's warm-up cards already answered in this section ({ n: cards in the warm-up, done: answered today }).
+function masteryWarmupProgress(subj, m = masteryLoad(), day = localDay()) {
+  const list = masteryWarmupCards(subj, MASTERY_WARMUP_N, day), row = m.days[day];
+  const ids = new Set(row && row.subj === subj ? row.warmIds || [] : []);
+  return { n: list.length, done: list.filter(q => ids.has(q.baseId || q.id)).length, list, ids };
+}
+// Continues today's warm-up where it stopped; once every card is answered (or again), the whole warm-up.
+function startWarmup(again) {
+  if (!masteryBanksThen(() => startWarmup(again))) return;
+  const subj = masteryPlanNow().subj, p = masteryWarmupProgress(subj);
+  const left = p.list.filter(q => !p.ids.has(q.baseId || q.id)), list = again || !left.length ? p.list : left;
   if (!list.length) { masteryNotice('No cards for a warm-up yet.'); return; }
-  beginQuiz(list, 'High-yield warm-up', { adaptive: false, teachNew: true });
+  beginQuiz(list, 'High-yield warm-up', { adaptive: false, teachNew: true, mastery: 'warmup' });
+  quiz.masteryDay = localDay(); quiz.masteryCounted = new Set();
 }
 // Focus drills (the user, 2026-12-08: "build anything that needs to be added"), from the core deck, one card per method,
 // the most-tested first, a different card per method each day; a card new to you opens its lesson first.
