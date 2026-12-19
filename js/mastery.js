@@ -1577,6 +1577,30 @@ function startFocus(kind) {
   if (!list.length) { masteryNotice('No cards for this drill yet.'); return; }
   beginQuiz(list, MASTERY_FOCUS[kind].title, { adaptive: false, teachNew: true });
 }
+// 🔎 Prove each word (the user, 2026-12-19: two close CARS choices that both seem right). Each CARS card cut to two
+// choices: the answer and the closest wrong one (the last choice ruled out). Whole passages, other passages each day.
+// After answering, the trap box names why the other choice fails and the rule to write down.
+const MASTERY_PROVE_N = 15;
+function masteryProveCards(day = localDay()) {
+  const deck = (masteryDeck('cars', 'flashcards') || []).filter(q => q.pid && Array.isArray(q.cut) && q.cut.length);
+  const byP = new Map(); deck.forEach(q => { if (!byP.has(q.pid)) byP.set(q.pid, []); byP.get(q.pid).push(q); });
+  const ps = [...byP.keys()].sort(), turn = Math.floor(Date.parse(day) / 86400000) || 0, out = [];
+  for (let k = 0; k < ps.length && out.length < MASTERY_PROVE_N; k++) out.push(...byP.get(ps[(turn * 3 + k) % ps.length]));
+  return out.map(q => {
+    const close = [...q.cut].reverse().flatMap(g => g.c || []).find(i => i !== q.ans && q.choices[i] != null);
+    if (close == null) return null;
+    const pair = [q.ans, close].sort((a, b) => a - b);
+    const c = { ...q, id: q.id + '~pw', baseId: q.id, pw: true, choices: pair.map(i => q.choices[i]), ans: pair.indexOf(q.ans) };
+    delete c.cut; delete c.how; delete c.teach; delete c.choiceFigs;
+    return c;
+  }).filter(Boolean);
+}
+function startProveDrill() {
+  if (!masteryBanksThen(startProveDrill)) return;
+  const list = masteryProveCards();
+  if (!list.length) { masteryNotice('No cards for this drill yet.'); return; }
+  beginQuiz(list, 'Prove each word', { adaptive: false });
+}
 function masteryPreQuizLeft(subj, m = masteryLoad()) {
   const done = new Set(((m.days || {})[localDay()] || {}).preDone || []);
   return masteryPreQuizCards(subj, m).filter(c => !done.has(c.id));
