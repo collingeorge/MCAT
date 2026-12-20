@@ -1601,6 +1601,22 @@ function startProveDrill() {
   if (!list.length) { masteryNotice('No cards for this drill yet.'); return; }
   beginQuiz(list, 'Prove each word', { adaptive: false });
 }
+// Extra review (the user, 2026-12-20: "a separate area under TODAY like tell-aparts"): twin cards written after a scored
+// AAMC section (data/extra-review.js), one per miss. Each set shows on TODAY and Practice for its own section only.
+const EXTRA_SETS = {
+  'ps-pe4': { subj: 'ps', title: 'Practice Exam 4 misses', line: 'One twin card per P/S question you missed.', n: 20 }
+};
+const masteryExtraSets = subj => Object.entries(EXTRA_SETS).filter(([, x]) => x.subj === subj);
+function masteryExtraCards(set) {
+  if (typeof EXTRA_REVIEW === 'undefined') return [];
+  return EXTRA_REVIEW.filter(q => q.set === set).map(q => Object.assign(q, { subj: CPT_SECTION.id, key: CPT_SECTION.id + '|' + q.s }));
+}
+function startExtraReview(set) {
+  if (!masteryBanksThen(() => startExtraReview(set))) return;
+  const list = masteryExtraCards(set);
+  if (!list.length) { masteryNotice('No cards for this review yet.'); return; }
+  beginQuiz(list, 'Extra review: ' + EXTRA_SETS[set].title, { adaptive: false });
+}
 function masteryPreQuizLeft(subj, m = masteryLoad()) {
   const done = new Set(((m.days || {})[localDay()] || {}).preDone || []);
   return masteryPreQuizCards(subj, m).filter(c => !done.has(c.id));

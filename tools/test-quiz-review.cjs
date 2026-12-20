@@ -122,6 +122,10 @@ for (const s of ['cp', 'bb', 'ps']) {
   assert(run(`(() => { const c = masteryProveCards('2026-12-19')[0], v = makeView(c); return /Why the other choice fails/.test(carsTrapBox(v, v.ans)); })()`), 'the drill explains the other choice even when right');
   assert(run(`masteryProveCards('2026-12-19').map(c => c.id).join() !== masteryProveCards('2026-12-20').map(c => c.id).join()`), 'other passages the next day');
 }
+// Extra review (the user, 2026-12-20): the PE4 P/S twin cards, 20, one ask each, with a write-down rule; P/S only.
+assert(run(`(() => { const l = masteryExtraCards('ps-pe4'); return l.length === 20 && new Set(l.map(q => q.id)).size === 20 && l.every(q => q.choices.length === 4 && q.choices[q.ans] && q.cut.length === 3 && q.cut.every(g => g.c[0] !== q.ans) && /Write down/.test(q.exp)); })()`), 'extra review: 20 PE4 P/S twins');
+assert.equal(run(`masteryExtraSets('ps').length`), 1); assert.equal(run(`masteryExtraSets('cars').length`), 0, 'extra review: its own section only');
+run(`startExtraReview('ps-pe4')`); assert.equal(run('quiz.items.length'), 20); assert.match(run('quiz.label'), /Extra review/); run('goHome()');
 assert(run('(() => { const a = masteryWarmupCards("bb", 50, "2026-12-08").map(q => q.id), b = masteryWarmupCards("bb", 50, "2026-12-09").map(q => q.id); return a.some(id => !b.includes(id)); })()'), 'other cards the next day');
 // Before the quiz: the last quiz's 8 misses word for word (the one fixed in Retry missed too), the quiz's cards, then
 // the warm-up up to 60 with the quiz's cards, every topic.

@@ -58,7 +58,13 @@ function homeTodayHtml() {
   const list = steps.map((s, k) => `<li class="${s.done ? 'done' : ''}"><span class="home-num">${s.done ? '✓' : k + 1}</span><div class="home-grow"><b>${s.name}</b><span>${s.line}</span></div>${s.done || !s.meta ? '' : `<span class="home-time">${s.meta}</span>`}<span class="home-btns">${k === i ? '<span class="home-up">Up next</span>' : homeBtn(s.done ? 'Do more' : s.label, s.fn)}</span></li>`).join('');
   const last = plan.latest ? `Last ${HOME_SECTIONS[plan.subj]} score: <b>${plan.latest.scaled}</b>. Goal: <b>${plan.goal}</b>.` : `No ${HOME_SECTIONS[plan.subj]} score yet. Goal: <b>${plan.goal}</b>.`;
   return top + resume + (next ? big('Do this next' + (next.meta ? ' · ' + next.meta : ''), next.name, next.line, homeBtn(next.label, next.fn, 'home-go')) : big('All steps finished', 'You’re done for today', 'Rest, or pick something extra.', more)) +
-    `<h2 class="home-h2">Today’s steps</h2><ol class="home-list">${list}</ol><p class="home-score">${last} <a data-study-page="score-report" href="score-report.html">See my progress</a></p>`;
+    `<h2 class="home-h2">Today’s steps</h2><ol class="home-list">${list}</ol>` + homeExtraHtml(plan.subj) + `<p class="home-score">${last} <a data-study-page="score-report" href="score-report.html">See my progress</a></p>`;
+}
+// Extra review (the user, 2026-12-20): under Today's steps, this section's twin cards from a scored AAMC test. Not a step.
+const homeExtraRows = subj => (typeof masteryExtraSets === 'function' ? masteryExtraSets(subj) : []).map(([k, x]) => ({ name: x.title, line: x.line, meta: homeCards(x.n), btns: homeBtn('Start', `startExtraReview('${k}')`) }));
+function homeExtraHtml(subj) {
+  const rows = homeExtraRows(subj);
+  return rows.length ? `<h2 class="home-h2">Extra review</h2><ul class="home-list">${rows.map(homeRow).join('')}</ul>` : '';
 }
 // Practice: every tool, in four groups named for what the student wants to do.
 function homePracticeGroups() {
@@ -87,6 +93,7 @@ function homePracticeGroups() {
   // Tell-apart sets: only this section's, once its cards have loaded.
   const sets = Object.keys(MASTERY_FOCUS).filter(k => /^pairs/.test(k) && fc(k) > 0);
   if (sets.length) fix.push({ name: 'Look-alikes', line: sec + ' cards that are easy to mix up.', meta: '', btns: sets.map((k, i) => go('Set ' + (i + 1), `startFocus('${k}')`)).join('') });
+  homeExtraRows(subj).forEach(r => fix.push({ ...r, name: 'Extra review: ' + r.name }));
   fix.push({ name: 'Flagged cards', line: 'Cards you flagged.', meta: flags ? homeCards(flags) : 'None yet', btns: go('Open', 'showFlags()') });
   tips.push({ name: 'Rules and passage guides', line: 'Quick rules, and where to look in a passage.', meta: '', btns: go('Open', "openAamcView('rules')") });
   if (study && subj === 'cp') tips.push({ name: 'Rules warm-up', line: 'Short problems. One rule each.', meta: homeCards(MASTERY.rulesPerDay), btns: go('Start', 'startMasteryRules(true)') });
