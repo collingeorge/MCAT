@@ -149,7 +149,10 @@ for (const s of ['cp', 'bb', 'ps', 'cars']) for (const e of ['pe1', 'pe3', 'pe4'
   assert.equal(p.extra, s === 'ps' && e !== 'pe4' ? 20 : 0, s + ' before ' + e + ': extra review cards');
 }
 assert.equal(run(`masteryPretestCards('ps', 'nope').length`), 0);
-assert.equal((run('homeTodayHtml()').match(/startPretest\('/g) || []).length, 6, 'one button per AAMC test on Today'); assert.match(run('homePracticeHtml()'), /startPretest\('pe5'\)/);
+assert.equal((run('homeTodayHtml()').match(/startPretest\('/g) || []).length, 6, 'one button per AAMC test on Today');
+// The question sits above the day's next step, and at the top of the full plan above the warm-up (the user, 2026-12-20).
+{ const h = run('homeTodayHtml()'), a = h.indexOf('Are you taking an AAMC '); assert(a > 0 && a < h.indexOf('home-next'), 'asked near the top of Today');
+  run('renderHome()'); const f = el('today-plan').innerHTML, b = f.indexOf('Are you taking an AAMC Chem/Phys test today?'); assert(b > 0 && b < f.indexOf('startWarmup()'), 'asked at the top of the full plan'); } assert.match(run('homePracticeHtml()'), /startPretest\('pe5'\)/);
 // Stopping part way: a card answered today is not asked again, and the set does not refill.
 {
   run(`startPretest('pe5')`); assert.equal(run('quiz.items.length'), 75); assert.equal(run('quiz.label'), 'Before Exam 5');
