@@ -131,6 +131,9 @@ assert.equal(run('homeTodayHtml().includes(scoreStrip()) && homePracticeHtml().i
 assert.equal(run(`subjLabel(masteryExtraCards('ps-pe4')[0])`), 'P/S Extra review');
 // The exam's own terms stay in the question and choices, not only in the explanation (the user, 2026-12-20).
 assert(run(`masteryExtraCards('ps-pe4').filter(q => q.from[0] === 'pe4-ps:187').every(q => /dispositional/.test(q.choices.join()) && /situational/.test(q.choices.join()))`), 'extra review: attribution cards use the exam terms');
+// Test level, never easier: every topic that has a passage on the exam keeps its full passage (the user, 2026-12-20).
+assert.equal(run(`masteryExtraCards('ps-pe4').filter(q => (q.passage || '').length > 1000).length`), 17, 'extra review: 17 cards with a full passage');
+assert(run(`masteryExtraCards('ps-pe4').filter(q => q.from[0] === 'pe4-ps:226').every(q => q.figures && q.figures[0].rows.length)`), 'extra review: the table question has its table');
 run(`startExtraReview('ps-pe4')`); assert.equal(run('quiz.items.length'), 20); assert.match(run('quiz.label'), /Extra review/); run('goHome()');
 assert(run('(() => { const a = masteryWarmupCards("bb", 50, "2026-12-08").map(q => q.id), b = masteryWarmupCards("bb", 50, "2026-12-09").map(q => q.id); return a.some(id => !b.includes(id)); })()'), 'other cards the next day');
 // Before the quiz: the last quiz's 8 misses word for word (the one fixed in Retry missed too), the quiz's cards, then
