@@ -75,8 +75,16 @@ function homePretest(subj) {
   return { n, left, done, mins: homeMins((left || n) * (cars ? 2 : 0.6)), label: !left ? 'Do them again' : done > 0 ? 'Continue' : 'Start' };
 }
 const homePretestRow = subj => { const p = homePretest(subj); return { name: 'Before a practice test', line: 'The ' + HOME_SECTIONS[subj] + ' cards to do right before an AAMC practice test.', meta: homeCards(p.n), btns: homeBtn(p.label, 'startPretest()') }; };
+// Get ready for the AAMC exam (the user, 2026-12-21): two sets that cover every AAMC test, then the 75 cards for test day.
+function homeReadyHtml(subj) {
+  const sets = masteryReadyProgress(subj), all = sets[0].n + sets[1].n, done = sets[0].done + sets[1].done, loaded = sets[0].list.length > 0;
+  const next = loaded && !sets[0].left.length && sets[1].left.length ? 2 : 1, finished = loaded && done === all, p = homePretest(subj);
+  const row = (s, i) => homeRow({ name: 'Set ' + (i + 1), line: 'Cards from all 7 AAMC tests.', meta: loaded ? (s.left.length ? s.done + ' of ' + s.n + ' ready' : '✓ All ' + s.n + ' ready') : homeCards(s.n), btns: homeBtn(!loaded || !s.done ? 'Start' : s.left.length ? 'Continue' : 'Do again', `startReady(${i + 1})`) });
+  const test = homeRow({ name: 'Test day review', line: 'Do this right before the practice test.', meta: p.done > 0 && p.left ? p.done + ' of ' + p.n + ' done' : !p.left ? '✓ Done today' : homeCards(p.n), btns: homeBtn(p.label, 'startPretest()') });
+  return `<section class="home-ask" aria-label="Get ready for the AAMC exam"><div><h2>Get ready for the AAMC exam</h2><p>${all} ${HOME_SECTIONS[subj]} cards in two sets. They cover every topic asked on all 7 AAMC tests. Finish both before your next test.</p><p class="home-ask-note">${finished ? '✓ Both sets are ready.' : (loaded && done ? done + ' of ' + all + ' ready · ' : '') + MASTERY_READY.perSession + ' cards at a time · ' + homeMins(MASTERY_READY.perSession * 0.6)}</p></div>${homeBtn(finished ? 'Do again' : done ? 'Continue' : 'Start', `startReady(${next})`, 'home-go home-ask-go')}</section><ul class="home-list home-resume">${sets.map(row).join('')}${test}</ul>`;
+}
 // Near the top of Today and of the full plan, as a question nobody can miss.
-const homePretestHtml = subj => { const p = homePretest(subj); return `<section class="home-ask" aria-label="Before a practice test"><div><h2>Are you taking an AAMC practice test today?</h2><p>If so, do these ${p.n} ${HOME_SECTIONS[subj]} flashcards first. They cover what the test asks most${subj === 'ps' ? ', plus the rest of AAMC’s topic list' : ''}.</p><p class="home-ask-note">${!p.left ? '✓ All ' + p.n + ' done. You’re ready.' : (p.done > 0 ? p.done + ' of ' + p.n + ' done · ' : '') + p.mins}</p></div>${homeBtn(p.label, 'startPretest()', 'home-go home-ask-go')}</section>`; };
+const homePretestHtml = subj => { if (MASTERY_READY.subjs.includes(subj)) return homeReadyHtml(subj); const p = homePretest(subj); return `<section class="home-ask" aria-label="Before a practice test"><div><h2>Are you taking an AAMC practice test today?</h2><p>If so, do these ${p.n} ${HOME_SECTIONS[subj]} flashcards first. They cover what the test asks most.</p><p class="home-ask-note">${!p.left ? '✓ All ' + p.n + ' done. You’re ready.' : (p.done > 0 ? p.done + ' of ' + p.n + ' done · ' : '') + p.mins}</p></div>${homeBtn(p.label, 'startPretest()', 'home-go home-ask-go')}</section>`; };
 // Practice: every tool, in four groups named for what the student wants to do.
 function homePracticeGroups() {
   const plan = masteryPlanNow(), subj = plan.subj || 'cp', study = plan.status === 'study', sec = HOME_SECTIONS[subj];
@@ -98,6 +106,7 @@ function homePracticeGroups() {
     test.push({ name: sec + ' quiz', line: review === 0 ? 'Timed, like the real test.' : 'A short review first. Then the timed quiz.', meta: '', btns: go('Start', review === 0 ? "startMasteryTest('daily')" : 'startPreQuiz()') });
     if (MASTERY_SET_SUBJS.includes(subj)) test.push({ name: 'Full ' + sec + ' section', line: 'No timer. Go at your own pace.', meta: '', btns: [1, 2, 3].map(k => { const saved = masterySavedSection(k, subj); return go((saved ? 'Resume ' : 'Set ') + k, `startCpSection(${k},false,'${subj}')`); }).join('') });
   } else if (plan.status === 'diagnostic') test.push({ name: sec + ' starting test', line: 'Take this first. It finds your weak topics.', meta: '', btns: go('Start', "startMasteryTest('diagnostic')") });
+  if (MASTERY_READY.subjs.includes(subj)) test.push({ name: 'Get ready for the AAMC exam', line: 'Two sets that cover all 7 AAMC tests.', meta: homeCards(MASTERY_READY.sizes[0] + MASTERY_READY.sizes[1]), btns: go('Set 1', 'startReady(1)') + go('Set 2', 'startReady(2)') });
   test.push(homePretestRow(subj));
   test.push({ name: 'Full-length exam', line: 'All four sections, timed, with breaks.', meta: FULL_EXAMS.length + ' exams', btns: go('Open', "setMode('exam')") });
   const flags = Object.keys(flaggedIds() || {}).length;
