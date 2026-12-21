@@ -46,9 +46,11 @@ function homeSteps(plan) {
   }
   return out;
 }
+// The score bar (estimated MCAT and each section) always shows on Today and Practice (the user, 2026-12-20).
+function homeScoreBar() { try { return scoreStrip(); } catch (e) { return ''; } }
 function homeTodayHtml() {
   const plan = masteryPlanNow();
-  const top = `<h1 class="home-h1">What to study today</h1><p class="home-lead">Pick a section. Then press Start.</p>${homePicks(plan)}`;
+  const top = `<h1 class="home-h1">What to study today</h1><p class="home-lead">Pick a section. Then press Start.</p>${homePicks(plan)}${homeScoreBar()}`;
   const inProgress = FULL_EXAMS.findIndex(e => store.get(KEYS.examProgress(e.id), null));
   const resume = inProgress >= 0 ? `<ul class="home-list home-resume">${homeRow({ name: 'Finish your full-length exam', line: 'You saved it part way.', btns: homeBtn('Resume', `startExam(${inProgress})`) })}</ul>` : '';
   const big = (k, t, d, btn) => `<div class="home-next"><div><p class="home-next-k">${k}</p><p class="home-next-t">${t}</p><p class="home-next-d">${d}</p></div>${btn}</div>`;
@@ -103,7 +105,7 @@ function homePracticeGroups() {
 }
 function homePracticeHtml(open = []) {
   const { plan, groups } = homePracticeGroups();
-  return `<h1 class="home-h1">What do you want to do?</h1><p class="home-lead">Pick a section. Then open a group.</p>${homePicks(plan)}` +
+  return `<h1 class="home-h1">What do you want to do?</h1><p class="home-lead">Pick a section. Then open a group.</p>${homePicks(plan)}${homeScoreBar()}` +
     groups.map(([name, line, rows], i) => `<details class="home-group"${open[i] ? ' open' : ''}><summary><div class="home-grow"><b>${name}</b><span>${line}</span></div></summary><ul class="home-list">${rows.map(homeRow).join('')}</ul></details>`).join('');
 }
 function homeSettingsHtml() {

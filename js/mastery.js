@@ -1604,7 +1604,7 @@ function startProveDrill() {
 // Extra review (the user, 2026-12-20: "a separate area under TODAY like tell-aparts"): twin cards written after a scored
 // AAMC section (data/extra-review.js), one per miss. Each set shows on TODAY and Practice for its own section only.
 const EXTRA_SETS = {
-  'ps-pe4': { subj: 'ps', title: 'Practice Exam 4 misses', line: 'One twin card per P/S question you missed.', n: 20 }
+  'ps-pe4': { subj: 'ps', title: 'Practice Exam 4 misses', line: 'Full passages, test-level questions on the topics you missed.', n: 20 }
 };
 const masteryExtraSets = subj => Object.entries(EXTRA_SETS).filter(([, x]) => x.subj === subj);
 // The same sets in the full plan, under the drill buttons.

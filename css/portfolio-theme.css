@@ -137,6 +137,7 @@ body:is([data-view=about],[data-view=score-report]) #app-nav{display:none}
 .home-up{font-weight:600;color:var(--navy);padding:8px 0}
 .home-resume{margin-bottom:16px}
 .home-score{margin:18px 0 0;font-size:18px;line-height:1.6;color:var(--muted)}
+#today-simple .score-strip,#practice-home .score-strip{margin:18px 0}
 .home-score b,.home-score a{color:var(--navy)}
 .home-group{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:12px}
 .home-group>summary{display:flex;align-items:center;gap:16px;padding:18px 22px;font-size:18px;line-height:1.45;cursor:pointer;list-style:none}
