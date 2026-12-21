@@ -126,6 +126,7 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
     assert(/^bbt-gap-\d{2,3}$/.test(c.id) && !gids.has(c.id) && !ids.has(c.id), w + 'id'); gids.add(c.id);
     assert(CATS.includes(c.aamc) && DISCS.includes(c.disc) && SKILLS.includes(c.skill) && c.method && c.s, w + 'aamc / disc / skill / method');
     assert(!c.passage && !c.pid && !c.figures, w + 'no passage');
+    assert(!/\b(Figure|Table) \d|\bpassage\b/i.test(c.q), w + 'a card with no passage never points to one');
     assert(Array.isArray(c.choices) && c.choices.length === 4 && new Set(c.choices).size === 4 && Number.isInteger(c.ans) && c.ans >= 0 && c.ans < 4, w + 'choices and key');
     const cut = new Set(c.cut.flatMap(x => x.c));
     assert(!cut.has(c.ans) && [0, 1, 2, 3].filter(i => i !== c.ans).every(i => cut.has(i)) && c.cut.every(x => x.f.split(/\s+/).length <= 8), w + 'cuts');

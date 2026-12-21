@@ -153,6 +153,10 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
     for (const q of [...set.passages.flatMap(p => p.questions), ...set.standalones]) texts.push([q.id, [q.q, ...q.choices]]);
   }
   for (const [id, parts] of texts) { const m = parts.filter(Boolean).join(' ').match(PLAIN); assert(!m, id + ': exam term, not the plain word: ' + (m && m[0])); }
+  // A retest question sends the student to the passage's finding; it never names the old and new groups side by side
+  // as if both were to be compared (the user, 2026-12-21).
+  for (const [id, parts] of texts) for (const s of parts.filter(Boolean)) assert(!/finding about heterosexual/i.test(s), id + ': points to the finding, not to two groups');
+  for (const id of ['pst-pe4-206a', 'p_psq6_2_q3']) assert(/^The passage reports a finding/.test(texts.find(t => t[0] === id)[1].find(s => s && /same-sex marriage\b/.test(s) && /finding/.test(s))), id + ': points to the passage');
   const all = texts.flatMap(t => t[1]).filter(Boolean).join(' ');
   for (const term of ['negative outcome', 'positive outcome', 'affective', 'aversive', 'neuroimaging', 'hypothetical', 'dispositional']) assert(all.includes(term), 'exam term used: ' + term);
 }
