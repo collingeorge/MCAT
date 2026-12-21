@@ -271,7 +271,7 @@ const subjLabel = q => (q && /^xr-ps-/.test(q.id) ? 'P/S Extra review' : q && /^
 function buildCpt() {
   if (CPTQ.length || typeof CP_TEST_CARDS === 'undefined') return;
   // B/B Practice Test flashcards (data/bb-test-cards.js) share the pool: TODAY picks each section's cards by AAMC category.
-  [...CP_TEST_CARDS, ...(typeof BB_TEST_CARDS !== 'undefined' ? BB_TEST_CARDS : []), ...(typeof BB_GAP_CARDS !== 'undefined' ? BB_GAP_CARDS : []), ...(typeof PS_TEST_CARDS !== 'undefined' ? PS_TEST_CARDS : []), ...(typeof CARS_TEST_CARDS !== 'undefined' ? CARS_TEST_CARDS : [])].forEach(q => {
+  [...CP_TEST_CARDS, ...(typeof BB_TEST_CARDS !== 'undefined' ? BB_TEST_CARDS : []), ...(typeof BB_GAP_CARDS !== 'undefined' ? BB_GAP_CARDS : []), ...(typeof PS_GAP_CARDS !== 'undefined' ? PS_GAP_CARDS : []), ...(typeof PS_TEST_CARDS !== 'undefined' ? PS_TEST_CARDS : []), ...(typeof CARS_TEST_CARDS !== 'undefined' ? CARS_TEST_CARDS : [])].forEach(q => {
     Object.assign(q, { subj: CPT_SECTION.id, key: CPT_SECTION.id + '|' + q.s });
     CPTQ.push(q);
     CPTQ_BY_ID.set(q.id, q);
@@ -283,7 +283,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.85-clearer-questions-2026-12-21';
+const ASSET_V = '?v=mcat-v3.86-missing-topics-2026-12-21';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js', 'data/extra-review.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -510,12 +510,14 @@ const YIELD_WORDS = {
     ["Study design & methods", /independent variable|dependent variable|confound|validity|reliab|random|sample|sampling|experiment|control|study|research|ethic|correlat|longitudinal|cross-sectional|participants|consent|blind|causal|mean|median|statistic/i],
   ],
 };
-const YIELD_LEVELS = { high: ['🔥 High yield', 'Know it cold. Write it down.'], moderate: ['Moderate yield', 'Know the main idea.'], low: ['Low yield', 'Learn it last.'] };
+const YIELD_LEVELS = { high: ['🔥 High yield', 'Know it cold. Write it down.'], moderate: ['Moderate yield', 'Know the main idea.'], low: ['Low yield', 'Asked less on the tests we counted. Still learn it.'] };
 const yieldLevel = n => (n >= 18 ? 'high' : n >= 7 ? 'moderate' : 'low');
 // {level, n, topic} of a flashcard; null for anything else (quiz questions, test-strategy rules).
 function yieldOf(card) {
   if (!card || !(isCpt(card) || isAamc(card)) || AAMC_RULES_KEYS.has(card.key)) return null;
   const q = (card.baseId && lookupQ(card.baseId)) || card, a = String(q.aamc || '');
+  // A P/S gap card's topic is on AAMC's official list but the six counted tests barely ask it (the user, 2026-12-21): no count.
+  if (/^pst-gap-/.test(q.id || '')) return { level: 'moderate', n: 0, topic: '', outline: true };
   const s = /^[123][A-D]$/.test(a) ? 'bb' : /^[45][A-E]$/.test(a) ? 'cp' : /^(?:[6-9]|10)[A-C]$/.test(a) ? 'ps' : YIELD_N.skill[a] ? 'cars' : '';
   if (!s) return null;
   // A Practice Exam card takes the topic of the flashcard that twins its question, so the two always agree.
@@ -529,6 +531,7 @@ function yieldOf(card) {
 function yieldHtml(q) {
   const y = yieldOf(q);
   if (!y) return '';
+  if (y.outline) return '<div class="yield-row"><span class="yield yield-moderate">On AAMC’s list</span><span class="yield-why">The test can ask it. Know the main idea.</span></div>';
   return `<div class="yield-row"><span class="yield yield-${y.level}">${YIELD_LEVELS[y.level][0]}</span><span class="yield-why">${YIELD_LEVELS[y.level][1]}${y.topic ? ` ${esc(y.topic)}: ${y.n} question${y.n === 1 ? '' : 's'} on 6 AAMC tests.` : ''}</span></div>`;
 }
 const countAamcKeys = keys => keys.reduce((n, k) => n + (AQB_KEY_COUNTS[k] || 0), 0);
@@ -1851,7 +1854,7 @@ const PIC_KINDS = {
 // Picture for a card: side 'q' (before answering; only cards marked q: true) or 'a' (after).
 function cardPic(q, side) {
   const id = q && (q.baseId || q.id);
-  const p = !id ? null : (typeof BB_PICS !== 'undefined' && BB_PICS[id]) || (typeof CP_PICS !== 'undefined' && CP_PICS[id]) || (typeof PS_PICS !== 'undefined' && PS_PICS[id]) || (typeof CARS_PICS !== 'undefined' && CARS_PICS[id]) || null;
+  const p = !id ? null : (typeof BB_PICS !== 'undefined' && BB_PICS[id]) || (typeof CP_PICS !== 'undefined' && CP_PICS[id]) || (typeof PS_PICS !== 'undefined' && PS_PICS[id]) || (typeof CARS_PICS !== 'undefined' && CARS_PICS[id]) || q.pic || null;
   if (!p || !PIC_KINDS[p.k] || (side === 'q' && !p.q)) return '';
   try {
     picHead = 'pic-head-' + (++picSeq);

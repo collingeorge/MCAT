@@ -1603,13 +1603,23 @@ function startProveDrill() {
 }
 // Extra review (the user, 2026-12-20: "a separate area under TODAY like tell-aparts"): twin cards written after a scored
 // AAMC section (data/extra-review.js), one per miss. Each set shows on TODAY and Practice for its own section only.
+// 'ps-pe2' and 'ps-outline' (2026-12-21) are PS_GAP_CARDS: the topics missed on Practice Exam 2, then the next 20 not
+// studied yet of the other topics on AAMC's outline (all studied: the 20 seen longest ago).
 const EXTRA_SETS = {
+  'ps-pe2': { subj: 'ps', title: 'Practice Exam 2 misses', line: 'Test-level questions on every topic you missed.', n: 30 },
+  'ps-outline': { subj: 'ps', title: 'Topics we had missed', line: 'The next cards from AAMC’s full topic list.', n: 20 },
   'ps-pe4': { subj: 'ps', title: 'Practice Exam 4 misses', line: 'Full passages, test-level questions on the topics you missed.', n: 20 }
 };
-const masteryExtraSets = subj => Object.entries(EXTRA_SETS).filter(([, x]) => x.subj === subj);
+const masteryExtraSets = subj => Object.entries(EXTRA_SETS).filter(([, x]) => x.subj === subj).map(([k, x]) => [k, { ...x, n: masteryExtraCards(k).length || x.n }]);
 // The same sets in the full plan, under the drill buttons.
 const masteryExtraBtns = subj => masteryExtraSets(subj).map(([k, x]) => '<div class="today-focus"><button class="new-quiz-btn today-start" data-click="startExtraReview(\'' + k + '\')">🔁 Extra review: ' + esc(x.title) + ' (' + x.n + ')</button><p class="muted-note">' + esc(x.line) + '</p></div>').join('');
 function masteryExtraCards(set) {
+  if (set === 'ps-pe2' || set === 'ps-outline') {
+    const gap = bankReady('cpt') && typeof CPTQ !== 'undefined' ? CPTQ.filter(q => /^pst-gap-/.test(q.id)) : [];
+    if (set === 'ps-pe2') return gap.filter(q => q.pe2);
+    const mem = loadMem(), rest = gap.filter(q => !q.pe2), fresh = rest.filter(q => !(mem[q.id] && mem[q.id].seen));
+    return (fresh.length ? fresh : rest.slice().sort((a, b) => (mem[a.id].last || 0) - (mem[b.id].last || 0))).slice(0, 20);
+  }
   if (typeof EXTRA_REVIEW === 'undefined') return [];
   return EXTRA_REVIEW.filter(q => q.set === set).map(q => Object.assign(q, { subj: CPT_SECTION.id, key: CPT_SECTION.id + '|' + q.s }));
 }
@@ -1624,14 +1634,20 @@ function startExtraReview(set) {
 // topics, each by how many questions the 6 AAMC tests ask on it (yieldOf), one card per method, every content category.
 // Equal cards are taken evenly from the 6 tests' twins, full passages first. CARS: one card for each of its 15
 // most-tested question types.
-const MASTERY_PRETEST_N = 75;
+// P/S (2026-12-21): 35 of the 75 are gap cards marked `pre`, taken evenly from the 12 content categories, since six tests
+// ask only part of AAMC's outline.
+const MASTERY_PRETEST_N = 75, MASTERY_PRETEST_GAP = 35;
 function masteryPretestCards(subj) {
   const deck = masteryDeck(subj, 'flashcards') || [];
   if (!deck.length) return [];
   if (subj === 'cars') return masteryCarsWarmupCards('2026-01-01', deck); // a fixed day: always the same cards
   const byT = new Map(), taken = {}, used = {}, methods = new Set(), out = [];
   const fq = q => Number(q.freq) || 1, src = q => String(q.id).split('-')[1], key = q => (q.s || '') + '|' + (q.method || q.id);
+  const gapBy = new Map();
+  deck.filter(q => q.pre).forEach(q => { const c = masteryCategory(q); if (!gapBy.has(c)) gapBy.set(c, []); gapBy.get(c).push(q); });
+  for (let k = 0; out.length < MASTERY_PRETEST_GAP && [...gapBy.values()].some(l => l.length > k); k++) for (const l of gapBy.values()) if (l[k] && out.length < MASTERY_PRETEST_GAP && !methods.has(key(l[k]))) { methods.add(key(l[k])); out.push(l[k]); }
   deck.forEach(q => {
+    if (/^pst-gap-/.test(q.id)) return;
     const y = yieldOf(q), t = (y && y.topic) || q.s;
     if (!byT.has(t)) byT.set(t, { t, n: y ? y.n : 1, low: !y || y.level === 'low', cs: [] });
     byT.get(t).cs.push(q);
@@ -1641,7 +1657,7 @@ function masteryPretestCards(subj) {
   const best = cs => cs.slice().sort((a, b) => fq(b) - fq(a) || (used[src(a)] || 0) - (used[src(b)] || 0) || (b.pid ? 1 : 0) - (a.pid ? 1 : 0) || a.id.localeCompare(b.id))[0];
   const add = (x, q) => { methods.add(key(q)); taken[x.t] = (taken[x.t] || 0) + 1; used[src(q)] = (used[src(q)] || 0) + 1; out.push(q); };
   // Every content category once, from its most-tested topic; then each card goes to the topic furthest below its share.
-  [...new Set(deck.map(masteryCategory))].sort().forEach(c => { const x = ts.find(z => open(z, c).length); if (x) add(x, best(open(x, c))); });
+  [...new Set(deck.map(masteryCategory))].sort().filter(c => !out.some(q => masteryCategory(q) === c)).forEach(c => { const x = ts.find(z => open(z, c).length); if (x) add(x, best(open(x, c))); });
   while (out.length < MASTERY_PRETEST_N) {
     const left = ts.filter(x => open(x).length), pool = left.some(x => !x.low) ? left.filter(x => !x.low) : left;
     if (!pool.length) break;
