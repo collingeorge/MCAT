@@ -274,6 +274,8 @@ for (const c of CARDS) {
 
 }
 assert(process.env.CPT_FILE || figCards > 0, 'some cards come from questions with figures');
+// A numbered figure or table named in the stem is on the card, drawn or described in the passage (2026-12-21).
+for (const c of CARDS) for (const [ref] of c.q.matchAll(/\b(?:Figure|Table) \d/g)) assert(JSON.stringify([c.chart, c.figures, c.fig]).includes(ref) || new RegExp('(^|\\n)' + ref + '\\b').test(c.passage || ''), c.id + ': shows ' + ref);
 if (process.env.CPT_FILE) { console.log(`Batch ${CPT_FILE}: ${CARDS.length} cards pass coverage, worked methods, style and originality.`); process.exit(0); }
 // ── 4. No QBank in TODAY ──
 // The QBank files are byte-identical to main (line endings normalized for Windows checkouts).
