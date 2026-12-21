@@ -141,4 +141,19 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
     }
   }
 }
+// Exam wording (the user, 2026-12-20): never easier than the test. Passages, stems and choices use the exam's terms; the
+// plain meaning belongs in the explanation only. These are the simplified words the v3.81 pass removed.
+{
+  const PLAIN = /\b(good|bad) (outcome|event|result)s?\b|\b(feeling|thinking) skills?\b|\bbrain scans?\b|\bfake\b|\bmade-up\b|\bspeeding up\b|\bmistaken reading\b|\bone-by-one\b|\ball-at-once\b/i;
+  const sctx3 = vm.createContext({});
+  vm.runInContext(['ps-diagnostic', 'ps-pool'].map(f => fs.readFileSync(root + '/data/' + f + '.js', 'utf8').replace(/^const /mg, 'var ')).join('\n'), sctx3);
+  const texts = CARDS.map(c => [c.id, [c.passage, c.q, ...c.choices]]);
+  for (const set of [sctx3.PS_DIAG, ...sctx3.PS_POOL]) {
+    for (const p of set.passages) texts.push([p.id, [p.passage]]);
+    for (const q of [...set.passages.flatMap(p => p.questions), ...set.standalones]) texts.push([q.id, [q.q, ...q.choices]]);
+  }
+  for (const [id, parts] of texts) { const m = parts.filter(Boolean).join(' ').match(PLAIN); assert(!m, id + ': exam term, not the plain word: ' + (m && m[0])); }
+  const all = texts.flatMap(t => t[1]).filter(Boolean).join(' ');
+  for (const term of ['negative outcome', 'positive outcome', 'affective', 'aversive', 'neuroimaging', 'hypothetical', 'dispositional']) assert(all.includes(term), 'exam term used: ' + term);
+}
 console.log('P/S Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');
