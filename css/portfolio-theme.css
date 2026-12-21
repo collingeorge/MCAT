@@ -137,6 +137,12 @@ body:is([data-view=about],[data-view=score-report]) #app-nav{display:none}
 .home-up{font-weight:600;color:var(--navy);padding:8px 0}
 .home-list>li.home-wide{flex-wrap:wrap}
 .home-wide>.home-btns{flex:1 0 100%;justify-content:flex-start;margin-left:0}
+.home-ask{margin:18px 0;padding:22px 26px;background:var(--amber-fill);border:2px solid var(--amber-dark);border-radius:10px;color:var(--text-body)}
+.home-ask h2{margin:0;font:400 27px/1.3 var(--serif);color:var(--navy);letter-spacing:0;text-transform:none}
+.home-ask p{margin:6px 0 14px;font-size:18px;line-height:1.5}
+.home-ask .home-btns{justify-content:flex-start;margin-left:0}
+.home-ask .home-small{border-color:var(--navy)}
+.home-ask .home-ask-note{margin:14px 0 0;color:var(--text-body)}
 .home-resume{margin-bottom:16px}
 .home-score{margin:18px 0 0;font-size:18px;line-height:1.6;color:var(--muted)}
 #today-simple .score-strip,#practice-home .score-strip{margin:18px 0}
