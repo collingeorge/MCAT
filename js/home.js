@@ -6,7 +6,7 @@ const HOME_SECTIONS = { cp: 'Chem/Phys', bb: 'Bio/Biochem', ps: 'Psych/Soc', car
 const homeMins = n => '~' + Math.max(1, Math.round(n)) + ' min';
 const homeBtn = (label, fn, cls = 'home-small') => `<button type="button" class="${cls}" data-click="${fn}">${label}</button>`;
 // One row: a name, one plain line, how long or how many, and its button(s).
-const homeRow = r => `<li${r.wide ? ' class="home-wide"' : ''}><div class="home-grow"><b>${r.name}</b><span>${r.line}</span></div>${r.meta ? `<span class="home-time">${r.meta}</span>` : ''}<span class="home-btns">${r.btns}</span></li>`;
+const homeRow = r => `<li><div class="home-grow"><b>${r.name}</b><span>${r.line}</span></div>${r.meta ? `<span class="home-time">${r.meta}</span>` : ''}<span class="home-btns">${r.btns}</span></li>`;
 const homeCards = n => n + (n === 1 ? ' card' : ' cards');
 // The section buttons, on Today and on Practice.
 function homePicks(plan) {
@@ -68,11 +68,15 @@ function homeExtraHtml(subj) {
   const rows = homeExtraRows(subj);
   return rows.length ? `<h2 class="home-h2">Extra review</h2><ul class="home-list">${rows.map(homeRow).join('')}</ul>` : '';
 }
-// Before an AAMC test (the user, 2026-12-20): one button per AAMC test; the set leaves out every card modeled on it.
-const homePretestRow = subj => ({ name: 'Before an AAMC test', line: 'Tap the test you’re about to take. You get your misses and the most-tested topics. No card is based on that test.', wide: true,
-  meta: subj === 'cars' ? 'About ' + homeCards(MASTERY_CARS_WARMUP_N) : homeCards(MASTERY_PRETEST_N) + ', ' + homeMins(MASTERY_PRETEST_N * 0.6), btns: Object.entries(PRETEST_EXAMS).map(([k, name]) => homeBtn(name, `startPretest('${k}')`)).join('') });
-// Near the top of Today and of the full plan, as a question nobody can miss (the user, 2026-12-20).
-const homePretestHtml = subj => { const r = homePretestRow(subj); return `<section class="home-ask" aria-label="Before an AAMC test"><h2>Are you taking an AAMC ${HOME_SECTIONS[subj]} test today?</h2><p>Do this review first. Tap the test you’re taking:</p><div class="home-btns">${r.btns}</div><p class="home-ask-note">${r.meta}. Your misses and the most-tested topics. No card is based on that test.</p></section>`; };
+// Before a practice test (the user, 2026-12-20): one set per section, always the same cards; one Start button, no test to pick.
+function homePretest(subj) {
+  const cars = subj === 'cars', n = cars ? MASTERY_CARS_WARMUP_N : MASTERY_PRETEST_N, ready = bankReady('cpt') && typeof CPTQ !== 'undefined' && CPTQ.length > 0;
+  const left = ready ? masteryPretestProgress(subj).left.length : n, done = n - left;
+  return { n, left, done, mins: homeMins((left || n) * (cars ? 2 : 0.6)), label: !left ? 'Do them again' : done > 0 ? 'Continue' : 'Start' };
+}
+const homePretestRow = subj => { const p = homePretest(subj); return { name: 'Before a practice test', line: 'The ' + HOME_SECTIONS[subj] + ' cards to do right before an AAMC practice test.', meta: homeCards(p.n), btns: homeBtn(p.label, 'startPretest()') }; };
+// Near the top of Today and of the full plan, as a question nobody can miss.
+const homePretestHtml = subj => { const p = homePretest(subj); return `<section class="home-ask" aria-label="Before a practice test"><div><h2>Are you taking an AAMC practice test today?</h2><p>If so, do these ${p.n} ${HOME_SECTIONS[subj]} flashcards first. They cover what the test asks most.</p><p class="home-ask-note">${!p.left ? '✓ All ' + p.n + ' done. You’re ready.' : (p.done > 0 ? p.done + ' of ' + p.n + ' done · ' : '') + p.mins}</p></div>${homeBtn(p.label, 'startPretest()', 'home-go home-ask-go')}</section>`; };
 // Practice: every tool, in four groups named for what the student wants to do.
 function homePracticeGroups() {
   const plan = masteryPlanNow(), subj = plan.subj || 'cp', study = plan.status === 'study', sec = HOME_SECTIONS[subj];

@@ -135,31 +135,29 @@ assert(run(`masteryExtraCards('ps-pe4').filter(q => q.from[0] === 'pe4-ps:187').
 assert.equal(run(`masteryExtraCards('ps-pe4').filter(q => (q.passage || '').length > 1000).length`), 17, 'extra review: 17 cards with a full passage');
 assert(run(`masteryExtraCards('ps-pe4').filter(q => q.from[0] === 'pe4-ps:226').every(q => q.figures && q.figures[0].rows.length)`), 'extra review: the table question has its table');
 run(`startExtraReview('ps-pe4')`); assert.equal(run('quiz.items.length'), 20); assert.match(run('quiz.label'), /Extra review/); run('goHome()');
-// Before an AAMC test (the user, 2026-12-20): 75 cards, none modeled on the test about to be taken, every category, mostly
-// the most-tested topics; the P/S extra review joins unless it comes from that test; CARS keeps to about 15.
-for (const s of ['cp', 'bb', 'ps', 'cars']) for (const e of ['pe1', 'pe3', 'pe4', 'pe5', 'pe6', 'st']) {
-  const p = JSON.parse(run(`(() => { const l = masteryPretestCards('${s}', '${e}'), d = masteryDeck('${s}', 'flashcards').filter(q => !masteryFromExam(q, '${e}'));
-    return JSON.stringify({ n: l.length, ids: new Set(l.map(q => q.id)).size, low: l.filter(q => { const y = yieldOf(q); return y && y.level === 'low'; }).length,
-      src: l.flatMap(q => [q.id, q.pid, q.twin, ...(q.twinOf || []), ...(q.from || [])]).filter(Boolean), cats: d.every(q => l.some(c => masteryCategory(c) === masteryCategory(q))), extra: l.filter(q => /^xr-/.test(q.id)).length }); })()`));
-  if (s === 'cars') assert(p.n >= 15 && p.n <= 23, 'CARS before ' + e + ': ' + p.n); else assert.equal(p.n, 75, s + ' before ' + e + ': 75 cards');
-  assert.equal(p.ids, p.n, s + ' before ' + e + ': no repeats'); assert(p.cats, s + ' before ' + e + ': every category');
-  assert(p.low <= 10, s + ' before ' + e + ': few low-yield cards (' + p.low + ')');
-  const own = e === 'st' ? /(^|-)(st|sample)-/ : new RegExp('(^|-)' + e + '-');
-  assert.deepEqual(p.src.filter(x => own.test(x)), [], s + ' before ' + e + ': no card modeled on that test');
-  assert.equal(p.extra, s === 'ps' && e !== 'pe4' ? 20 : 0, s + ' before ' + e + ': extra review cards');
+// Before a practice test (the user, 2026-12-20): one fixed set per section, the same cards whatever was studied, every
+// category and every high- or moderate-yield topic, taken evenly from the 6 AAMC tests; no test to pick.
+for (const s of ['cp', 'bb', 'ps', 'cars']) {
+  const p = JSON.parse(run(`(() => { const l = masteryPretestCards('${s}'), d = masteryDeck('${s}', 'flashcards'), T = q => { const y = yieldOf(q); return y && y.level !== 'low' ? y.topic : ''; }, src = {};
+    l.forEach(q => { const k = q.id.split('-')[1]; src[k] = (src[k] || 0) + 1; });
+    return JSON.stringify({ ids: l.map(q => q.id), low: l.filter(q => { const y = yieldOf(q); return y && y.level === 'low'; }).length, methods: new Set(l.map(q => q.s + '|' + (q.method || q.id))).size,
+      cats: d.every(q => l.some(c => masteryCategory(c) === masteryCategory(q))), topics: [...new Set(d.map(T))].filter(t => t && !l.some(q => T(q) === t)), src }); })()`));
+  assert.equal(p.ids.length, s === 'cars' ? 15 : 75, s + ': the size of the set'); assert.equal(new Set(p.ids).size, p.ids.length, s + ': no repeats'); assert(p.cats, s + ': every category');
+  if (s !== 'cars') { assert.equal(p.methods, 75, s + ': one card per method'); assert.deepEqual(p.topics, [], s + ': every high- and moderate-yield topic'); assert(p.low <= 3, s + ': low-yield cards ' + p.low); }
+  if (s === 'ps') assert(Object.keys(p.src).length === 6 && Math.max(...Object.values(p.src)) <= 20, 'P/S: cards from all 6 tests ' + JSON.stringify(p.src));
 }
-assert.equal(run(`masteryPretestCards('ps', 'nope').length`), 0);
-assert.equal((run('homeTodayHtml()').match(/startPretest\('/g) || []).length, 6, 'one button per AAMC test on Today');
-// The question sits above the day's next step, and at the top of the full plan above the warm-up (the user, 2026-12-20).
-{ const h = run('homeTodayHtml()'), a = h.indexOf('Are you taking an AAMC '); assert(a > 0 && a < h.indexOf('home-next'), 'asked near the top of Today');
-  run('renderHome()'); const f = el('today-plan').innerHTML, b = f.indexOf('Are you taking an AAMC Chem/Phys test today?'); assert(b > 0 && b < f.indexOf('startWarmup()'), 'asked at the top of the full plan'); } assert.match(run('homePracticeHtml()'), /startPretest\('pe5'\)/);
-// Stopping part way: a card answered today is not asked again, and the set does not refill.
 {
-  run(`startPretest('pe5')`); assert.equal(run('quiz.items.length'), 75); assert.equal(run('quiz.label'), 'Before Exam 5');
-  const ids = run(`masteryPretestCards('cp', 'pe5').map(q => q.id).join()`), mem = run('JSON.stringify(loadMem())'), path = run('JSON.stringify(store.get(KEYS.subjectPath, {}))');
+  const ids = run(`masteryPretestCards('cp').map(q => q.id).join()`), mem = run('JSON.stringify(loadMem())'), path = run('JSON.stringify(store.get(KEYS.subjectPath, {}))');
+  for (const h of ['homeTodayHtml()', 'homePracticeHtml()']) assert.equal((run(h).match(/data-click="startPretest\(\)"/g) || []).length, 1, h + ': one button, no test to pick');
+  assert.match(run('homeTodayHtml()'), /Are you taking an AAMC practice test today\?/);
+  // The question sits above the day's next step, and at the top of the full plan above the warm-up.
+  { const h = run('homeTodayHtml()'), a = h.indexOf('home-ask'); assert(a > 0 && a < h.indexOf('home-next'), 'asked near the top of Today');
+    run('renderHome()'); const f = el('today-plan').innerHTML, b = f.indexOf('home-ask'); assert(b > 0 && b < f.indexOf('startWarmup()'), 'asked at the top of the full plan'); }
+  // Stopping part way: Continue asks the rest; the set itself never changes.
+  run('startPretest()'); assert.equal(run('quiz.items.length'), 75); assert.equal(run('quiz.label'), 'Before a practice test');
   run('(() => { const [a, b] = quiz.items.map(v => v.q); updateMemory(a, true); masteryNoteAnswer(a, true); updateMemory(b, false); masteryNoteAnswer(b, false); })()'); run('goHome()');
-  assert.equal(run(`masteryPretestCards('cp', 'pe5').map(q => q.id).join()`), ids, 'the set stays the same all day');
-  run(`startPretest('pe5')`); assert.equal(run('quiz.items.length'), 73, 'continues with the 73 left'); run('goHome()');
+  assert.equal(run(`masteryPretestCards('cp').map(q => q.id).join()`), ids, 'the same cards after studying');
+  assert.match(run('homeTodayHtml()'), /2 of 75 done/); run('startPretest()'); assert.equal(run('quiz.items.length'), 73, 'continues with the 73 left'); run('goHome()');
   run(`store.set(KEYS.mem, ${mem}); store.set(KEYS.subjectPath, ${path})`);
 }
 assert(run('(() => { const a = masteryWarmupCards("bb", 50, "2026-12-08").map(q => q.id), b = masteryWarmupCards("bb", 50, "2026-12-09").map(q => q.id); return a.some(id => !b.includes(id)); })()'), 'other cards the next day');
