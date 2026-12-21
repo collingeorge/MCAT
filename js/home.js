@@ -76,7 +76,7 @@ function homePretest(subj) {
 }
 const homePretestRow = subj => { const p = homePretest(subj); return { name: 'Before a practice test', line: 'The ' + HOME_SECTIONS[subj] + ' cards to do right before an AAMC practice test.', meta: homeCards(p.n), btns: homeBtn(p.label, 'startPretest()') }; };
 // Near the top of Today and of the full plan, as a question nobody can miss.
-const homePretestHtml = subj => { const p = homePretest(subj); return `<section class="home-ask" aria-label="Before a practice test"><div><h2>Are you taking an AAMC practice test today?</h2><p>If so, do these ${p.n} ${HOME_SECTIONS[subj]} flashcards first. They cover what the test asks most.</p><p class="home-ask-note">${!p.left ? '✓ All ' + p.n + ' done. You’re ready.' : (p.done > 0 ? p.done + ' of ' + p.n + ' done · ' : '') + p.mins}</p></div>${homeBtn(p.label, 'startPretest()', 'home-go home-ask-go')}</section>`; };
+const homePretestHtml = subj => { const p = homePretest(subj); return `<section class="home-ask" aria-label="Before a practice test"><div><h2>Are you taking an AAMC practice test today?</h2><p>If so, do these ${p.n} ${HOME_SECTIONS[subj]} flashcards first. They cover what the test asks most${subj === 'ps' ? ', plus the rest of AAMC’s topic list' : ''}.</p><p class="home-ask-note">${!p.left ? '✓ All ' + p.n + ' done. You’re ready.' : (p.done > 0 ? p.done + ' of ' + p.n + ' done · ' : '') + p.mins}</p></div>${homeBtn(p.label, 'startPretest()', 'home-go home-ask-go')}</section>`; };
 // Practice: every tool, in four groups named for what the student wants to do.
 function homePracticeGroups() {
   const plan = masteryPlanNow(), subj = plan.subj || 'cp', study = plan.status === 'study', sec = HOME_SECTIONS[subj];
@@ -131,7 +131,7 @@ function homeSettingsHtml() {
 }
 // Help: shown above the sources, terms and privacy text (showAbout in app.js).
 function homeHelpHtml() {
-  const words = [['High yield', 'The MCAT asks it a lot. Learn it first.'], ['The tell', 'The clue in a question that points to the answer.'], ['Guided card', 'An exam question with step-by-step help.'], ['Section', 'One of the MCAT’s four parts.'], ['Score', 'Each section is scored from 118 to 132.']];
+  const words = [['High yield', 'Asked most on the 6 AAMC tests we counted.'], ['The tell', 'The clue in a question that points to the answer.'], ['Guided card', 'An exam question with step-by-step help.'], ['Section', 'One of the MCAT’s four parts.'], ['Score', 'Each section is scored from 118 to 132.']];
   const steps = [['Learn', 'Do your flashcards.'], ['Practice', 'Fix the cards you missed.'], ['Test', 'Take a timed quiz. Your misses come back later.']];
   const find = [['today', 'index', 'What should I do now?', 'Today'], ['practice', 'practice', 'I want to pick what to study.', 'Practice'], ['progress', 'score-report', 'How am I doing?', 'Progress'], ['settings', 'settings', 'I want to sign in or change my goal.', 'Settings']];
   return `<h1 class="home-h1">How this works</h1><p class="home-lead">Three steps a day. One section at a time.</p>

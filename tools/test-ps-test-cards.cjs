@@ -88,6 +88,39 @@ assert(CARDS.filter(c => c.chart || c.figures).length >= 100, 'P/S cards show th
 const MOVES = ['ratio', 'steps', 'powers', 'units', 'keyword', 'data'];
 for (const c of CARDS) if (c.tell != null) assert(typeof c.tell.spot === 'string' && c.tell.spot.trim() && c.tell.spot.split(/\s+/).length <= 10 && typeof c.tell.why === 'string' && c.tell.why.trim() && c.tell.why.split(/\s+/).length <= 22 && MOVES.includes(c.tell.move), c.id + ': tell is a short spot, a short why and one of the moves');
 assert(CARDS.filter(c => c.tell).length >= CARDS.length * 0.9, 'most P/S cards carry a tell');
+// Gap cards (the user, 2026-12-21): AAMC's P/S content outline beyond what the six tests asked, and the topics missed on
+// Practice Exam 2 (pe2). Same card shape; each carries its own picture (pic) and no twin.
+const GAP = ctx.PS_GAP_CARDS;
+{
+  const gids = new Set(), methods = new Set(), byP = new Map(), words = s => s.trim().split(/\s+/).length;
+  assert(Array.isArray(GAP) && GAP.length >= 200, 'P/S gap cards: ' + (GAP && GAP.length));
+  for (const c of GAP) {
+    const w = c.id + ': ', passage = c.passage || '';
+    assert(/^pst-gap-\d{3}$/.test(c.id) && !gids.has(c.id) && !ids.has(c.id), w + 'id'); gids.add(c.id);
+    assert(CATS.includes(c.aamc) && DISCS.includes(c.disc) && SKILLS.includes(c.skill) && c.s && c.method && !methods.has(c.method), w + 'aamc / disc / skill / its own method'); methods.add(c.method);
+    assert(c.from.length === 0 && c.twinOf.length === 0, w + 'no twin, so the yield counts stay the six tests');
+    assert(c.pe2 == null || (Number.isInteger(c.pe2) && c.pe2 >= 172 && c.pe2 <= 230), w + 'pe2');
+    assert(c.choices.length === 4 && new Set(c.choices).size === 4 && Number.isInteger(c.ans) && c.ans >= 0 && c.ans < 4 && c.choices.every(x => typeof x === 'string' && x.trim()), w + 'choices and key');
+    const cut = new Set(c.cut.flatMap(x => x.c));
+    assert(!cut.has(c.ans) && [0, 1, 2, 3].filter(i => i !== c.ans).every(i => cut.has(i)) && c.cut.every(x => x.f.trim() && words(x.f) <= 12), w + 'cuts');
+    assert(c.exp.includes('**Answer:**') && c.exp.includes('**Correct: ' + c.choices[c.ans] + '**') && c.choices.filter((x, i) => i !== c.ans).every(x => c.exp.includes('**Incorrect: ' + x + '**')) && !/undefined|\?\.|\.\./.test(c.exp), w + 'explanation');
+    assert(c.how.steps.flatMap(st => st.strike || []).length === 3 && c.how.steps.flatMap(st => st.strike || []).every(s => c.choices.includes(s) && s !== c.choices[c.ans]), w + 'struck choices are the wrong choices');
+    for (const st of c.how.steps) if (st.hl) assert(passage.includes(st.hl), w + 'highlight is in the passage');
+    assert(/^\*\*Rule to reuse:\*\*/.test(c.teach.at(-1).text), w + 'lesson ends with the rule');
+    assert(c.tell && words(c.tell.spot) <= 10 && words(c.tell.why) <= 22 && MOVES.includes(c.tell.move), w + 'tell');
+    assert(c.pic && c.pic.k === 'label' && c.pic.big && c.pic.sub, w + 'picture');
+    if (!c.pid) { assert(!passage && !c.figures && !/\b(Figure|Table) \d|\bpassage\b/i.test(c.q), w + 'a card with no passage never points to one'); continue; }
+    assert(passage.length > 1000 && c.figures.length, w + 'a full passage with its table'); c.figures.forEach(f => figOk(f, w));
+    for (const f of c.figures) assert(LABEL.test(f.caption) && passage.includes(f.caption.match(LABEL)[0]), w + 'the passage points to its table');
+    const key = JSON.stringify([passage, c.figures]); if (!byP.has(c.pid)) byP.set(c.pid, key); assert.equal(key, byP.get(c.pid), w + 'one passage per set');
+  }
+  for (const cat of CATS) assert(GAP.some(c => c.aamc === cat && c.pre), 'category ' + cat + ' has a gap card in the set before a practice test');
+  assert(new Set(GAP.filter(c => c.pe2).map(c => c.pe2)).size === 29, 'all 29 topics missed on Practice Exam 2');
+  // AAMC's outline: each of these is in at least one P/S card.
+  const text = [...CARDS, ...GAP].map(c => [c.passage, c.q, ...c.choices, c.exp].join(' ').toLowerCase());
+  for (const term of ['difference threshold', 'signal detection', 'feature detection', 'parallel processing', 'top-down', 'basilar', 'gate control', 'olfact', 'pheromone', 'vestibular', 'divided attention', 'accommodation', 'proximal', 'crystallized', 'algorithm', 'mental set', 'availability', 'spearman', 'gardner', 'circadian', 'narcolepsy', 'hypnosis', 'activation-synthesis', 'depressant', 'opioid', 'nucleus accumbens', 'spacing', 'self-reference', 'encoding specificity', 'retroactive', 'anterograde', 'potentiation', 'nativist', 'broca', 'yerkes', 'primary appraisal', 'reflex arc', 'norepinephrine', 'basal ganglia', 'cortisol', 'heritab', 'temperament', 'epigenetic', 'teratogen', 'humanistic', 'reciprocal determinism', 'biopsychosocial', 'diathesis', 'compulsion', 'posttraumatic', 'conversion', 'bipolar', 'negative symptom', 'dissociative', 'borderline', 'alzheimer', 'drive reduction', 'foot-in-the-door', 'folkway', 'normative', 'obedience', 'mass hysteria', 'differential association', 'spontaneous recovery', 'variable-interval', 'negative punishment', 'instinctive drift', 'peripheral', 'generalized other', 'foreclosure', 'postconventional', 'just-world', 'halo', 'relativism', 'role exit', 'oligarchy', 'mcdonaldization', 'ambivalent', 'game theory', 'inclusive fitness', 'exchange', 'feminist', 'teacher expectancy', 'endogamy', 'sect', 'secularization', 'rational-legal', 'socialism', 'illness experience', 'organic solidarity', 'cultural lag', 'counterculture', 'diffusion', 'ageism', 'racialization', 'malthus', 'demographic transition', 'pyramid', 'fertility rate', 'push factor', 'relative deprivation', 'resource mobilization', 'gentrification', 'dependency ratio', 'residential segregation', 'environmental justice', 'food desert', 'false consciousness', 'prestige', 'absolute poverty', 'social exclusion', 'intragenerational', 'periphery'])
+    assert(text.some(x => x.includes(term)), 'AAMC outline topic has a card: ' + term);
+}
 // P/S tests (2026-11-29): a 59-question diagnostic (twin of the Sample Test) and six daily quizzes (halves of Practice
 // Exams 1, 3 and 4: 30 + 29 questions, two halves make an untimed section). Every question twins one P/S flashcard.
 {
@@ -147,7 +180,7 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
   const PLAIN = /\b(good|bad) (outcome|event|result)s?\b|\b(feeling|thinking) skills?\b|\bbrain scans?\b|\bfake\b|\bmade-up\b|\bspeeding up\b|\bmistaken reading\b|\bone-by-one\b|\ball-at-once\b/i;
   const sctx3 = vm.createContext({});
   vm.runInContext(['ps-diagnostic', 'ps-pool'].map(f => fs.readFileSync(root + '/data/' + f + '.js', 'utf8').replace(/^const /mg, 'var ')).join('\n'), sctx3);
-  const texts = CARDS.map(c => [c.id, [c.passage, c.q, ...c.choices]]);
+  const texts = [...CARDS, ...GAP].map(c => [c.id, [c.passage, c.q, ...c.choices]]);
   for (const set of [sctx3.PS_DIAG, ...sctx3.PS_POOL]) {
     for (const p of set.passages) texts.push([p.id, [p.passage]]);
     for (const q of [...set.passages.flatMap(p => p.questions), ...set.standalones]) texts.push([q.id, [q.q, ...q.choices]]);
@@ -160,4 +193,4 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
   const all = texts.flatMap(t => t[1]).filter(Boolean).join(' ');
   for (const term of ['negative outcome', 'positive outcome', 'affective', 'aversive', 'neuroimaging', 'hypothetical', 'dispositional']) assert(all.includes(term), 'exam term used: ' + term);
 }
-console.log('P/S Practice Test flashcards: ' + CARDS.length + ' cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');
+console.log('P/S Practice Test flashcards: ' + CARDS.length + ' cards, ' + GAP.length + ' gap cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');

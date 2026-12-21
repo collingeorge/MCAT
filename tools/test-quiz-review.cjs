@@ -124,7 +124,11 @@ for (const s of ['cp', 'bb', 'ps']) {
 }
 // Extra review (the user, 2026-12-20): the PE4 P/S twin cards, 20, one ask each, with a write-down rule; P/S only.
 assert(run(`(() => { const l = masteryExtraCards('ps-pe4'); return l.length === 20 && new Set(l.map(q => q.id)).size === 20 && l.every(q => q.choices.length === 4 && q.choices[q.ans] && q.cut.length === 3 && q.cut.every(g => g.c[0] !== q.ans) && /Write down/.test(q.exp)); })()`), 'extra review: 20 PE4 P/S twins');
-assert.equal(run(`masteryExtraSets('ps').length`), 1); assert.equal(run(`masteryExtraSets('cars').length`), 0, 'extra review: its own section only');
+assert.deepEqual(JSON.parse(run(`JSON.stringify(masteryExtraSets('ps').map(([k, x]) => [k, x.n]))`)), [['ps-pe2', 30], ['ps-outline', 20], ['ps-pe4', 20]], 'extra review: P/S sets, Practice Exam 2 first');
+// The outline set asks the next 20 not studied yet; the daily flashcards start with the gap cards (the user, 2026-12-21).
+assert(run(`(() => { const a = masteryExtraCards('ps-outline'), mem = loadMem(), keep = JSON.stringify(mem); mem[a[0].id] = { seen: 1, last: 1 }; store.set(KEYS.mem, mem); const b = masteryExtraCards('ps-outline'); store.set(KEYS.mem, JSON.parse(keep)); return a.every(q => /^pst-gap-/.test(q.id) && !q.pe2) && b.length === 20 && b[0].id === a[1].id; })()`), 'extra review: the outline set moves on');
+assert.match(run(`masteryDeck('ps', 'flashcards')[0].id`), /^pst-gap-/, 'P/S flashcards start with the missing topics');
+assert.match(run(`yieldHtml(CPTQ_BY_ID.get('pst-gap-001'))`), /On AAMC’s list/, 'a gap card claims no question count'); assert.equal(run(`masteryExtraSets('cars').length`), 0, 'extra review: its own section only');
 assert.match(run(`masteryExtraBtns('ps')`), /startExtraReview/, 'extra review: a button in the full plan'); assert.equal(run(`masteryExtraBtns('cars')`), '');
 // The score bar shows on Today and Practice whenever there is a score; extra review is labeled P/S.
 assert.equal(run('homeTodayHtml().includes(scoreStrip()) && homePracticeHtml().includes(scoreStrip())'), true, 'score bar on Today and Practice');
@@ -144,7 +148,7 @@ for (const s of ['cp', 'bb', 'ps', 'cars']) {
       cats: d.every(q => l.some(c => masteryCategory(c) === masteryCategory(q))), topics: [...new Set(d.map(T))].filter(t => t && !l.some(q => T(q) === t)), src }); })()`));
   assert.equal(p.ids.length, s === 'cars' ? 15 : 75, s + ': the size of the set'); assert.equal(new Set(p.ids).size, p.ids.length, s + ': no repeats'); assert(p.cats, s + ': every category');
   if (s !== 'cars') { assert.equal(p.methods, 75, s + ': one card per method'); assert.deepEqual(p.topics, [], s + ': every high- and moderate-yield topic'); assert(p.low <= 3, s + ': low-yield cards ' + p.low); }
-  if (s === 'ps') assert(Object.keys(p.src).length === 6 && Math.max(...Object.values(p.src)) <= 20, 'P/S: cards from all 6 tests ' + JSON.stringify(p.src));
+  if (s === 'ps') { const { gap, ...six } = p.src; assert(gap === 35 && Object.keys(six).length === 6 && Math.max(...Object.values(six)) <= 10, 'P/S: 35 outline cards and cards from all 6 tests ' + JSON.stringify(p.src)); }
 }
 {
   const ids = run(`masteryPretestCards('cp').map(q => q.id).join()`), mem = run('JSON.stringify(loadMem())'), path = run('JSON.stringify(store.get(KEYS.subjectPath, {}))');
