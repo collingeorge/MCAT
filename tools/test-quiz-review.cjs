@@ -164,6 +164,35 @@ for (const s of ['cp', 'bb', 'ps', 'cars']) {
   assert.match(run('homeTodayHtml()'), /2 of 75 done/); run('startPretest()'); assert.equal(run('quiz.items.length'), 73, 'continues with the 73 left'); run('goHome()');
   run(`store.set(KEYS.mem, ${mem}); store.set(KEYS.subjectPath, ${path})`);
 }
+// Get ready for the AAMC exam (the user, 2026-12-21): two fixed sets that leave no test and no question out.
+{
+  const p = JSON.parse(run(`JSON.stringify(masteryReadySets('ps').map(l => l.map(q => ({ id: q.id, src: masteryReadySrc(q), cat: q.aamc, pid: q.pid || '', twin: q.twinOf, pe2: q.pe2 || 0 }))))`)), all = p.flat();
+  assert.deepEqual(p.map(l => l.length), JSON.parse(run('JSON.stringify(MASTERY_READY.sizes)')), 'the two sizes'); assert.equal(new Set(all.map(q => q.id)).size, all.length, 'no card twice');
+  assert.equal(all.length, run(`CPTQ.filter(q => /^pst-/.test(q.id)).length`), 'every P/S card is in a set');
+  // Every question (172 to 230) of all 7 tests has a card.
+  const asked = new Set(all.flatMap(q => [...q.twin, ...(q.pe2 ? ['pe2-ps:' + q.pe2] : [])]));
+  for (const t of ['pe1', 'pe2', 'pe3', 'pe4', 'pe5', 'pe6', 'st']) for (let n = 172; n <= 230; n++) assert(asked.has(t + '-ps:' + n), 'no card for ' + t + ' question ' + n);
+  for (const l of p) {
+    const n = {}, cats = new Set(l.map(q => q.cat)); l.forEach(q => { n[q.src] = (n[q.src] || 0) + 1; });
+    assert(cats.size === 12, 'every category in each set'); for (const t of ['pe1', 'pe2', 'pe3', 'pe4', 'pe5', 'pe6', 'st']) assert(n[t] >= 25, 'each set asks from ' + t + ': ' + n[t]);
+    assert(new Set(l.slice(0, 50).map(q => q.src)).size === 8, 'the first 50 cards already mix every test');
+  }
+  assert(p[0].every(q => !q.pid || !p[1].some(x => x.pid === q.pid)), 'a passage stays in one set');
+  const mem = run('JSON.stringify(loadMem())'), path = run('JSON.stringify(store.get(KEYS.subjectPath, {}))');
+  run(`store.set(KEYS.mem, {}); setMasterySubject('ps')`);
+  const h = run(`homeReadyHtml('ps')`); assert.match(h, /588 Psych\/Soc cards in two sets/); assert.match(h, /startReady\(1\)/); assert.match(h, /startReady\(2\)/); assert.equal((h.match(/startPretest\(\)/g) || []).length, 1);
+  assert.equal(run(`homePretestHtml('cp').includes('startReady')`), false, 'P/S only until the other sections cover the outline');
+  run('startReady(1)'); assert.equal(run('quiz.items.length'), 50); assert.match(run('quiz.label'), /Set 1/);
+  // Right counts, a miss does not, and getting the re-asked miss right in the same session does not either.
+  run('(() => { const [a, b] = quiz.items.map(v => v.q); updateMemory(a, true); masteryNoteAnswer(a, true); updateMemory(b, false); masteryNoteAnswer(b, false); updateMemory(b, true); masteryNoteAnswer(b, true); })()');
+  assert.equal(run(`masteryReadyProgress('ps')[0].done`), 1, 'one ready, one missed');
+  const missed = run('quiz.items[1].q.id'); run('goHome()');
+  run('startReady()'); assert.equal(run(`quiz.items.some(v => v.q.id === '${missed}')`), false, 'new cards come before the missed one'); run('goHome()');
+  // Right first try in a later session makes it ready; a later miss puts it back.
+  run(`startReady(); masteryNoteAnswer(CPTQ_BY_ID.get('${missed}'), true)`); assert.equal(run(`masteryReadyProgress('ps')[0].done`), 2); run('goHome()');
+  run(`startReady(); quiz.startedAt += 1; masteryNoteAnswer(CPTQ_BY_ID.get('${missed}'), false)`); assert.equal(run(`masteryReadyProgress('ps')[0].done`), 1); run('goHome()');
+  run(`store.set(KEYS.mem, ${mem}); store.set(KEYS.subjectPath, ${path})`);
+}
 assert(run('(() => { const a = masteryWarmupCards("bb", 50, "2026-12-08").map(q => q.id), b = masteryWarmupCards("bb", 50, "2026-12-09").map(q => q.id); return a.some(id => !b.includes(id)); })()'), 'other cards the next day');
 // Before the quiz: the last quiz's 8 misses word for word (the one fixed in Retry missed too), the quiz's cards, then
 // the warm-up up to 60 with the quiz's cards, every topic.
