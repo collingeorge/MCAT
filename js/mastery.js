@@ -109,7 +109,9 @@ function masteryNormalize(raw) {
   // Week-old cards (the user, 2026-12-07): the day a flashcard was first answered right ({id: day}), and the day its
   // one week-later review was done ({id: day}).
   const rightOn = dayMap(m.rightOn), weekDone = dayMap(m.weekDone);
-  return { goal, tests, days, passed, current, perDay, usedSets, rules, deckFrom, fixed, rightOn, weekDone };
+  // Get ready for the AAMC exam: {card id: 1 ready, 0 missed}, from each card's latest first answer.
+  const ready = Object.fromEntries(Object.entries(m.ready && typeof m.ready === 'object' && !Array.isArray(m.ready) ? m.ready : {}).filter(([id, v]) => /^pst-[\w-]{1,40}$/.test(id) && (v === 0 || v === 1)));
+  return { goal, tests, days, passed, current, perDay, usedSets, rules, deckFrom, fixed, rightOn, weekDone, ready };
 }
 // A test row's review fields (synced text reaches the page, so each is checked): setId, answers [{qid, chosen
 // (original choice index, null = not reached), right, ms, u: true when a backfilled answer is uncertain}], answered,
@@ -735,7 +737,7 @@ function masteryNoteAnswer(q, right) {
     row.rulesOk = [...new Set([...(row.rulesOk || []), id])];
     masterySave(m); return;
   }
-  let changed = false;
+  let changed = masteryNoteReady(m, id, right);
   // Reviews of misses (the user, 2026-12-06): right on the first try in Retry missed, Review your misses or This
   // week's misses fixes the card, so it leaves the misses lists; any later miss puts it back.
   if (quiz.fixMode && quiz.fixSeen && !quiz.fixSeen.has(id)) { quiz.fixSeen.add(id); if (right) { m.fixed = { ...(m.fixed || {}), [id]: day }; changed = true; } }
@@ -764,7 +766,7 @@ function masteryNoteAnswer(q, right) {
   if (quiz.mastery === 'warmup' && !(row.warmIds || []).includes(id)) { row.warmIds = [...(row.warmIds || []), id].slice(-100); changed = true; }
   if (quiz.mastery === 'pretest' && !(row.testIds || []).includes(id)) { row.testIds = [...(row.testIds || []), id].slice(-400); changed = true; }
   if (quiz.mastery === 'prequiz' && !(row.preDone || []).includes(id)) { row.preDone = [...(row.preDone || []), id].slice(-300); changed = true; }
-  if (!right && (quiz.weekMode || ['guided', 'flashcards', 'misses', 'followup', 'lessons', 'prequiz', 'pretest'].includes(quiz.mastery))) { row.misses = [...new Set([...(row.misses || []), id])]; changed = true; }
+  if (!right && (quiz.weekMode || ['guided', 'flashcards', 'misses', 'followup', 'lessons', 'prequiz', 'pretest', 'ready'].includes(quiz.mastery))) { row.misses = [...new Set([...(row.misses || []), id])]; changed = true; }
   if (changed) masterySave(m);
 }
 // After the quiz: review its misses and weak categories with flashcards (kind 'flashcards') or guided Practice Exam
@@ -1616,7 +1618,7 @@ const masteryExtraBtns = subj => masteryExtraSets(subj).map(([k, x]) => '<div cl
 function masteryExtraCards(set) {
   if (set === 'ps-pe2' || set === 'ps-outline') {
     const gap = bankReady('cpt') && typeof CPTQ !== 'undefined' ? CPTQ.filter(q => /^pst-gap-/.test(q.id)) : [];
-    if (set === 'ps-pe2') return gap.filter(q => q.pe2);
+    if (set === 'ps-pe2') return gap.filter(q => q.pe2 && !q.pe2Right);
     const mem = loadMem(), rest = gap.filter(q => !q.pe2), fresh = rest.filter(q => !(mem[q.id] && mem[q.id].seen));
     return (fresh.length ? fresh : rest.slice().sort((a, b) => (mem[a.id].last || 0) - (mem[b.id].last || 0))).slice(0, 20);
   }
@@ -1628,6 +1630,59 @@ function startExtraReview(set) {
   const list = masteryExtraCards(set);
   if (!list.length) { masteryNotice('No cards for this review yet.'); return; }
   beginQuiz(list, 'Extra review: ' + EXTRA_SETS[set].title, { adaptive: false });
+}
+// Get ready for the AAMC exam (the user, 2026-12-21: "a comprehensive set ... two sets ... never leave an exam off"):
+// every P/S card, in two fixed sets. Each set holds cards from all 7 AAMC tests (Practice Exams 1 to 6 and the Sample
+// Test) and from the rest of AAMC's topic list, and the two together cover every question of every test. A card is ready
+// once its latest first answer, in any review, is right and not a guess (m.ready); a miss puts it back.
+const MASTERY_READY = { subjs: ['ps'], perSession: 50, sizes: [293, 295] };
+const masteryReadySrc = q => { const s = String(q.id).split('-')[1]; return s !== 'gap' ? s : q.pe2 ? 'pe2' : 'topics'; };
+let masteryReadyMemo = null;
+function masteryReadySets(subj) {
+  if (!MASTERY_READY.subjs.includes(subj) || !bankReady('cpt') || typeof CPTQ === 'undefined') return [[], []];
+  if (masteryReadyMemo) return masteryReadyMemo;
+  // A passage's cards stay together; each test's passages and single cards are dealt evenly to the two sets.
+  const bySrc = new Map(), units = new Map(), sets = [[], []];
+  CPTQ.filter(q => /^pst-/.test(q.id)).forEach(q => { const k = q.pid || q.id; if (!units.has(k)) { units.set(k, []); const s = masteryReadySrc(q); if (!bySrc.has(s)) bySrc.set(s, []); bySrc.get(s).push(units.get(k)); } units.get(k).push(q); });
+  const dealt = [...bySrc.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([, us]) => {
+    const two = [[], []], n = [0, 0], cat = [{}, {}], total = i => sets[i].length + n[i];
+    us.slice().sort((a, b) => b.length - a.length || a[0].id.localeCompare(b[0].id)).forEach(u => {
+      const c = u[0].aamc, i = (n[0] - n[1] || (cat[0][c] || 0) - (cat[1][c] || 0) || total(0) - total(1)) <= 0 ? 0 : 1;
+      two[i].push(u); n[i] += u.length; cat[i][c] = (cat[i][c] || 0) + u.length;
+    });
+    [0, 1].forEach(i => { sets[i].length += n[i]; });
+    return two;
+  });
+  // Mixed order: the next unit always comes from the test with the largest share still to ask.
+  masteryReadyMemo = [0, 1].map(i => {
+    const qs = dealt.map(two => { const list = two[i].slice(); return { list, n: list.flat().length, used: 0 }; }), out = [];
+    for (;;) { const open = qs.filter(x => x.list.length); if (!open.length) return out; const x = open.reduce((a, b) => (b.used / b.n < a.used / a.n ? b : a)), u = x.list.shift(); x.used += u.length; out.push(...u); }
+  });
+  return masteryReadyMemo;
+}
+function masteryReadyProgress(subj, m = masteryLoad()) {
+  const mem = loadMem();
+  const ok = q => (m.ready[q.id] != null ? m.ready[q.id] === 1 : !!(mem[q.id] && mem[q.id].seen > 0 && mem[q.id].right === mem[q.id].seen && mem[q.id].conf !== 'guess'));
+  return masteryReadySets(subj).map((list, i) => { const left = list.filter(q => !ok(q)); return { list, n: list.length || MASTERY_READY.sizes[i], left, done: list.length - left.length }; });
+}
+// n: 1 or 2; without it, the first set that is not finished. 50 cards a session: new cards first, then earlier misses.
+function startReady(n) {
+  if (!masteryBanksThen(() => startReady(n))) return;
+  const sets = masteryReadyProgress(masteryPlanNow().subj), i = n ? n - 1 : sets[0].left.length || !sets[1].left.length ? 0 : 1, s = sets[i];
+  if (!s || !s.list.length) { masteryNotice('No cards for this section yet.'); return; }
+  const mem = loadMem(), seen = q => !!(mem[q.id] && mem[q.id].seen), last = q => (seen(q) ? mem[q.id].last || 0 : 0);
+  const pool = s.left.length ? [...s.left.filter(q => !seen(q)), ...s.left.filter(seen)] : s.list.slice().sort((a, b) => last(a) - last(b));
+  beginQuiz(pool.slice(0, MASTERY_READY.perSession), 'Get ready for the AAMC exam: Set ' + (i + 1), { adaptive: false, teachNew: true, fixMode: true, mastery: 'ready' });
+  quiz.masteryDay = localDay(); quiz.masteryCounted = new Set();
+}
+// Called for every answer: a card's first answer in a session decides whether it is ready.
+function masteryNoteReady(m, id, right) {
+  if (!/^pst-/.test(id)) return false;
+  if (quiz.readyAt !== quiz.startedAt) { quiz.readyAt = quiz.startedAt; quiz.readySeen = new Set(); }
+  if (quiz.readySeen.has(id)) return false;
+  quiz.readySeen.add(id);
+  const mem = loadMem()[id]; m.ready = { ...m.ready, [id]: right && !(mem && mem.conf === 'guess') ? 1 : 0 };
+  return true;
 }
 // Before a practice test (the user, 2026-12-20): one set per section, the same cards every time and for everyone, done
 // right before an AAMC practice test, the way a student prepares before walking in to take the MCAT. The most-tested
