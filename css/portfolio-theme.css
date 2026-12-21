@@ -135,6 +135,8 @@ body:is([data-view=about],[data-view=score-report]) #app-nav{display:none}
 .home-small{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:8px 16px;font-size:18px;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--border-med);border-radius:6px;text-decoration:none;white-space:nowrap;cursor:pointer}
 .home-small:hover{background:var(--blue-light);color:var(--navy)}
 .home-up{font-weight:600;color:var(--navy);padding:8px 0}
+.home-list>li.home-wide{flex-wrap:wrap}
+.home-wide>.home-btns{flex:1 0 100%;justify-content:flex-start;margin-left:0}
 .home-resume{margin-bottom:16px}
 .home-score{margin:18px 0 0;font-size:18px;line-height:1.6;color:var(--muted)}
 #today-simple .score-strip,#practice-home .score-strip{margin:18px 0}
