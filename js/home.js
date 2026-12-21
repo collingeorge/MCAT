@@ -6,7 +6,7 @@ const HOME_SECTIONS = { cp: 'Chem/Phys', bb: 'Bio/Biochem', ps: 'Psych/Soc', car
 const homeMins = n => '~' + Math.max(1, Math.round(n)) + ' min';
 const homeBtn = (label, fn, cls = 'home-small') => `<button type="button" class="${cls}" data-click="${fn}">${label}</button>`;
 // One row: a name, one plain line, how long or how many, and its button(s).
-const homeRow = r => `<li><div class="home-grow"><b>${r.name}</b><span>${r.line}</span></div>${r.meta ? `<span class="home-time">${r.meta}</span>` : ''}<span class="home-btns">${r.btns}</span></li>`;
+const homeRow = r => `<li${r.wide ? ' class="home-wide"' : ''}><div class="home-grow"><b>${r.name}</b><span>${r.line}</span></div>${r.meta ? `<span class="home-time">${r.meta}</span>` : ''}<span class="home-btns">${r.btns}</span></li>`;
 const homeCards = n => n + (n === 1 ? ' card' : ' cards');
 // The section buttons, on Today and on Practice.
 function homePicks(plan) {
@@ -60,7 +60,7 @@ function homeTodayHtml() {
   const list = steps.map((s, k) => `<li class="${s.done ? 'done' : ''}"><span class="home-num">${s.done ? '✓' : k + 1}</span><div class="home-grow"><b>${s.name}</b><span>${s.line}</span></div>${s.done || !s.meta ? '' : `<span class="home-time">${s.meta}</span>`}<span class="home-btns">${k === i ? '<span class="home-up">Up next</span>' : homeBtn(s.done ? 'Do more' : s.label, s.fn)}</span></li>`).join('');
   const last = plan.latest ? `Last ${HOME_SECTIONS[plan.subj]} score: <b>${plan.latest.scaled}</b>. Goal: <b>${plan.goal}</b>.` : `No ${HOME_SECTIONS[plan.subj]} score yet. Goal: <b>${plan.goal}</b>.`;
   return top + resume + (next ? big('Do this next' + (next.meta ? ' · ' + next.meta : ''), next.name, next.line, homeBtn(next.label, next.fn, 'home-go')) : big('All steps finished', 'You’re done for today', 'Rest, or pick something extra.', more)) +
-    `<h2 class="home-h2">Today’s steps</h2><ol class="home-list">${list}</ol>` + homeExtraHtml(plan.subj) + `<p class="home-score">${last} <a data-study-page="score-report" href="score-report.html">See my progress</a></p>`;
+    `<h2 class="home-h2">Today’s steps</h2><ol class="home-list">${list}</ol>` + homeExtraHtml(plan.subj) + homePretestHtml(plan.subj) + `<p class="home-score">${last} <a data-study-page="score-report" href="score-report.html">See my progress</a></p>`;
 }
 // Extra review (the user, 2026-12-20): under Today's steps, this section's twin cards from a scored AAMC test. Not a step.
 const homeExtraRows = subj => (typeof masteryExtraSets === 'function' ? masteryExtraSets(subj) : []).map(([k, x]) => ({ name: x.title, line: x.line, meta: homeCards(x.n), btns: homeBtn('Start', `startExtraReview('${k}')`) }));
@@ -68,6 +68,10 @@ function homeExtraHtml(subj) {
   const rows = homeExtraRows(subj);
   return rows.length ? `<h2 class="home-h2">Extra review</h2><ul class="home-list">${rows.map(homeRow).join('')}</ul>` : '';
 }
+// Before an AAMC test (the user, 2026-12-20): one button per AAMC test; the set leaves out every card modeled on it.
+const homePretestRow = subj => ({ name: 'Before an AAMC test', line: 'Tap the test you’re about to take. You get your misses and the most-tested topics. No card is based on that test.', wide: true,
+  meta: subj === 'cars' ? 'About ' + homeCards(MASTERY_CARS_WARMUP_N) : homeCards(MASTERY_PRETEST_N) + ', ' + homeMins(MASTERY_PRETEST_N * 0.6), btns: Object.entries(PRETEST_EXAMS).map(([k, name]) => homeBtn(name, `startPretest('${k}')`)).join('') });
+const homePretestHtml = subj => `<h2 class="home-h2">Taking an AAMC test?</h2><ul class="home-list">${homeRow(homePretestRow(subj))}</ul>`;
 // Practice: every tool, in four groups named for what the student wants to do.
 function homePracticeGroups() {
   const plan = masteryPlanNow(), subj = plan.subj || 'cp', study = plan.status === 'study', sec = HOME_SECTIONS[subj];
@@ -89,6 +93,7 @@ function homePracticeGroups() {
     test.push({ name: sec + ' quiz', line: review === 0 ? 'Timed, like the real test.' : 'A short review first. Then the timed quiz.', meta: '', btns: go('Start', review === 0 ? "startMasteryTest('daily')" : 'startPreQuiz()') });
     if (MASTERY_SET_SUBJS.includes(subj)) test.push({ name: 'Full ' + sec + ' section', line: 'No timer. Go at your own pace.', meta: '', btns: [1, 2, 3].map(k => { const saved = masterySavedSection(k, subj); return go((saved ? 'Resume ' : 'Set ') + k, `startCpSection(${k},false,'${subj}')`); }).join('') });
   } else if (plan.status === 'diagnostic') test.push({ name: sec + ' starting test', line: 'Take this first. It finds your weak topics.', meta: '', btns: go('Start', "startMasteryTest('diagnostic')") });
+  test.push(homePretestRow(subj));
   test.push({ name: 'Full-length exam', line: 'All four sections, timed, with breaks.', meta: FULL_EXAMS.length + ' exams', btns: go('Open', "setMode('exam')") });
   const flags = Object.keys(flaggedIds() || {}).length;
   fix.push({ name: 'This week’s ' + sec + ' misses', line: 'Every ' + sec + ' card you missed in 7 days.', meta: '', btns: go('Start', 'startWeekMisses()') });

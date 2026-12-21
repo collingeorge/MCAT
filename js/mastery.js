@@ -763,7 +763,7 @@ function masteryNoteAnswer(q, right) {
   // High-yield warm-up (the user, 2026-12-19: on TODAY too): today's answered warm-up cards, so its step shows progress.
   if (quiz.mastery === 'warmup' && !(row.warmIds || []).includes(id)) { row.warmIds = [...(row.warmIds || []), id].slice(-100); changed = true; }
   if (quiz.mastery === 'prequiz' && !(row.preDone || []).includes(id)) { row.preDone = [...(row.preDone || []), id].slice(-300); changed = true; }
-  if (!right && (quiz.weekMode || ['guided', 'flashcards', 'misses', 'followup', 'lessons', 'prequiz'].includes(quiz.mastery))) { row.misses = [...new Set([...(row.misses || []), id])]; changed = true; }
+  if (!right && (quiz.weekMode || ['guided', 'flashcards', 'misses', 'followup', 'lessons', 'prequiz', 'pretest'].includes(quiz.mastery))) { row.misses = [...new Set([...(row.misses || []), id])]; changed = true; }
   if (changed) masterySave(m);
 }
 // After the quiz: review its misses and weak categories with flashcards (kind 'flashcards') or guided Practice Exam
@@ -1495,8 +1495,7 @@ function masteryWarmupCards(subj, n = MASTERY_WARMUP_N, day = localDay()) {
 // the most-tested question types (freq), every CARS skill in, a different card each day, and a card on a passage
 // already picked wins, so there is less to read. Same-passage cards sit together.
 const MASTERY_CARS_WARMUP_N = 15;
-function masteryCarsWarmupCards(day = localDay()) {
-  const deck = masteryDeck('cars', 'flashcards');
+function masteryCarsWarmupCards(day = localDay(), deck = masteryDeck('cars', 'flashcards')) {
   if (!deck || !deck.length) return [];
   const turn = Math.floor(Date.parse(day) / 86400000) || 0, fq = q => Number(q.freq) || 1, byM = new Map();
   deck.forEach(q => { const k = q.method || q.id; if (!byM.has(k)) byM.set(k, []); byM.get(k).push(q); });
@@ -1618,6 +1617,66 @@ function startExtraReview(set) {
   const list = masteryExtraCards(set);
   if (!list.length) { masteryNotice('No cards for this review yet.'); return; }
   beginQuiz(list, 'Extra review: ' + EXTRA_SETS[set].title, { adaptive: false });
+}
+// Before an AAMC test (the user, 2026-12-20): pick the AAMC test about to be taken; the set has no card modeled on that
+// test, so its score stays honest. The section's own misses come first (up to 25: extra review not learned yet, quiz
+// questions, then flashcards), then the most-tested topics up to 75, each topic by how many questions the 6 AAMC tests
+// ask on it (yieldOf). CARS: up to 8 misses, then one card for each of its 15 most-tested question types.
+const PRETEST_EXAMS = { pe1: 'Exam 1', pe3: 'Exam 3', pe4: 'Exam 4', pe5: 'Exam 5', pe6: 'Exam 6', st: 'Sample Test' };
+const MASTERY_PRETEST_N = 75, MASTERY_PRETEST_MISSES = 25;
+// Is this card modeled on a question or passage of that test? (The Sample Test is st- or sample- in the source tags.)
+function masteryFromExam(q, exam) {
+  const re = exam === 'st' ? /^(?:st|sample)-/ : new RegExp('^' + exam + '-');
+  return [...(q.twinOf || []), ...(q.from || []), q.twin, q.pid, q.src].some(x => re.test(String(x || '')));
+}
+function masteryPretestCards(subj, exam, day = localDay(), m = masteryLoad()) {
+  const deck = PRETEST_EXAMS[exam] ? (masteryDeck(subj, 'flashcards') || []).filter(q => !masteryFromExam(q, exam)) : [];
+  if (!deck.length) return [];
+  const cars = subj === 'cars', turn = Math.floor(Date.parse(day) / 86400000) || 0, mem = loadMem();
+  // Misses as they stood this morning, so a card fixed today keeps its place and the set can end.
+  const before = o => Object.fromEntries(Object.entries(o || {}).filter(([, d]) => d < day));
+  const m0 = { ...m, fixed: before(m.fixed), days: Object.fromEntries(Object.entries(m.days || {}).filter(([d]) => d < day)) };
+  const shaky = q => { const r = mem[q.id], R = retrievability(r); return R == null || R < TARGET_RETENTION || localDay(new Date(r.last)) === day; };
+  const misses = [], twins = new Set();
+  [...masteryExtraSets(subj).flatMap(([k]) => masteryExtraCards(k)).filter(shaky), ...masteryQuizMissCards(m0, { subj }), ...masteryGapCards(subj, m0)].forEach(q => {
+    if (misses.length >= (cars ? 8 : MASTERY_PRETEST_MISSES) || masteryFromExam(q, exam) || (q.twinOf || []).some(x => twins.has(x))) return;
+    if (q.quizQ && q.twin) twins.add(q.twin);
+    misses.push(q);
+  });
+  const got = new Set(misses.map(q => q.id)), left = deck.filter(q => !got.has(q.id) && !(q.twinOf || []).some(x => twins.has(x)));
+  if (cars) return [...misses, ...masteryCarsWarmupCards(day, left)];
+  // One card per method, a different one each day, grouped by tested topic.
+  const byM = new Map(), byT = new Map(), taken = {}, out = [];
+  left.forEach(q => { const k = (q.s || '') + '|' + (q.method || q.id); if (!byM.has(k)) byM.set(k, []); byM.get(k).push(q); });
+  [...byM.values()].forEach(cs => {
+    const q = cs[turn % cs.length], y = yieldOf(q), t = (y && y.topic) || q.s;
+    if (!byT.has(t)) byT.set(t, { t, n: y ? y.n : 1, low: !y || y.level === 'low', cs: [] });
+    byT.get(t).cs.push(q);
+  });
+  const ts = [...byT.values()].sort((a, b) => b.n - a.n), fq = q => Number(q.freq) || 1;
+  ts.forEach(x => { const k = turn % x.cs.length; x.cs = [...x.cs.slice(k), ...x.cs.slice(0, k)].sort((a, b) => fq(b) - fq(a)); });
+  misses.forEach(q => { const y = yieldOf(q), t = (y && y.topic) || q.s; taken[t] = (taken[t] || 0) + 1; });
+  const add = (x, q) => { x.cs.splice(x.cs.indexOf(q), 1); taken[x.t] = (taken[x.t] || 0) + 1; out.push(q); };
+  // Every content category once, from its most-tested topic; then each card goes to the topic furthest below its share.
+  const cats = new Set(misses.map(masteryCategory));
+  ts.forEach(x => x.cs.slice().forEach(q => { const c = masteryCategory(q); if (!cats.has(c)) { cats.add(c); add(x, q); } }));
+  while (misses.length + out.length < MASTERY_PRETEST_N) {
+    const open = ts.filter(x => x.cs.length), pool = open.some(x => !x.low) ? open.filter(x => !x.low) : open;
+    if (!pool.length) break;
+    const x = pool.reduce((a, b) => (b.n / ((taken[b.t] || 0) + 1) > a.n / ((taken[a.t] || 0) + 1) ? b : a));
+    add(x, x.cs[0]);
+  }
+  // In content-category order, a passage's cards together.
+  return [...misses, ...out.sort((a, b) => masteryCategory(a).localeCompare(masteryCategory(b)) || String(a.pid || '').localeCompare(String(b.pid || '')))];
+}
+// Cards answered today, here or in another set, are left out, so stopping part way is fine; all answered: the whole set.
+function startPretest(exam) {
+  if (!masteryBanksThen(() => startPretest(exam))) return;
+  const all = masteryPretestCards(masteryPlanNow().subj, exam), mem = loadMem(), day = localDay();
+  const left = all.filter(q => { const r = mem[q.baseId || q.id]; return !(r && r.seen && localDay(new Date(r.last)) === day); });
+  if (!all.length) { masteryNotice('No cards for this test yet.'); return; }
+  beginQuiz(left.length ? left : all, 'Before ' + PRETEST_EXAMS[exam], { adaptive: false, teachNew: true, fixMode: true, mastery: 'pretest' });
+  quiz.masteryDay = day; quiz.masteryCounted = new Set();
 }
 function masteryPreQuizLeft(subj, m = masteryLoad()) {
   const done = new Set(((m.days || {})[localDay()] || {}).preDone || []);
