@@ -1383,20 +1383,21 @@ const CP_DIAG = {
    "id": "cp_diag2_sa1"
   },
   {
-   "q": "Cellobiose reduces Ag⁺ in Tollens' test, but trehalose, two glucose units joined by an α,α-1,1-glycosidic bond, does not. Why is trehalose a nonreducing sugar?",
+   "q": "Addition of which compound to a solution of Ag₂O in NH₃(aq) will NOT result in the deposition of a shiny silver mirror on the walls of the reaction vessel?",
    "choices": [
-    "It has no free hemiacetal.",
-    "Its α geometry prevents ring opening.",
-    "Its ring oxygens cannot be oxidized.",
-    "Glucose is a ketose sugar."
+    "Methyl maltoside",
+    "Maltose",
+    "Cellobiose",
+    "Lactose"
    ],
+   "choiceFigs": ["ch-di-methyl", "ch-di-maltose", "ch-di-cellobiose", "ch-di-lactose"],
    "ans": 0,
    "cat": "5D",
-   "skill": "SIRS 1",
+   "skill": "SIRS 2",
    "diff": "M",
    "subj": "organic_chem",
    "twin": "sample-cp:16",
-   "exp": "1. Note the observation to explain: trehalose fails Tollens' test, while cellobiose passes.\n2. Check trehalose's anomeric carbons: the glycosidic bond joins glucose C1 to glucose C1, so both anomeric carbons are used → **no free hemiacetal** → no ring can open to an aldehyde.\n3. The ring oxygens are not what Tollens' reagent oxidizes, and cellobiose's own glycosidic bond does not stop it from reacting; the problem is the anomeric carbons, not ring oxygens, and α geometry does not stop a free hemiacetal from opening.\n4. Glucose is an aldose (its open chain has an aldehyde), not a ketose.\n5. Answer: it has no free hemiacetal.\n\n**Rule to reuse:** a sugar is reducing if it has a free hemiacetal (anomeric carbon not in a glycosidic bond); trehalose links both anomeric carbons, so it is non-reducing.",
+   "exp": "1. The silver mirror forms when an aldehyde reduces Ag⁺. A sugar ring opens to an aldehyde only at a **free hemiacetal**: a carbon with the ring O and an –OH.\n2. Maltose, cellobiose and lactose each have an –OH on the anomeric carbon of the right ring, so each has a hemiacetal and will reduce Ag⁺.\n3. In methyl maltoside that carbon has –OCH₃ instead of –OH. It is an acetal, so the ring cannot open and no aldehyde forms.\n4. Answer: methyl maltoside.\n\n**Rule to reuse:** no –OH on either anomeric carbon → no free hemiacetal → no silver mirror.",
    "id": "cp_diag2_sa2"
   },
   {

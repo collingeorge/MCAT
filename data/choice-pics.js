@@ -188,6 +188,33 @@ const CHOICE_SVG = (() => {
   }
   Object.assign(out, { 'ch-nt-cmp': nucleotide('C'), 'ch-nt-dtmp': nucleotide('T', true), 'ch-nt-amp': nucleotide('A'), 'ch-nt-ump': nucleotide('U') });
 
+  // Whole sugars (Haworth), several to a molecule. `gal` turns the C4 –OH up; `oh` is the group on C1; `c4` leaves C4 open.
+  function hexose(m, cx, cy, o = {}) {
+    const at = (x, y, l = '', a = 'm') => m.at(cx + x, cy + y, l, a), r = [[0.7, -0.75, 'O'], [1.65, 0], [0.95, 0.75], [-0.95, 0.75], [-1.65, 0], [-0.75, -0.75]].map(a => at(...a));
+    m.ring(r); const sub = (i, x, y, l, a) => { const j = at(x, y, l, a); m.b(r[i], j); return j; };
+    if (o.oh) sub(1, 1.65, 0.95, o.oh, 's');
+    sub(2, 0.95, 1.75, 'OH', 's'); sub(3, -0.95, -0.1, 'OH', 's');
+    if (!o.c4) sub(4, -1.65, o.gal ? -0.95 : 0.95, 'HO', 'e');
+    return { c1: r[1], c4: r[4], c5: r[5], c6: o.c6 === 0 ? null : sub(5, -0.75, -1.7, o.c6 ? '' : 'CH₂OH', o.c6 ? 'm' : 's') };
+  }
+  // Two sugars joined C1 to C4 (O level: β; O below: α).
+  function disaccharide(name, y, a, end = 'OH') {
+    const m = mol(), p = hexose(m, 0, 0, a), q = hexose(m, 4.5, 0, { c4: true, oh: end }), o = m.at(2.25, y, 'O'); m.b(p.c1, o).b(o, q.c4); m.at(2.25, 2.75, name); return m.svg(26);
+  }
+  Object.assign(out, { 'ch-di-cellobiose': disaccharide('Cellobiose', 0, {}), 'ch-di-lactose': disaccharide('Lactose', 0, { gal: true }), 'ch-di-maltose': disaccharide('Maltose', 0.9, {}), 'ch-di-methyl': disaccharide('Methyl maltoside', 0.9, {}, 'OCH₃') });
+  { // Isomaltose (C1 to C6) and sucrose (C1 of glucose to C2 of fructose: both anomeric carbons)
+    const m = mol(), p = hexose(m, 0, 0), q = hexose(m, 4.3, 2.1, { c6: true, oh: 'OH' }), o = m.at(2.4, 0.6, 'O'); m.b(p.c1, o).b(o, q.c6); m.at(-0.4, 3.2, 'Isomaltose'); out['ch-di-isomaltose'] = m.svg(26);
+    const n = mol(), g = hexose(n, 0, 0), [f0, f2, f3, f4, f5] = [[4, -0.7, 'O'], [2.95, 0], [3.38, 0.85], [4.62, 0.85], [5.05, 0]].map(a => n.at(...a)); n.ring([f0, f2, f3, f4, f5]);
+    const b = n.at(2.3, 0.9, 'O'); n.b(g.c1, b).b(b, f2); n.sub(f2, 2.95, -1.5, 'CH₂OH'); n.sub(f3, 3.38, 1.8, 'OH'); n.sub(f4, 4.62, 0.08, 'HO', 1, 'e'); n.sub(f5, 5.05, 1, 'CH₂OH'); n.at(2.25, 2.75, 'Sucrose'); out['ch-di-sucrose'] = n.svg(26);
+  }
+  { // Two glucose units, a CN and a three-carbon piece, joined four ways
+    const two = end => { const m = mol(), p = hexose(m, 0, 0), q = hexose(m, 4, 2.3, { c6: true }), o = m.at(2.45, 0.1, 'O'); m.b(p.c1, o).b(o, q.c6); const o2 = m.sub(q.c1, 6.2, 1.5, 'O'), c = m.sub(o2, 6.9, 0.9); m.sub(c, 6.9, -0.1, 'CH₃'); end(m, c, q); return m.svg(22); };
+    out['ch-cg-linustatin'] = two((m, c) => { m.sub(c, 7.9, 0.9, 'C≡N'); m.sub(c, 7.4, 1.8, 'CH₃'); });
+    out['ch-cg-isopropyl'] = two((m, c, q) => { m.sub(c, 7.9, 0.9, 'CH₃'); m.sub(q.c1, 6.35, 3.05, 'C≡N'); });
+    const m = mol(), p = hexose(m, 0, 0), q = hexose(m, 4.3, 3.2, { c6: 0, oh: 'OH' }), c = m.at(3.1, 1.4), o = m.at(2.4, 0.6, 'O'); m.sub(p.c1, 1.75, -1, 'C≡N'); m.b(p.c1, o).b(o, c).b(c, q.c5); m.sub(c, 3.3, 0.3, 'CH₃'); m.sub(c, 4.15, 1.3, 'CH₃'); out['ch-cg-one'] = m.svg(22);
+    const n = mol(), a = hexose(n, 0, 0), b = hexose(n, 6.2, 0, { c4: true, oh: 'OH' }), k = n.at(3.1, 0.6), h = n.at(3.1, 1.7); n.b(a.c1, k).b(k, b.c4).b(k, h); n.sub(k, 3.1, -0.5, 'CH₃', 1, 'm'); n.sub(h, 2.3, 2.5, 'HO', 1, 'e'); n.sub(h, 3.9, 2.5, 'C≡N'); out['ch-cg-carbon'] = n.svg(22);
+  }
+
   // ── Graphs ──
   const BLUE = '#1d4ed8', AX = '#334155';
   const axes = (x, y, w, h, xl, yl) => line(x, y, x, y + h, AX) + line(x, y + h, x + w, y + h, AX) + text(x + w / 2, y + h + 22, xl) + text(0, 0, yl, 'middle', '#000', ` transform='translate(${x - 9} ${y + h / 2}) rotate(-90)'`);
@@ -195,7 +222,10 @@ const CHOICE_SVG = (() => {
   const plot = (f, N, x, y, w, h, c) => curve([...Array(N + 1)].map((_, k) => [x + w * k / N, y + h - h * f(k / N)]), c);
   // Speed after braking
   const speed = f => wrap(0, 0, 220, 160, axes(32, 12, 178, 118, 'Time', 'Speed') + plot(f, 40, 32, 26, 178, 104, BLUE));
-  Object.assign(out, { 'ch-v-line': speed(t => 1 - t), 'ch-v-steepen': speed(t => Math.sqrt(1 - t * t)), 'ch-v-flat': speed(() => 1), 'ch-v-decay': speed(t => Math.exp(-3.6 * t)) });
+  Object.assign(out, { 'ch-v-line': speed(t => 1 - t), 'ch-v-steepen': speed(t => Math.sqrt(1 - t * t)), 'ch-v-flat': speed(() => 1), 'ch-v-rise': speed(t => 0.15 + 0.85 * t), 'ch-v-decay': speed(t => Math.exp(-3.6 * t)) });
+  // Resistance versus temperature
+  const rt = f => wrap(0, 0, 220, 160, axes(32, 12, 178, 118, 'T', 'R') + curve([...Array(31)].map((_, k) => [56 + 138 * k / 30, 126 - 104 * f(k / 30)]), BLUE));
+  Object.assign(out, { 'ch-rt-line': rt(t => 0.3 + 0.6 * t), 'ch-rt-flat': rt(() => 0.6), 'ch-rt-curve': rt(t => 0.15 + 0.8 * t ** 2.4), 'ch-rt-fall': rt(t => 0.95 - 0.8 * t ** 2.4) });
   // Enzyme activity versus substrate concentration: [name, Vmax, KM, color]; names sit at the curve ends.
   function rates(sets, top) {
     let b = axes(32, 10, 128, 130, '[Substrate]', 'Activity');

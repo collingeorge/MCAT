@@ -114,7 +114,7 @@ for (const s of ['cp', 'bb', 'ps']) {
 // CARS traps and Prove each word (the user, 2026-12-19): a wrong CARS pick names its trap and a rule to write down;
 // the drill cuts each card to the answer and the closest wrong choice, whole passages.
 {
-  const t = JSON.parse(run(`JSON.stringify((() => { const q = masteryDeck('cars', 'flashcards').find(c => c.choices.includes('conditional disappointment.')); return carsTrapOf(q, 'conditional disappointment.'); })())`));
+  const t = JSON.parse(run(`JSON.stringify((() => { const q = masteryDeck('cars', 'flashcards').find(c => c.choices.includes('contingent disappointment.')); return carsTrapOf(q, 'contingent disappointment.'); })())`));
   assert.equal(t.name, 'Too weak'); assert.equal(t.note, 'No condition attached');
   assert(run(`(() => { const q = masteryDeck('cars', 'flashcards')[0], v = makeView(q), w = v.ans === 0 ? 1 : 0; return /Your pick’s trap/.test(carsTrapBox(v, w)) && carsTrapBox(v, v.ans) === ''; })()`), 'trap box on a CARS miss only');
   assert(run(`(() => { const l = masteryProveCards('2026-12-19'), ps = new Set(l.map(c => c.pid));
