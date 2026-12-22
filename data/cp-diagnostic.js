@@ -509,7 +509,7 @@ const CP_DIAG = {
      "id": "p_cpd2_5_q2"
     },
     {
-     "q": "As the time of incubation with trypsin increases, what should the gel lanes show?",
+     "q": "Which gel pattern best depicts the expected appearance as the time of incubation with trypsin increases?",
      "choices": [
       "Intact band fades; smaller bands grow",
       "Intact band fades; larger bands grow",
@@ -522,6 +522,7 @@ const CP_DIAG = {
      "diff": "M",
      "twin": "pe5-cp:19",
      "exp": "1. Each cut that trypsin makes splits the 41-kDa chain into fragments, each smaller than 41 kDa.\n2. SDS-PAGE sorts by mass alone: smaller runs farther. Heating in SDS denatures trypsin and stops cutting in that sample only.\n3. Later samples had more time with trypsin, so the intact 41-kDa band fades and the fragment bands grow.\n4. Cutting cannot make anything bigger than 41 kDa, and SDS gives every chain about the same charge per mass, so extra charge does not explain band movement. \"Larger bands grow\" and \"Bands migrate faster; extra charge\" are out.\n5. Heating freezes each sample at its own time point, so the lanes still differ, and \"No change; SDS stops trypsin\" is out. Answer: the intact band fades and smaller bands grow.\n\n**Rule to reuse:** SDS-PAGE separates by size only (smaller runs farther). Digestion over time → the full-size band fades and lower bands appear.",
+     "choiceFigs": ["ch-gel-small-fade", "ch-gel-large-fade", "ch-gel-no-change", "ch-gel-shift-down"],
      "id": "p_cpd2_5_q3"
     },
     {
@@ -1277,7 +1278,7 @@ const CP_DIAG = {
      "id": "p_cpd2_10_q1"
     },
     {
-     "q": "Writing HO-Lys as R–NH–OH, which product does the acetyltransferase form?",
+     "q": "Writing HO-Lys as R–NH–OH, what is the structure of the product formed by the acetyltransferase?",
      "choices": [
       "R–NH–C(=O)CH₃",
       "R–N(OH)–CH₃",
@@ -1291,6 +1292,7 @@ const CP_DIAG = {
      "subj": "organic_chem",
      "twin": "pe3-cp:30",
      "exp": "1. The reacting atom is named: nitrogen. R–NH–OH; N–H → N–C(=O)CH₃; → **R–N(OH)–C(=O)CH₃**.\n2. Acylating O instead puts the acetyl on oxygen: an O-acyl hydroxylamine, \"R–NH–O–C(=O)CH₃\".\n3. Losing the OH would give a plain amide, \"R–NH–C(=O)CH₃\", and adding CH₃ (not CH₃C=O) is methylation, not acetylation.\n4. Answer: R–N(OH)–C(=O)CH₃, the hydroxamic acid.\n\n**Rule to reuse:** acylation puts R–C(=O)– on the atom that reacts and keeps everything else; a hydroxamic acid is an N-acyl hydroxylamine, C(=O)–N–OH.",
+     "choiceFigs": ["ch-ac-amide", "ch-ac-methyl", "ch-ac-oacyl", "ch-ac-nacyl"],
      "id": "p_cpd2_10_q2"
     },
     {
