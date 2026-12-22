@@ -270,12 +270,15 @@ SUBJECT_LABEL[CPT_SECTION.id] = CPT_SECTION.label;
 const subjLabel = q => (q && /^xr-ps-/.test(q.id) ? 'P/S Extra review' : q && /^bbt-/.test(q.id) ? 'B/B Practice Test Flashcards' : q && /^pst-/.test(q.id) ? 'P/S Practice Test Flashcards' : q && /^cart-/.test(q.id) ? 'CARS Practice Test Flashcards' : SUBJECT_LABEL[q && q.subj]);
 function buildCpt() {
   if (CPTQ.length || typeof CP_TEST_CARDS === 'undefined') return;
+  const retired = typeof PS_RETIRED !== 'undefined' ? PS_RETIRED : {};
   // B/B Practice Test flashcards (data/bb-test-cards.js) share the pool: TODAY picks each section's cards by AAMC category.
   [...CP_TEST_CARDS, ...(typeof BB_TEST_CARDS !== 'undefined' ? BB_TEST_CARDS : []), ...(typeof BB_GAP_CARDS !== 'undefined' ? BB_GAP_CARDS : []), ...(typeof PS_GAP_CARDS !== 'undefined' ? PS_GAP_CARDS : []), ...(typeof PS_TEST_CARDS !== 'undefined' ? PS_TEST_CARDS : []), ...(typeof CARS_TEST_CARDS !== 'undefined' ? CARS_TEST_CARDS : [])].forEach(q => {
     Object.assign(q, { subj: CPT_SECTION.id, key: CPT_SECTION.id + '|' + q.s });
-    CPTQ.push(q);
     CPTQ_BY_ID.set(q.id, q);
+    if (!retired[q.id]) CPTQ.push(q);
   });
+  // A retired card is never studied; the kept card on the same idea covers it (its quiz twins and past misses).
+  Object.entries(retired).forEach(([id, k]) => { const c = CPTQ_BY_ID.get(k), r = CPTQ_BY_ID.get(id); if (c && r) (c.covers = c.covers || []).push(r); });
 }
 // ── Data banks loaded on demand ──
 // Pages load only what every screen needs. The large banks below load the first time a screen uses them (and are
@@ -283,9 +286,9 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.89-exam-terms-2026-12-21';
+const ASSET_V = '?v=mcat-v3.90-ps-399-2026-12-21';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js', 'data/extra-review.js'] };
-const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1330 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
+const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1199 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
 const bankDone = Object.create(null), bankLoading = Object.create(null);
 function bankReady(name) {
@@ -2744,7 +2747,7 @@ function twinCardOf(src) {
     twinIndex = new Map(); twinIndex.fl = bankReady('fl'); twinIndex.cpt = bankReady('cpt');
     for (const q of [...AQB, ...(twinIndex.fl ? FLQ : [])]) if (q.src && !twinIndex.has(q.src)) twinIndex.set(q.src, q);
     // B/B test questions twin a B/B Practice Test flashcard: its twinOf ('pe1-bb:113') is the key.
-    if (twinIndex.cpt) for (const q of CPTQ) if (/^(bbt|pst|cart)-/.test(q.id)) for (const t of q.twinOf || []) if (!twinIndex.has(t)) twinIndex.set(t, q);
+    if (twinIndex.cpt) for (const q of CPTQ) if (/^(bbt|pst|cart)-/.test(q.id)) for (const t of [q, ...(q.covers || [])].flatMap(c => c.twinOf || [])) if (!twinIndex.has(t)) twinIndex.set(t, q);
   }
   return twinIndex.get(src) || null;
 }

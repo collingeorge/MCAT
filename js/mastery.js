@@ -397,7 +397,7 @@ function masteryGroupPassages(list) {
 function masteryIsFront(q, front) {
   if (!q || !front || !front.size) return false;
   if (q.src && front.has(q.src)) return true;
-  return q.subj === 'cp_test' && [...(Array.isArray(q.from) ? q.from : []), ...(Array.isArray(q.twinOf) ? q.twinOf : [])].some(s => front.has(String(s).split('#')[0]));
+  return q.subj === 'cp_test' && [...(Array.isArray(q.from) ? q.from : []), ...(Array.isArray(q.twinOf) ? q.twinOf : []), ...(q.covers || []).flatMap(c => c.twinOf || [])].some(s => front.has(String(s).split('#')[0]));
 }
 // The picking order within a category (pure; the app passes its saved data): 0 missed cards (o.missed, a Set of
 // ids: today's and the latest test's misses) and cards due for review (o.due(q): memory below the target
@@ -893,7 +893,9 @@ function masteryWeekMissCards(m = masteryLoad(), now = Date.now(), subj) {
   (m.tests || []).forEach(t => { if (t.day >= from && Array.isArray(t.twinMisses)) t.twinMisses.forEach(x => { if (typeof x === 'string') later(twins, x, t.day); }); });
   // The day a card was last missed: its own miss, or a missed test question it twins. A card fixed in a review on or
   // after that day is left out (the user, 2026-12-06).
-  const missDay = q => (q.twinOf || []).reduce((d, x) => (twins.get(x) > d ? twins.get(x) : d), last.get(q.id) || '');
+  // A kept card also answers for the retired cards it covers (PS_RETIRED), unless that miss was fixed already.
+  const ownDay = q => (q.twinOf || []).reduce((d, x) => (twins.get(x) > d ? twins.get(x) : d), last.get(q.id) || '');
+  const missDay = q => (q.covers || []).reduce((d, c) => { const x = ownDay(c); return x > d && !(fixed[c.id] && fixed[c.id] >= x) ? x : d; }, ownDay(q));
   return CPTQ.filter(q => { if (cats && !cats.has(masteryCategory(q))) return false; const d = missDay(q); return d && !(fixed[q.id] && fixed[q.id] >= d); }).sort((a, b) => a.id.localeCompare(b.id));
 }
 function startWeekMisses() {
@@ -931,8 +933,9 @@ function masteryGapCards(subj, m = masteryLoad()) {
   CPTQ.forEach(q => {
     const c = masteryCategory(q);
     if (!cats.has(c)) return;
-    let d = last[q.id] || '', n = count[q.id] || 0;
-    (q.twinOf || []).forEach(x => { const k = 'twin:' + x; if (count[k]) { n += count[k]; if (last[k] > d) d = last[k]; } });
+    const own = c => { let d = last[c.id] || '', n = count[c.id] || 0; (c.twinOf || []).forEach(x => { const k = 'twin:' + x; if (count[k]) { n += count[k]; if (last[k] > d) d = last[k]; } }); return [d, n]; };
+    let [d, n] = own(q);
+    (q.covers || []).forEach(c => { const [e, k] = own(c); if (e && !(fixed[c.id] && fixed[c.id] >= e)) { n += k; if (e > d) d = e; } });
     if (d && !(fixed[q.id] && fixed[q.id] >= d)) list.push({ q, c, n });
   });
   const per = {};
@@ -1608,7 +1611,7 @@ function startProveDrill() {
 // 'ps-pe2' and 'ps-outline' (2026-12-21) are PS_GAP_CARDS: the topics missed on Practice Exam 2, then the next 20 not
 // studied yet of the other topics on AAMC's outline (all studied: the 20 seen longest ago).
 const EXTRA_SETS = {
-  'ps-pe2': { subj: 'ps', title: 'Practice Exam 2 misses', line: 'Test-level questions on every topic you missed.', n: 30 },
+  'ps-pe2': { subj: 'ps', title: 'Practice Exam 2 misses', line: 'Test-level questions on every topic you missed.', n: 25 },
   'ps-outline': { subj: 'ps', title: 'Topics we had missed', line: 'The next cards from AAMC’s full topic list.', n: 20 },
   'ps-pe4': { subj: 'ps', title: 'Practice Exam 4 misses', line: 'Full passages, test-level questions on the topics you missed.', n: 20 }
 };
@@ -1617,8 +1620,8 @@ const masteryExtraSets = subj => Object.entries(EXTRA_SETS).filter(([, x]) => x.
 const masteryExtraBtns = subj => masteryExtraSets(subj).map(([k, x]) => '<div class="today-focus"><button class="new-quiz-btn today-start" data-click="startExtraReview(\'' + k + '\')">🔁 Extra review: ' + esc(x.title) + ' (' + x.n + ')</button><p class="muted-note">' + esc(x.line) + '</p></div>').join('');
 function masteryExtraCards(set) {
   if (set === 'ps-pe2' || set === 'ps-outline') {
-    const gap = bankReady('cpt') && typeof CPTQ !== 'undefined' ? CPTQ.filter(q => /^pst-gap-/.test(q.id)) : [];
-    if (set === 'ps-pe2') return gap.filter(q => q.pe2 && !q.pe2Right);
+    const all = bankReady('cpt') && typeof CPTQ !== 'undefined' ? CPTQ.filter(q => /^pst-/.test(q.id)) : [], gap = all.filter(q => /^pst-gap-/.test(q.id));
+    if (set === 'ps-pe2') return all.filter(q => [q, ...(q.covers || [])].some(c => c.pe2 && !c.pe2Right));
     const mem = loadMem(), rest = gap.filter(q => !q.pe2), fresh = rest.filter(q => !(mem[q.id] && mem[q.id].seen));
     return (fresh.length ? fresh : rest.slice().sort((a, b) => (mem[a.id].last || 0) - (mem[b.id].last || 0))).slice(0, 20);
   }
@@ -1635,7 +1638,7 @@ function startExtraReview(set) {
 // every P/S card, in two fixed sets. Each set holds cards from all 7 AAMC tests (Practice Exams 1 to 6 and the Sample
 // Test) and from the rest of AAMC's topic list, and the two together cover every question of every test. A card is ready
 // once its latest first answer, in any review, is right and not a guess (m.ready); a miss puts it back.
-const MASTERY_READY = { subjs: ['ps'], perSession: 30, minPerCard: 1.5, sizes: [294, 296] };
+const MASTERY_READY = { subjs: ['ps'], perSession: 30, minPerCard: 1.5, sizes: [199, 200] };
 const masteryReadySrc = q => { const s = String(q.id).split('-')[1]; return s !== 'gap' ? s : q.pe2 ? 'pe2' : 'topics'; };
 let masteryReadyMemo = null;
 function masteryReadySets(subj) {
