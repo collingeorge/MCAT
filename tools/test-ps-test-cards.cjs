@@ -62,6 +62,7 @@ function figOk(f, w) {
 const LABEL = /^(Table|Figure|Scheme) \d+/;
 const sctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(root + '/data/structures.js', 'utf8').replace(/^const /mg, 'var '), sctx);
+vm.runInContext(fs.readFileSync(root + '/data/choice-pics.js', 'utf8').replace(/^const /mg, 'var ') + ';Object.assign(STRUCT_SVG, CHOICE_SVG);', sctx);
 for (const c of CARDS) for (const n of [...[].concat(c.fig == null ? [] : c.fig), ...(c.choiceFigs || [])]) assert(sctx.STRUCT_SVG && sctx.STRUCT_SVG[n], c.id + ': molecule drawing exists: ' + n);
 for (const c of CARDS) assert(c.choiceFigs == null || (Array.isArray(c.choiceFigs) && c.choiceFigs.length === 4), c.id + ': one drawing per choice');
 const byPid = new Map();
@@ -205,5 +206,25 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
   for (const id of ['pst-pe4-206a', 'p_psq6_2_q3']) assert(/^The passage reports a finding/.test(texts.find(t => t[0] === id)[1].find(s => s && /same-sex marriage\b/.test(s) && /finding/.test(s))), id + ': points to the passage');
   const all = texts.flatMap(t => t[1]).filter(Boolean).join(' ');
   for (const term of ['negative outcome', 'positive outcome', 'affective', 'aversive', 'neuroimaging', 'hypothetical', 'dispositional']) assert(all.includes(term), 'exam term used: ' + term);
+}
+// Picture answers (the user, 2026-12-21): "training for something textually is different than visually". These AAMC
+// questions have pictures as their answer choices (all 7 tests, by question number only), so every flashcard and quiz
+// question that mirrors one shows pictures too: a drawing in each choice, or one figure with Graphs I–IV.
+{
+  const PICTURE = { 'pe1-cp': [7, 38, 49], 'pe3-cp': [3, 4, 25, 30, 35, 38], 'pe4-cp': [31], 'pe5-cp': [6, 19], 'pe6-cp': [3, 14], 'sample-cp': [5, 39], 'pe3-bb': [120, 136, 154, 156], 'pe4-bb': [115, 119, 135, 150, 158], 'pe5-bb': [156], 'pe6-bb': [117, 120, 131, 170], 'pe1-ps': [184, 190], 'pe3-ps': [202], 'pe4-ps': [172], 'pe5-ps': [209], 'pe6-ps': [219] };
+  const PE2 = [173, 181, 206];
+  const keys = new Set(Object.entries(PICTURE).flatMap(([e, ns]) => ns.map(n => e + ':' + n)));
+  const c4 = vm.createContext({});
+  vm.runInContext(['cp-test-cards', 'bb-test-cards', 'cp-diagnostic', 'cp-pool', 'bb-diagnostic', 'bb-pool', 'ps-diagnostic', 'ps-pool'].map(f => fs.readFileSync(root + '/data/' + f + '.js', 'utf8').replace(/^const /mg, 'var ')).join('\n'), c4);
+  const quiz = [c4.CP_DIAG, ...c4.CP_POOL, c4.BB_DIAG, ...c4.BB_POOL, c4.PS_DIAG, ...c4.PS_POOL].flatMap(s => [...s.passages.flatMap(p => p.questions), ...s.standalones]);
+  const cards = [...c4.CP_TEST_CARDS, ...c4.BB_TEST_CARDS, ...CARDS], seen = new Set();
+  const shown = q => Array.isArray(q.choiceFigs) || !!q.chart;
+  for (const c of cards) if (keys.has(c.twinOf[0])) { seen.add(c.twinOf[0]); assert(shown(c), c.id + ': picture answers, as on the test'); }
+  assert([...keys].filter(k => !seen.has(k)).length === 0, 'every picture question has its flashcard: ' + [...keys].filter(k => !seen.has(k)));
+  for (const q of quiz) if (keys.has(q.twin)) assert(shown(q), q.id + ': picture answers, as on the test');
+  for (const n of PE2) assert(GAP.some(c => c.pe2 === n && Array.isArray(c.choiceFigs)), 'Practice Exam 2 Q' + n + ': picture answers');
+  // Four different drawings each, all of them drawn.
+  for (const q of [...cards, ...GAP, ...quiz]) if (q.choiceFigs) { assert(q.choiceFigs.length === 4 && q.choiceFigs.every(n => sctx.STRUCT_SVG[n]), q.id + ': four drawings'); assert.equal(new Set(q.choiceFigs.map(n => sctx.STRUCT_SVG[n])).size, 4, q.id + ': four different drawings'); }
+  for (const [n, svg] of Object.entries(sctx.CHOICE_SVG)) assert(/^<svg[\s\S]*<\/svg>$/.test(svg) && !/NaN|undefined/.test(svg), n + ': draws');
 }
 console.log('P/S Practice Test flashcards: ' + CARDS.length + ' cards, ' + GAP.length + ' gap cards, ' + new Set(CARDS.map(c => c.method)).size + ' methods');

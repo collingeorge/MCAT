@@ -793,6 +793,7 @@ const CP_POOL = [
             "diff": "M",
             "twin": "sample-cp:5",
             "exp": "1. Figure 2 shows the resting inside of the axon at −80 mV, negative relative to the extracellular fluid.\n2. Field lines start on positive charge and end on negative charge, running straight across the thin membrane (Figure 1 treats it as a capacitor).\n3. So they point from the fluid into the axon.\n**Rule to reuse:** field lines cross a membrane from the positive side to the negative side; at rest that is outside → inside.",
+            "choiceFigs": ["ch-field-out", "ch-field-in", "ch-field-parallel", "ch-field-curved"],
             "id": "p_cpq2_1_q1"
           },
           {
@@ -1052,6 +1053,7 @@ const CP_POOL = [
             "diff": "M",
             "twin": "pe6-cp:3",
             "exp": "1. Compound B, 1,2-bis(4-methylphenyl)ethanol, has one aryl on the carbinol carbon and one on the CH₂.\n2. The Lewis acid MgBr₂ opens Compound C toward the benzylic cation; a 1,2-hydride shift turns it into the aldehyde 4-CH₃C₆H₄–CH₂–CHO.\n3. The aryl Grignard then adds to that aldehyde's C=O, giving Compound B.\n**Rule to reuse:** an epoxide can rearrange to a carbonyl through its more stable cation; a Grignard then adds to that carbonyl.",
+            "choiceFigs": ["ch-ar-me-ketone", "ch-ar-me-diol", "ch-ar-me-vinyl", "ch-ar-me-aldehyde"],
             "id": "p_cpq2_3_q3"
           },
           {
@@ -1928,7 +1930,7 @@ const CP_POOL = [
             "id": "p_cpq3_4_q2"
           },
           {
-            "q": "Which of the following compounds is most likely the intermediate product formed in Step 5 if three equivalents of base are used?",
+            "q": "Which of the following compounds is most likely the intermediate product formed in Step 5 if three equivalents of base are used? (R is the rest of the molecule.)",
             "choices": [
               "The lactone with the ethyl ester hydrolyzed to a carboxylate",
               "A hydroxy carboxylate with the ethyl ester intact",
@@ -1941,6 +1943,7 @@ const CP_POOL = [
             "diff": "M",
             "twin": "pe4-cp:31",
             "exp": "1. The intermediate has two ester-type groups: the lactone and the ethyl ester.\n2. Excess base (3 equiv ≥ 2) → every ester-type group is hydrolyzed: lactone → –COO⁻ + –OH; ethyl ester → –COO⁻ + EtOH.\n3. With enough base neither group survives, so partial or no hydrolysis is wrong.\n4. Answer: a hydroxy dicarboxylate, with the lactone and the ethyl ester both hydrolyzed.\n\n**Rule to reuse:** count ester-type groups against equivalents of base; with excess base all are hydrolyzed.",
+            "choiceFigs": ["ch-lac-ph-ring-acid", "ch-lac-ph-open-ester", "ch-lac-ph-start", "ch-lac-ph-open-acid"],
             "id": "p_cpq3_4_q3"
           },
           {
@@ -2273,6 +2276,7 @@ const CP_POOL = [
             "diff": "X",
             "twin": "pe1-cp:7",
             "exp": "1. 3-Methyl-2-pentanol loses water to give a secondary cation on C2, the carbon that held the –OH.\n2. Direct products keep Cl or the C=C at C2: 2-chloro-3-methylpentane, 3-methyl-2-pentene (H lost from C3) and 3-methyl-1-pentene (H lost from C1).\n3. A hydride shift from C3 gives a more stable tertiary cation on C3; only that cation puts Cl on C3.\n4. Answer: 3-chloro-3-methylpentane.\n\n**Rule to reuse:** a product with the new group on a carbon that never held the –OH needs a shifted carbocation.",
+            "choiceFigs": ["ch-pentane-cl-same", "ch-pentane-cl-next", "ch-pentane-2-ene", "ch-pentane-1-ene"],
             "id": "p_cpq4_1_q2"
           },
           {
@@ -3149,6 +3153,7 @@ const CP_POOL = [
             "diff": "D",
             "twin": "pe1-cp:38",
             "exp": "1. The passage says starch glucose units carry phosphate monoesters at C3 and C6.\n2. Of the choices, only the C6 phosphate matches.\n3. C1 is the anomeric carbon used in the chain link; C2 and C4 are not named.\n**Rule to reuse:** use the carbon numbers the passage states, counting from the anomeric C1.",
+            "choiceFigs": ["ch-glc-p1", "ch-glc-p2", "ch-glc-p4", "ch-glc-p6"],
             "id": "p_cpq5_4_q1"
           },
           {
@@ -3245,6 +3250,7 @@ const CP_POOL = [
             "diff": "E",
             "twin": "pe3-cp:35",
             "exp": "1. SBP oxidizes phenols at the ring substituent, making free radicals.\n2. Removing H• from the O–H leaves a phenoxyl radical, •O–C₆H₄–SO₃⁻.\n3. The ring and the sulfonate are not oxidized, and losing only H⁺ gives a phenolate, which is not an oxidation.\n**Rule to reuse:** peroxidase oxidation of a phenol removes H• from the O–H, giving Ar–O•.",
+            "choiceFigs": ["ch-so3-phenoxyl", "ch-so3-ring", "ch-so3-phenolate", "ch-so3-acid"],
             "id": "p_cpq5_5_q1"
           },
           {
@@ -3294,6 +3300,7 @@ const CP_POOL = [
             "diff": "M",
             "twin": "pe3-cp:38",
             "exp": "1. The passage says SBP contains an iron(III) heme cofactor.\n2. Heme is iron held in a porphyrin: four pyrroles joined by =CH– bridges.\n3. A flavin belongs to FAD, nicotinamide to NAD, pyridoxal to vitamin B₆.\n**Rule to reuse:** heme = Fe + porphyrin (four pyrroles).",
+            "choiceFigs": ["ch-porphyrin", "ch-flavin", "ch-nicotinamide", "ch-pyridoxal"],
             "id": "p_cpq5_5_q4"
           },
           {
@@ -3752,6 +3759,7 @@ const CP_POOL = [
             "diff": "M",
             "twin": "sample-cp:39",
             "exp": "1. The C4 hydroxyl oxygen can attack the carboxyl carbon of the same molecule (intramolecular esterification).\n2. The ring holds C1–C4 and the ring oxygen: five atoms, a γ-lactone (γ-decalactone).\n3. No oxidation (keto acid), no aldehyde (hemiacetal) and no C5–OH (six-membered lactone) is involved.\n**Rule to reuse:** a 4-hydroxy acid ⇌ its five-membered (γ) lactone; a 5-hydroxy acid ⇌ its six-membered (δ) lactone.",
+            "choiceFigs": ["ch-lactone5", "ch-lactone6", "ch-keto-acid", "ch-hemiacetal"],
             "id": "p_cpq6_4_q2"
           },
           {
@@ -3988,6 +3996,7 @@ const CP_POOL = [
         "subj": "biochemistry",
         "twin": "pe3-cp:25",
         "exp": "1. A steroid hormone receptor binds molecules with the steroid core: four fused rings, 6-6-6-5.\n2. Estradiol has that core.\n3. Retinoic acid has one ring and a chain, serotonin is an indole amine, and linoleic acid is an open-chain fatty acid.\n**Rule to reuse:** look for the four fused 6-6-6-5 rings to find a steroid.",
+        "choiceFigs": ["ch-retinoic-acid", "ch-serotonin", "ch-linoleic-acid", "ch-estradiol"],
         "id": "cp_q6_sa5"
       },
       {

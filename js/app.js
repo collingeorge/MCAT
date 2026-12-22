@@ -286,7 +286,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.90-ps-399-2026-12-21';
+const ASSET_V = '?v=mcat-v3.91-picture-answers-2026-12-21';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js', 'data/extra-review.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1199 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -1595,13 +1595,15 @@ let structsFailed = false;
 function ensureStructs() {
   if (typeof STRUCT_SVG !== 'undefined') return Promise.resolve();
   if (structsLoading) return structsLoading;
-  structsLoading = new Promise((resolve, reject) => {
+  // Our own answer pictures (data/choice-pics.js, CHOICE_SVG) load first, so every drawing is ready together.
+  const pics = typeof CHOICE_SVG !== 'undefined' ? Promise.resolve() : loadScript('data/choice-pics.js');
+  structsLoading = pics.catch(() => {}).then(() => new Promise((resolve, reject) => {
     const el = document.createElement('script');
     el.src = 'data/structures.js' + ASSET_V;
     el.addEventListener('load', () => { structsFailed = false; resolve(); });
     el.addEventListener('error', () => { structsLoading = null; structsFailed = true; el.remove?.(); rerenderStructs(); reject(new Error('structures failed to load')); });
     document.head.appendChild(el);
-  });
+  }));
   return structsLoading;
 }
 // Redraws the current question or passage once the drawings are available (or have failed).
@@ -1622,7 +1624,7 @@ function loadStructsFor(items) {
 const structUrls = new Map();
 function structUrl(name) {
   if (name == null || typeof STRUCT_SVG === 'undefined') return null;
-  if (!structUrls.has(name)) { const svg = STRUCT_SVG[name]; structUrls.set(name, svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : null); }
+  if (!structUrls.has(name)) { const svg = STRUCT_SVG[name] || (typeof CHOICE_SVG !== 'undefined' && CHOICE_SVG[name]); structUrls.set(name, svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : null); }
   return structUrls.get(name);
 }
 function structImg(name, alt) {
@@ -1873,7 +1875,7 @@ function flipBox(q) {
   return f ? `<div class="how-hint flip-box" role="note"><b>↔ Flip it:</b> ${fmt(f)}</div>` : '';
 }
 // Structure choices show only the drawing until answered; then each is labeled with its name.
-function structChoice(view, i) { return view && view.figs ? structImg(view.figs[i], 'Structure ' + LETTERS[i]) : ''; }
+function structChoice(view, i) { return view && view.figs ? structImg(view.figs[i], (/^ch-(gel|v|gp|xy|field|pa|src|bars)-/.test(view.figs[i]) ? 'Picture ' : 'Structure ') + LETTERS[i]) : ''; }
 function choiceButtons(choices, onclick, opts = {}) {
   return choices.map((c, i) => { const fig = structChoice(opts.view, i); return `
     <button class="choice-btn${opts.selected === i ? ' selected' : ''}" id="${opts.prefix || 'cb'}-${i}" data-click="${onclick}(${i})">
