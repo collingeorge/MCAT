@@ -211,7 +211,7 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'category ' + ca
 // questions have pictures as their answer choices (all 7 tests, by question number only), so every flashcard and quiz
 // question that mirrors one shows pictures too: a drawing in each choice, or one figure with Graphs I–IV.
 {
-  const PICTURE = { 'pe1-cp': [7, 38, 49], 'pe3-cp': [3, 4, 25, 30, 35, 38], 'pe4-cp': [31], 'pe5-cp': [6, 19], 'pe6-cp': [3, 14], 'sample-cp': [5, 39], 'pe3-bb': [120, 136, 154, 156], 'pe4-bb': [115, 119, 135, 150, 158], 'pe5-bb': [156], 'pe6-bb': [117, 120, 131, 170], 'pe1-ps': [184, 190], 'pe3-ps': [202], 'pe4-ps': [172], 'pe5-ps': [209], 'pe6-ps': [219] };
+  const PICTURE = { 'pe1-cp': [7, 38, 49], 'pe3-cp': [3, 4, 8, 25, 30, 35, 38], 'pe4-cp': [31], 'pe5-cp': [6, 19], 'pe6-cp': [3, 14], 'sample-cp': [5, 16, 35, 39, 45], 'pe3-bb': [120, 136, 154, 156], 'pe4-bb': [115, 119, 135, 150, 158], 'pe5-bb': [156], 'pe6-bb': [117, 120, 131, 170], 'pe1-ps': [184, 190], 'pe3-ps': [202], 'pe4-ps': [172], 'pe5-ps': [209], 'pe6-ps': [219] };
   const PE2 = [173, 181, 206];
   const keys = new Set(Object.entries(PICTURE).flatMap(([e, ns]) => ns.map(n => e + ':' + n)));
   const c4 = vm.createContext({});

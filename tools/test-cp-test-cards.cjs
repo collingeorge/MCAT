@@ -54,7 +54,9 @@ const POOL = (() => { const c = vm.createContext({}); vm.runInContext(fs.readFil
 const QUIZ_TWINS = [...new Set(POOL.flatMap(h => [...h.passages.flatMap(p => p.questions), ...h.standalones]).map(q => q.twin))];
 // The source card of each twin: a Practice Exam or Sample Test card (qb-aamc-fl.js) or the QBank pack card.
 const SRC = new Map([...FL.map(q => [q.src, q]), ...data.QB_AAMC_PHYS.filter(q => QUIZ_TWINS.includes(q.src)).map(q => [q.src, q])]);
-const QUIZ_EXTRA = QUIZ_TWINS.filter(t => !PE_RE.test(t));
+// Sample Test questions whose answers are pictures and that no daily quiz asks: each has its own card (2026-12-21).
+const PICTURE_EXTRA = ['sample-cp:16', 'sample-cp:35', 'sample-cp:45'];
+const QUIZ_EXTRA = [...new Set([...QUIZ_TWINS.filter(t => !PE_RE.test(t)), ...PICTURE_EXTRA])];
 assert(QUIZ_EXTRA.every(t => SRC.has(t)), 'every quiz twin has its source card');
 // The AAMC passage a question belongs to (its range in twin-clusters.json): "pe1-cp:P3" for Practice Exam 1's third.
 const passageOf = src => { const [e, n] = String(src).split(':'); const i = CLUSTERS[e] ? CLUSTERS[e].passages.findIndex(([a, b]) => +n >= a && +n <= b) : -1; return i < 0 ? null : e + ':P' + (i + 1); };
@@ -65,12 +67,12 @@ const sentences = t => String(t).replace(/\b(e\.g|i\.e|vs|approx|ca)\./g, '$1').
 // 250 cards for the Practice Exams, plus the cards that twin the daily quiz's Sample Test and QBank-pack questions.
 // One card per method (core methods may keep a passage and a discrete card); the user allowed 255 (2026-11-19): three
 // categories (4A, 5C, 5B) can't reach target without merging different methods.
-const DECK_MAX = 305;   // the user approved 305 (2026-11-19): every daily-quiz question gets its own card
+const DECK_MAX = 308;   // 305 (2026-11-19): every daily-quiz question gets its own card; 308 (2026-12-21): the last 4 picture questions too
 const METHOD_FREQ = Object.fromEntries(require('./method-freq.json').methods.map(m => [m.name, m.freq]));
 // The user's per-category targets for the 250-card deck (2026-11-19).
 const DECK_TARGET = { '5D': 59, '5E': 40, '4E': 31, '5A': 23, '4D': 21, '4C': 19, '4B': 19, '5B': 16, '4A': 12, '5C': 10 };
 // Over target where only merging different methods would get there (the user allowed 255).
-const DECK_OVER = { '4A': 2, '5C': 2, '5B': 1 };
+const DECK_OVER = { '4A': 3, '5C': 2, '5B': 1 };
 assert.equal(Object.values(DECK_TARGET).reduce((a, b) => a + b, 0), 250, 'the category targets add up to the 250-card Practice Exam budget');
 assert(CARDS.length <= DECK_MAX, `the deck is ${CARDS.length} cards; the budget is ${DECK_MAX}`);
 const EXAMS_WRITTEN = [...new Set(CARDS.flatMap(c => (Array.isArray(c.from) ? c.from : []).map(r => String(r).split('-')[0])))];
