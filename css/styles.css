@@ -978,6 +978,7 @@ mark.step-hl{background:#fde68a;color:inherit;padding:0 2px;border-radius:2px;an
 @media(max-width:660px){.chart-figure{overflow-x:auto;-webkit-overflow-scrolling:touch}.chart-figure .chart{width:560px;max-width:none}}
 /* Form controls (the runner-up menu, notes, settings) keep the same 16 px floor. */
 select,input,textarea{font-size:18px}
+.results-card label{min-width:0}.results-card select{max-width:100%;box-sizing:border-box}   /* a long answer choice never makes the page wider than a phone */
 /* ✂ Rule out (glance rules): one line per rule under the choices; "Tap an answer to go on" / "Next card →" */
 .cut-lines{margin:10px 0 4px;padding:10px 12px;border-left:4px solid var(--navy);background:var(--blue-light);font-size:18px}
 .cut-line{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;line-height:1.7}
