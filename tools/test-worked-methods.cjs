@@ -80,7 +80,7 @@ for (const [src, old] of Object.entries(REWRITTEN)) {
 // Animated walkthroughs: every Practice Exam card steps through the solution with at least 3 visual steps, at least
 // one of them a worked calculation, a graph or a structure. Each visual must point at something real: question text
 // to highlight, a wrong choice to cross out, a plotted point to trace, a drawing that exists.
-const STRUCT_NAMES = new Set(Object.keys(new Function(fs.readFileSync(root + '/data/structures.js', 'utf8') + ';return STRUCT_SVG')()));
+const STRUCT_NAMES = new Set(Object.keys(new Function(fs.readFileSync(root + '/data/structures.js', 'utf8') + fs.readFileSync(root + '/data/choice-pics.js', 'utf8') + ';return { ...STRUCT_SVG, ...CHOICE_SVG }')()));
 function checkSteps(id, q) {
   let visual = 0, rich = 0;
   for (const [i, st] of q.how.steps.entries()) {

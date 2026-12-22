@@ -62,6 +62,7 @@ function figOk(f, w) {
 const LABEL = /^(Table|Figure|Scheme) \d+/;
 const sctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(root + '/data/structures.js', 'utf8').replace(/^const /mg, 'var '), sctx);
+vm.runInContext(fs.readFileSync(root + '/data/choice-pics.js', 'utf8').replace(/^const /mg, 'var ') + ';Object.assign(STRUCT_SVG, CHOICE_SVG);', sctx);
 for (const c of CARDS) for (const n of [...[].concat(c.fig == null ? [] : c.fig), ...(c.choiceFigs || [])]) assert(sctx.STRUCT_SVG && sctx.STRUCT_SVG[n], c.id + ': molecule drawing exists: ' + n);
 for (const c of CARDS) assert(c.choiceFigs == null || (Array.isArray(c.choiceFigs) && c.choiceFigs.length === 4), c.id + ': one drawing per choice');
 const byPid = new Map();
