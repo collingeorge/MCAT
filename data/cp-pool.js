@@ -82,7 +82,7 @@ const CP_POOL = [
             "id": "p_cpq1_1_q3"
           },
           {
-            "q": "The peptide bond between which two amino acid residues is cleaved by thrombin?",
+            "q": "Thrombin cleaves the peptide bond that joins which two amino acid residues?",
             "choices": [
               "Arg and Ala",
               "Gly and Val",
@@ -110,10 +110,10 @@ const CP_POOL = [
           "4A"
         ],
         "title": "Testing an Electric Airport Shuttle",
-        "passage": "A 70 kg engineer stands inside a 500 kg electric shuttle that is towed by a tractor. For tests, the engineer carries a ball, a string, a 440 nm wavelength laser, a converging lens, a 250 mF capacitor, and some 24 V, 60 W lamps; each photon from the laser carries energy E = hf = hc/λ. The ball and string can be joined to make a pendulum of mass m and length ℓ. After the tractor releases the shuttle, two systems are available to slow it. The first system connects a generator to the shuttle's wheels to charge the shuttle's 24.0 V battery. Engaging the generator at 12 m/s puts a decelerating force of 900 N on the shuttle, and the force declines linearly with speed. The generator transfers about 75% of the kinetic energy removed by this braking force to the battery. The second system lets the engineer slow the shuttle by pressing friction pads against its wheels, much like the brakes on a car. This system can supply a maximum braking force of 3000 N. Rolling friction of the wheels and friction in the axles contribute a continuous 750 N decelerating force any time the shuttle is moving. A stationary horn beside the track sounds at frequency f as the shuttle passes it. (Note: Use g = 10 m/s² and c = 3.0 × 10⁸ m/s, if needed.)",
+        "passage": "A 70 kg engineer stands inside a 500 kg electric shuttle that is towed by a tractor. For tests, the engineer carries a ball, a string, a 440 nm wavelength laser, a converging lens, a 250 mF capacitor, and some 24 V, 60 W lamps; each photon from the laser carries energy E = hf = hc/λ. A pendulum of mass m and length ℓ can be made by joining the ball and string. After the tractor releases the shuttle, two systems are available to slow it. The first system connects a generator to the shuttle's wheels to charge the shuttle's 24.0 V battery. Engaging the generator at 12 m/s puts a decelerating force of 900 N on the shuttle, and the force declines linearly with speed. The generator transfers about 75% of the kinetic energy removed by this braking force to the battery. The second system lets the engineer slow the shuttle by pressing friction pads against its wheels, much like the brakes on a car. This system can supply a maximum braking force of 3000 N. Rolling friction of the wheels and friction in the axles contribute a continuous 750 N decelerating force any time the shuttle is moving. A stationary horn beside the track sounds at frequency f as the shuttle passes it. (Note: Use g = 10 m/s² and c = 3.0 × 10⁸ m/s, if needed.)",
         "questions": [
           {
-            "q": "What is the total amount of charge and energy, respectively, that the capacitor will store if it is connected to the battery on the shuttle?",
+            "q": "If the capacitor is connected to the battery on the shuttle, what total amounts of charge and energy, respectively, will it store?",
             "choices": [
               "0.25 C and 144 J",
               "6.0 C and 72 J",
@@ -129,7 +129,7 @@ const CP_POOL = [
             "id": "p_cpq1_2_q1"
           },
           {
-            "q": "Suppose that the shuttle passes by a horn that is emitting a sound with frequency f. Which of the following describes the frequency f′ that the microphone on the shuttle records?",
+            "q": "Suppose that a horn emits a sound with frequency f as the shuttle passes by it. Which of the following describes f′, the frequency that the microphone on the shuttle records?",
             "choices": [
               "f′ > f before passing the horn, f′ < f after passing it",
               "f′ < f before passing the horn, f′ > f after passing it",
@@ -145,7 +145,7 @@ const CP_POOL = [
             "id": "p_cpq1_2_q2"
           },
           {
-            "q": "If no braking occurs, a total of how much power would be required to keep the shuttle moving at 12 m/s?",
+            "q": "How much total power would be required to keep the shuttle moving at 12 m/s if no braking occurs?",
             "choices": [
               "3.6 kW",
               "9.0 kW",
@@ -189,7 +189,7 @@ const CP_POOL = [
           "4B"
         ],
         "title": "Preparing Lithium Carbonate in Six Steps",
-        "passage": "A chemist prepared Li₂CO₃(s) using the following steps.\n\nStep 1: The chemist placed a sample of silver carbonate, Ag₂CO₃(s), into a sealed chamber and heated it to 400 K to try to generate CO₂(g) and Ag₂O(s); no CO₂(g) formed. For this decomposition, ΔH° = +81 kJ/mol and ΔS° = +168 J/(mol·K).\n\nStep 2: The chemist added 96 g of LiOH(s) (M = 24 g/mol) to H₂O to obtain LiOH(aq).\n\nStep 3: The chemist bubbled CO₂(g) from a cylinder through the LiOH(aq) from Step 2.\n\nLiOH(aq) + CO₂(aq) → Li⁺(aq) + HCO₃⁻(aq)   Reaction 1\n\nStep 4: The chemist added more LiOH(aq), which removed the proton from each HCO₃⁻ ion.\n\nHCO₃⁻(aq) + OH⁻(aq) → CO₃²⁻(aq) + H₂O(l)   Reaction 2\n\nStep 5: The chemist warmed the solution from Step 4, and Li₂CO₃(s) precipitated. The chemist filtered the solution, set aside the filtrate, and dried the precipitate in a vacuum chamber at room temperature (20°C).\n\nStep 6: The chemist heated enough Li₂CO₃(s) from Step 5 to produce 2 mol Li₂O(s) and 2 mol of a gas (Gas X). The chemist collected Gas X for further study.",
+        "passage": "A chemist used the following steps to prepare Li₂CO₃(s).\n\nStep 1: The chemist sealed silver carbonate, Ag₂CO₃(s), in a chamber and heated it to 400 K to try to generate CO₂(g) and Ag₂O(s); no CO₂(g) formed. For this decomposition, ΔH° = +81 kJ/mol and ΔS° = +168 J/(mol·K).\n\nStep 2: The chemist added 96 g of LiOH(s) (M = 24 g/mol) to H₂O to obtain LiOH(aq).\n\nStep 3: The chemist bubbled CO₂(g) from a cylinder through the LiOH(aq) from Step 2.\n\nLiOH(aq) + CO₂(aq) → Li⁺(aq) + HCO₃⁻(aq)   Reaction 1\n\nStep 4: The chemist added more LiOH(aq), which removed the proton from each HCO₃⁻ ion.\n\nHCO₃⁻(aq) + OH⁻(aq) → CO₃²⁻(aq) + H₂O(l)   Reaction 2\n\nStep 5: When the chemist warmed the solution from Step 4, Li₂CO₃(s) precipitated. The solution was filtered, the filtrate was set aside, and the precipitate was dried at room temperature (20°C) in a vacuum chamber.\n\nStep 6: The chemist heated enough Li₂CO₃(s) from Step 5 to obtain 2 mol Li₂O(s) along with 2 mol of a gas (Gas X). Gas X was collected for further study.",
         "questions": [
           {
             "q": "Ag₂CO₃ does NOT decompose when heated to 400 K in Step 1 because, at 400 K, ΔH is:",
@@ -208,7 +208,7 @@ const CP_POOL = [
             "id": "p_cpq1_3_q1"
           },
           {
-            "q": "When silver carbonate is heated during Step 1, an equilibrium is established. Which of the following expressions is the equilibrium constant for the decomposition of Ag₂CO₃?",
+            "q": "Suppose that Step 1 is repeated at a higher temperature and an equilibrium is established. For the decomposition of Ag₂CO₃, which of the following expressions is the equilibrium constant?",
             "choices": [
               "[Ag₂O]",
               "[Ag₂CO₃]",
@@ -240,7 +240,7 @@ const CP_POOL = [
             "id": "p_cpq1_3_q3"
           },
           {
-            "q": "If all of Gas X (from Step 6) is held in a sealed chamber at STP, what will be its approximate volume?",
+            "q": "What will be the approximate volume of Gas X (from Step 6) if all of it is held in a sealed chamber at STP?",
             "choices": [
               "22.4 L",
               "44.8 L",
@@ -269,7 +269,7 @@ const CP_POOL = [
           "5E"
         ],
         "title": "Compound 4 as an Inhibitor of Enzyme T",
-        "passage": "Compound 4, a six-membered carbon ring with one external oxygen on the ring and a basic side chain, was found to be an inhibitor of Enzyme T, a tetrameric bacterial kinase. Compound 4 is made from the liquid C₆H₁₂O, whose IR spectrum shows a strong band at 1718 cm⁻¹ but no band near 2720 cm⁻¹ and none from 3200 to 3600 cm⁻¹. In one step of the synthesis, a 2 : 1 mixture of H₂(g) and O₂(g) reacts completely at 450 K (Reaction 1).\n\n2H₂(g) + O₂(g) → 2H₂O(g)   Reaction 1\n\nCompound 4 is obtained from a neutral, lipophilic precursor with log P (octanol/water) = 2.2. This precursor was isolated from the crude product through an extraction that mixed an aqueous suspension with ethyl acetate. After acid hydrolysis, Compound 4 was purified on a column containing a strongly basic stationary phase. Mass spectrometry of the product showed one major peak, attributable to a complex between Na⁺ and Compound 4. Membranes containing Enzyme T were prepared, and the specific activity of pure Enzyme T was found to be 1500 μmol phosphate·h⁻¹·(mg enzyme)⁻¹ at 37°C. The ability of Compound 4 to inhibit Enzyme T was found by measuring the specific activity of Enzyme T at various Compound 4 concentrations (Figure 1). When those inhibition data were fitted with a Hill function, the resulting coefficient was 2.3.",
+        "passage": "Compound 4, a six-membered carbon ring with one external oxygen on the ring and a basic side chain, was found to be an inhibitor of Enzyme T, a tetrameric bacterial kinase. Compound 4 is made from the liquid C₆H₁₂O, whose IR spectrum shows a strong band at 1718 cm⁻¹ but no band near 2720 cm⁻¹ and none from 3200 to 3600 cm⁻¹. In one step of the synthesis, a 2 : 1 mixture of H₂(g) and O₂(g) reacts completely at 450 K (Reaction 1).\n\n2H₂(g) + O₂(g) → 2H₂O(g)   Reaction 1\n\nCompound 4 is obtained from a neutral, lipophilic precursor with log P (octanol/water) = 2.2. This precursor was isolated from the crude product through an extraction that mixed an aqueous suspension with ethyl acetate. After acid hydrolysis, Compound 4 was purified on a column containing a strongly basic stationary phase. Mass spectrometry of the product showed one major peak, attributable to a complex between Na⁺ and Compound 4. Membranes containing Enzyme T were prepared, and the specific activity of pure Enzyme T was found to be 1500 μmol phosphate·h⁻¹·(mg enzyme)⁻¹ at 37°C. The ability of Compound 4 to inhibit Enzyme T was found by measuring the specific activity of Enzyme T at various Compound 4 concentrations (Figure 1). A Hill function fitted to those inhibition data gave a resulting coefficient of 2.3.",
         "figure": {
           "type": "line",
           "caption": "Figure 1 Activity of Enzyme T versus concentration of Compound 4",
@@ -329,7 +329,7 @@ const CP_POOL = [
         },
         "questions": [
           {
-            "q": "What is the name of the functional group containing the external oxygen on the ring of Compound 4?",
+            "q": "The external oxygen on the ring of Compound 4 is part of a functional group. What is the name of this group?",
             "choices": [
               "Aldehyde",
               "Carboxylic acid",
@@ -346,7 +346,7 @@ const CP_POOL = [
             "id": "p_cpq1_4_q1"
           },
           {
-            "q": "Based on Reaction 1, when 3.0 atm of the H₂/O₂ mixture completely reacts to form water at 450 K in a sealed container, what is the final pressure in the container?",
+            "q": "Suppose that 3.0 atm of the H₂/O₂ mixture completely reacts to form water at 450 K in a sealed container. Based on Reaction 1, what final pressure will the container have?",
             "choices": [
               "0.0 atm",
               "1.0 atm",
@@ -398,8 +398,8 @@ const CP_POOL = [
           {
             "q": "Based on the reported Hill coefficient, in what way does Compound 4 affect inhibition?",
             "choices": [
-              "As one molecule of Compound 4 binds to Enzyme T, it makes it easier for the others to bind, leading to inhibition.",
-              "As one molecule of Compound 4 binds to Enzyme T, it makes it more difficult for the others to bind, leading to inhibition.",
+              "Binding of one molecule of Compound 4 to Enzyme T makes binding of the others easier, leading to inhibition.",
+              "Binding of one molecule of Compound 4 to Enzyme T makes binding of the others more difficult, leading to inhibition.",
               "A single molecule of Compound 4 binds to Enzyme T, leading to inhibition.",
               "Molecules of Compound 4 randomly bind to Enzyme T, leading to inhibition."
             ],
@@ -495,7 +495,7 @@ const CP_POOL = [
             "id": "p_cpq1_5_q4"
           },
           {
-            "q": "Based on the passage, what is the most likely site of labeling of Enzyme K?",
+            "q": "On Enzyme K, where is the most likely site of labeling, based on the passage?",
             "choices": [
               "Near the active site or binding domain",
               "At the carboxyl terminus",
@@ -532,7 +532,7 @@ const CP_POOL = [
         "id": "cp_q1_sa1"
       },
       {
-        "q": "Hyperopia is a condition of the eye where the crystalline lens focuses the light rays to a position behind the retina. To correct for this condition, a thin lens is placed in front of the eye that will help to focus light on the retina. The type of lens required is:",
+        "q": "In hyperopia, a condition of the eye, light rays are focused by the crystalline lens to a position behind the retina. A thin lens placed in front of the eye can correct for this condition by helping to focus light on the retina. The required type of lens is:",
         "choices": [
           "cylindrical.",
           "converging.",
@@ -682,7 +682,7 @@ const CP_POOL = [
         "id": "cp_q1_sa6"
       },
       {
-        "q": "A major obstacle to reproducing stellar fusion on Earth is reaching the very high temperatures required for fusion. The reason such high temperatures are required is to:",
+        "q": "Fusion requires very high temperatures, and reaching them is a major obstacle to reproducing stellar fusion on Earth. Such high temperatures are required in order to:",
         "choices": [
           "eliminate the strong nuclear force.",
           "remove electrical charge from reactants so they no longer repel one another.",
@@ -699,7 +699,7 @@ const CP_POOL = [
         "id": "cp_q1_sa7"
       },
       {
-        "q": "Partial hydrolysis of a tripeptide yielded a mixture of 2 amino acids, valine (Val) and serine (Ser), and 2 dipeptides, Ser–Val and Val–Ser. Which of the following could be the structure of the tripeptide?",
+        "q": "A mixture of 2 amino acids, valine (Val) and serine (Ser), and 2 dipeptides, Ser–Val and Val–Ser, was obtained by partial hydrolysis of a tripeptide. Which of the following could be the structure of the tripeptide?",
         "choices": [
           "Val–Val–Ser",
           "Val–Ser–Ser",
@@ -780,7 +780,7 @@ const CP_POOL = [
         },
         "questions": [
           {
-            "q": "Which image best illustrates the electric field lines between the inside of an axon and the surrounding extracellular fluid?",
+            "q": "An axon is surrounded by extracellular fluid. Between the inside of the axon and this fluid, which image best illustrates the electric field lines?",
             "choices": [
               "Straight lines across the membrane, pointing from the axon out to the fluid",
               "Straight lines across the membrane, pointing from the fluid into the axon",
@@ -814,7 +814,7 @@ const CP_POOL = [
             "id": "p_cpq2_1_q2"
           },
           {
-            "q": "Channel Y transmits only the smallest substances dissolved in the extracellular fluid through the axon membrane. Which substance does Channel Y transmit?",
+            "q": "Of the substances dissolved in the extracellular fluid, Channel Y transmits only the smallest through the axon membrane. Which substance is transmitted by Channel Y?",
             "choices": [
               "Proteins",
               "Magnesium ions",
@@ -831,7 +831,7 @@ const CP_POOL = [
             "id": "p_cpq2_1_q3"
           },
           {
-            "q": "What is the closest distance the electrodes used in an NCV test can be placed on a patient's arm in order to measure the voltage change as a response to the stimulus?",
+            "q": "For the voltage change to be measured as a response to the stimulus in an NCV test, what is the closest distance at which the electrodes can be placed on a patient's arm?",
             "choices": [
               "0.004 m",
               "0.04 m",
@@ -860,7 +860,7 @@ const CP_POOL = [
           "4D"
         ],
         "title": "Blood Pressure and a Positron-Emitting Tracer",
-        "passage": "Blood pressure can be measured in the femoral artery, which has a cross-sectional area of 30 mm² in a healthy adult. Figure 1 shows how the femoral blood flow rate depends on the power a person generates to move their body. A cyclist on a stationary bike kept a femoral artery blood flow rate of 1.4 L/min for 45 s. The bike's electric circuit was used to charge a parallel-plate capacitor of capacitance 2 mF.\n\nIn the patient studied, the systolic pressure Ps and the diastolic pressure Pd are 136 mmHg and 60 mmHg. The mean arterial pressure PMAP is given by PMAP = Pd + (Ps – Pd)/3 (Equation 1), and the pulse pressure Pp is defined as Pp = Ps – Pd (Equation 2).\n\nMg²⁺ ions are normally present in the blood at about 20 mg/L. The organs where the magnesium content changes can be located by placing positron-emitting isotopes such as 15O (half-life T1/2 = 2 min) into the patient's bloodstream. When a positron annihilates with an electron, it produces a pair of gamma photons, each with an energy of 511 keV, and a ring of detectors records the intensity of the gamma radiation, the energy arriving per second per unit area. The location where the gamma photons originate gives the location of the organ of interest.",
+        "passage": "Blood pressure can be measured in the femoral artery, which has a cross-sectional area of 30 mm² in a healthy adult. Figure 1 shows how the femoral blood flow rate depends on the power a person generates to move their body. A cyclist on a stationary bike kept a femoral artery blood flow rate of 1.4 L/min for 45 s. The bike's electric circuit was used to charge a parallel-plate capacitor of capacitance 2 mF.\n\nIn the patient studied, the systolic pressure Ps and the diastolic pressure Pd are 136 mmHg and 60 mmHg. Equation 1, PMAP = Pd + (Ps – Pd)/3, gives the mean arterial pressure PMAP, and Equation 2, Pp = Ps – Pd, defines the pulse pressure Pp.\n\nMg²⁺ ions are normally present in the blood at about 20 mg/L. The organs where the magnesium content changes can be located by placing positron-emitting isotopes such as ¹⁵O (half-life T1/2 = 2 min) into the patient's bloodstream. When a positron annihilates with an electron, it produces a pair of gamma photons, each with an energy of 511 keV, and a ring of detectors records the intensity of the gamma radiation, the energy arriving per second per unit area. The location where the gamma photons originate gives the location of the organ of interest.",
         "figure": {
           "type": "line",
           "caption": "Figure 1 Femoral artery blood flow rate versus power generated",
@@ -941,7 +941,7 @@ const CP_POOL = [
             "id": "p_cpq2_2_q2"
           },
           {
-            "q": "What fraction of a 15O sample decays in 8 min?",
+            "q": "What fraction of a ¹⁵O sample decays in 8 min?",
             "choices": [
               "1/8",
               "9/16",
@@ -985,7 +985,7 @@ const CP_POOL = [
           "5B"
         ],
         "title": "Two Routes to Compounds A and B",
-        "passage": "Compound A, an oil, and Compound B (mp 71–73°C) may be prepared by the two methods shown in Figures 1 and 2.\n\nFigure 1 shows the first method. When 2-(4-methylphenyl)oxirane (Compound C) is allowed to drip slowly into a solution of 4-methylphenylmagnesium bromide (\"normal addition\"), the major product is Compound A, 2,2-bis(4-methylphenyl)ethanol. However, when the Grignard solution is allowed to drip slowly into a solution of Compound C (\"inverse addition\"), the major product is Compound B, 1,2-bis(4-methylphenyl)ethanol.\n\nFigure 2 shows the second method. The matching aldehyde or ketone is reduced by sodium borohydride: the ketone 1,2-bis(4-methylphenyl)ethanone (Compound D) gives Compound B, and the aldehyde 2,2-bis(4-methylphenyl)acetaldehyde (Compound E) gives Compound A.\n\nCompound A is a primary alcohol and Compound B is a secondary alcohol. Both have the formula C₁₆H₁₈O and a molar mass of 226 g/mol, and their ¹H NMR spectra differ in the signals of the protons on the carbons next to the hydroxyl group.",
+        "passage": "Two methods, shown in Figures 1 and 2, may be used to prepare Compound A, an oil, and Compound B (mp 71–73°C).\n\nIn the first method (Figure 1), 2-(4-methylphenyl)oxirane (Compound C) is allowed to drip slowly into a solution of 4-methylphenylmagnesium bromide (\"normal addition\"), and the major product is Compound A, 2,2-bis(4-methylphenyl)ethanol. However, when the Grignard solution is allowed to drip slowly into a solution of Compound C (\"inverse addition\"), the major product is Compound B, 1,2-bis(4-methylphenyl)ethanol.\n\nFigure 2 shows the second method. The matching aldehyde or ketone is reduced by sodium borohydride: the ketone 1,2-bis(4-methylphenyl)ethanone (Compound D) gives Compound B, and the aldehyde 2,2-bis(4-methylphenyl)acetaldehyde (Compound E) gives Compound A.\n\nCompound A is a primary alcohol and Compound B is a secondary alcohol. Both have the formula C₁₆H₁₈O and a molar mass of 226 g/mol, and their ¹H NMR spectra differ in the signals of the protons on the carbons next to the hydroxyl group.",
         "figure": {
           "caption": "Figure 1 Products of Compound C with 4-methylphenylmagnesium bromide",
           "columns": [
@@ -1008,7 +1008,7 @@ const CP_POOL = [
         },
         "questions": [
           {
-            "q": "The formation of Compound A from Compound E is evident by the appearance of a broad band in what spectral region of the IR spectrum?",
+            "q": "When Compound A is formed from Compound E, a broad band appears in the IR spectrum. In what spectral region is this band found?",
             "choices": [
               "650–1000 cm⁻¹",
               "1000–2000 cm⁻¹",
@@ -1024,7 +1024,7 @@ const CP_POOL = [
             "id": "p_cpq2_3_q1"
           },
           {
-            "q": "Which of the following spectroscopic techniques can a chemist use to determine the product ratios of Figure 1?",
+            "q": "A chemist can determine the product ratios of Figure 1 by using which of the following spectroscopic techniques?",
             "choices": [
               "IR",
               "¹H NMR",
@@ -1040,7 +1040,7 @@ const CP_POOL = [
             "id": "p_cpq2_3_q2"
           },
           {
-            "q": "To account for the production of Compound B by the reaction shown in Figure 1, researchers postulate that Compound C first undergoes a rearrangement into an intermediate. Which of the following structures can be the intermediate?",
+            "q": "To account for the production of Compound B by the reaction shown in Figure 1, researchers postulate that the first step is the rearrangement of Compound C into an intermediate. Which of the following structures is possible for this intermediate?",
             "choices": [
               "4-CH₃C₆H₄–CO–CH₃",
               "4-CH₃C₆H₄–CH(OH)–CH₂OH",
@@ -1172,7 +1172,7 @@ const CP_POOL = [
             "id": "p_cpq2_4_q3"
           },
           {
-            "q": "How many hydrogen bonds are present in the two types of G•U mismatches discussed in the passage?",
+            "q": "The passage discusses two types of G•U mismatches. How many hydrogen bonds are present in each type?",
             "choices": [
               "2 in the wobble pair, 2 in the enol U mismatch",
               "3 in the wobble pair, 2 in the enol U mismatch",
@@ -1188,7 +1188,7 @@ const CP_POOL = [
             "id": "p_cpq2_4_q4"
           },
           {
-            "q": "The ionic form of which metal atom is NOT likely to be found in the pocket of a catalytically active thermophilic DNA polymerase?",
+            "q": "The pocket of a catalytically active thermophilic DNA polymerase is NOT likely to contain the ionic form of which metal atom?",
             "choices": [
               "Mn",
               "Co",
@@ -1217,7 +1217,7 @@ const CP_POOL = [
           "5C"
         ],
         "title": "Photochemical Labeling of Trp Residues",
-        "passage": "Two photochemical reactions that use ultraviolet light (hν) at 25°C can chemically modify the aromatic side chain of Trp residues in proteins and peptides (Figure 1): with CHCl3 the reaction attaches a –CHCl2 group, and with CCl3CO2H it attaches a –CCl2CO2H group. Each substitution replaces one hydrogen atom bonded to a carbon of the indole ring. Table 1 lists the percent photochemical modification of the Trp residues of a bacterial xylanase at 25°C; Buffer A is a sodium phosphate buffer, and Buffer B is made by neutralizing formic acid with ammonia.\n\nW9 and W71, which lie in the interior of xylanase, are 18% and 26% modified, respectively, by 10 mM CHCl3 in Buffer A at 75°C, a temperature that fully denatures xylanase but leaves its primary structure intact. Access to W9 in the fully folded enzyme is blocked by two His residues and one Lys residue. Like the unmodified enzyme, photochemically modified xylanase at 25°C has full enzyme activity, the hydrolysis of xylan. Native xylanase has a net charge of –3.4 at pH 8.0.",
+        "passage": "Two photochemical reactions that use ultraviolet light (hν) at 25°C can chemically modify the aromatic side chain of Trp residues in proteins and peptides (Figure 1): with CHCl3 the reaction attaches a –CHCl2 group, and with CCl3CO2H it attaches a –CCl2CO2H group. Each substitution replaces one hydrogen atom bonded to a carbon of the indole ring. Table 1 lists the percent photochemical modification of the Trp residues of a bacterial xylanase at 25°C; Buffer A is a sodium phosphate buffer, and Buffer B is made by neutralizing formic acid with ammonia.\n\nW9 and W71 lie in the interior of xylanase. When 10 mM CHCl3 is used in Buffer A at 75°C, they are 18% and 26% modified, respectively; this temperature fully denatures xylanase but leaves its primary structure intact. Two His residues and one Lys residue block access to W9 in the fully folded enzyme. At 25°C, photochemically modified xylanase has full enzyme activity, the hydrolysis of xylan, just as the unmodified enzyme does. Native xylanase has a net charge of –3.4 at pH 8.0.",
         "figure": {
           "caption": "Table 1 Percent photochemical modification of xylanase Trp residues at 25°C",
           "columns": [
@@ -1285,7 +1285,7 @@ const CP_POOL = [
             "id": "p_cpq2_5_q1"
           },
           {
-            "q": "Which type of heterocycle is found on two amino acid residues blocking access to W9?",
+            "q": "Two of the amino acid residues that block access to W9 contain which type of heterocycle?",
             "choices": [
               "Imidazole",
               "Indole",
@@ -1317,7 +1317,7 @@ const CP_POOL = [
             "id": "p_cpq2_5_q3"
           },
           {
-            "q": "What is the name of the ionic compound used to make Buffer B?",
+            "q": "Buffer B is made by using an ionic compound with what name?",
             "choices": [
               "Ammonium formate",
               "Ammonium carbonate",
@@ -1371,11 +1371,11 @@ const CP_POOL = [
         "id": "cp_q2_sa1"
       },
       {
-        "q": "Which of the following statements explains why the boiling point of H2O is abnormally high when compared to the boiling points of other Group 6A hydrides?",
+        "q": "Compared to the boiling points of other Group 6A hydrides, the boiling point of H2O is abnormally high. Which of the following statements explains why?",
         "choices": [
-          "The H–O bond is much less polar than the bonds between H and the other Group 6A elements.",
+          "The bonds between H and the other Group 6A elements are much more polar than the H–O bond.",
           "H2O has the lowest molecular mass of the Group 6A hydrides.",
-          "H2O is affected by hydrogen-bonding interactions to a much greater degree than the other Group 6A hydrides.",
+          "Hydrogen-bonding interactions affect H2O to a much greater degree than they affect the other Group 6A hydrides.",
           "H2O has the highest vapor pressure among the Group 6A hydrides."
         ],
         "ans": 2,
@@ -1388,7 +1388,7 @@ const CP_POOL = [
         "id": "cp_q2_sa2"
       },
       {
-        "q": "When a 0.2 M HNO3 solution is added to pulverized marble, the following reaction takes place. CaCO3(s) + 2HNO3(aq) → Ca(NO3)2(aq) + CO2(g) + H2O(l). At 25°C, the reaction is spontaneous and has:",
+        "q": "When a 0.2 M HNO3 solution is added to pulverized marble, the following reaction takes place. CaCO3(s) + 2HNO3(aq) → Ca(NO3)2(aq) + CO2(g) + H2O(l). This reaction is spontaneous at 25°C and has:",
         "choices": [
           "negative ΔG° and positive ΔS°.",
           "negative ΔG° and negative ΔS°.",
@@ -1405,10 +1405,10 @@ const CP_POOL = [
         "id": "cp_q2_sa3"
       },
       {
-        "q": "The pH of a 2 L carbonate buffer solution was measured as 10.7, but the experimental procedure calls for a pH 10.3 buffer. Which method will adjust the solution to the proper pH? (Note: The pKa values for carbonic acid are 6.4 and 10.3.)",
+        "q": "An experimental procedure calls for a pH 10.3 buffer, but the pH of a 2 L carbonate buffer solution was measured as 10.7. Which method can be used to bring the solution to the proper pH? (Note: Carbonic acid has pKa values of 6.4 and 10.3.)",
         "choices": [
           "Add enough 1 M Na2CO3 to increase the carbonate anion concentration ten-fold.",
-          "Add 1 M NaOH to neutralize a portion of the hydronium ions found in the solution.",
+          "Neutralize a portion of the solution's hydronium ions by adding 1 M NaOH.",
           "Alter the ratio of sodium bicarbonate/sodium carbonate added to favor the sodium bicarbonate.",
           "Add 200 mL distilled, deionized water to dilute the basicity of the buffer."
         ],
@@ -1418,64 +1418,12 @@ const CP_POOL = [
         "skill": "SIRS 4",
         "diff": "X",
         "twin": "pe3-cp:26",
-        "chart": {
-          "type": "line",
-          "caption": "Titration of acetic acid with NaOH",
-          "x": {
-            "label": "Equivalents of OH⁻ added",
-            "min": 0,
-            "max": 1,
-            "step": 0.2
-          },
-          "y": {
-            "label": "pH",
-            "min": 3,
-            "max": 7,
-            "step": 1
-          },
-          "series": [
-            {
-              "name": "pH",
-              "marker": "circle",
-              "line": "smooth",
-              "points": [
-                [
-                  0.1,
-                  3.85
-                ],
-                [
-                  0.25,
-                  4.32
-                ],
-                [
-                  0.4,
-                  4.62
-                ],
-                [
-                  0.5,
-                  4.8
-                ],
-                [
-                  0.6,
-                  4.98
-                ],
-                [
-                  0.75,
-                  5.28
-                ],
-                [
-                  0.9,
-                  5.75
-                ]
-              ]
-            }
-          ]
-        },
+        "chart": {"type":"line","caption":"Titration of 30.0 mL of 0.040 M NaHCO₃ with 0.080 M NaOH","x":{"label":"Volume of NaOH added (mL)","min":0,"max":15,"step":3},"y":{"label":"pH","min":9,"max":12,"step":0.5},"series":[{"name":"pH","marker":"circle","line":"smooth","points":[[1.5,9.35],[3,9.7],[6,10.12],[7.5,10.3],[9,10.48],[11.4,10.8],[13.5,11.25]]}]},
         "exp": "1. pH 10.7 is above the pKa of 10.3, so the buffer holds too much carbonate (base form).\n2. pH = pKa needs base:acid = 1, so the bicarbonate (acid form) share must rise.\n3. More Na₂CO₃ or NaOH raises the pH further, and water doesn't change the ratio.\n**Rule to reuse:** pH above pKa → favor the acid form; pH below pKa → favor the base form; dilution does neither.",
         "id": "cp_q2_sa4"
       },
       {
-        "q": "The specific heat of liquid water is 4.2 kJ/°C•kg. How much energy does it take to heat 4 kg of water from 15°C to 35°C?",
+        "q": "How much energy is needed to heat 4 kg of water from 15°C to 35°C if the specific heat of liquid water is 4.2 kJ/°C•kg?",
         "choices": [
           "168 kJ",
           "252 kJ",
@@ -1492,7 +1440,7 @@ const CP_POOL = [
         "id": "cp_q2_sa5"
       },
       {
-        "q": "A block of ice at 0°C and 1 atm is heated to form steam at 100°C and 1 atm. Ignoring heat loss to the surroundings, what part of the process uses the most heat? (Note: Specific heat of water = 4.2 J/g°C. Heat of fusion = 334 J/g. Heat of vaporization = 2260 J/g.)",
+        "q": "At 1 atm, a block of ice at 0°C is heated until it becomes steam at 100°C. Assuming that no heat is lost to the surroundings, which step uses the most heat? (Note: Specific heat of water = 4.2 J/g°C. Heat of fusion = 334 J/g. Heat of vaporization = 2260 J/g.)",
         "choices": [
           "Melting the ice block",
           "Heating all the water from 0°C to 50°C",
@@ -1505,56 +1453,12 @@ const CP_POOL = [
         "skill": "SIRS 4",
         "diff": "X",
         "twin": "pe5-cp:48",
-        "chart": {
-          "type": "line",
-          "caption": "Heating curve for 10.0 g of ethanol",
-          "x": {
-            "label": "Heat added (J)",
-            "min": 0,
-            "max": 16000,
-            "step": 2000
-          },
-          "y": {
-            "label": "Temperature (°C)",
-            "min": -120,
-            "max": 120,
-            "step": 40
-          },
-          "series": [
-            {
-              "name": "Ethanol",
-              "marker": "circle",
-              "line": "straight",
-              "points": [
-                [
-                  0,
-                  -114
-                ],
-                [
-                  1080,
-                  -114
-                ],
-                [
-                  5760,
-                  78
-                ],
-                [
-                  14170,
-                  78
-                ],
-                [
-                  14450,
-                  98
-                ]
-              ]
-            }
-          ]
-        },
+        "chart": {"type":"line","caption":"Heating curve for 1.0 g of ice at 0 °C heated to steam at 100 °C","x":{"label":"Heat added (kJ)","min":0,"max":3.2,"step":0.4},"y":{"label":"Temperature (°C)","min":0,"max":110,"step":10},"series":[{"name":"Water","marker":"circle","line":"straight","points":[[0,0],[0.33,0],[0.75,100],[3.01,100]]}]},
         "exp": "1. Per gram: melting 334 J; each 50 °C of water 4.2 × 50 = 210 J.\n2. Vaporizing takes 2260 J per gram.\n3. Vaporizing is by far the largest.\n**Rule to reuse:** compare mcΔT for each slope with mΔH for each plateau; vaporizing beats everything when it occurs.",
         "id": "cp_q2_sa6"
       },
       {
-        "q": "An ester is prepared by the method of direct esterification using a lipase enzyme as a catalyst. Which of the following modifications will NOT appreciably increase the final yield of ester?",
+        "q": "A lipase enzyme serves as the catalyst when an ester is prepared by the method of direct esterification. The final yield of ester will NOT be appreciably increased by which of the following modifications?",
         "choices": [
           "Using 3 times as much lipase",
           "Using 3 moles of RCOOH instead of 1 mole",
@@ -1614,7 +1518,7 @@ const CP_POOL = [
           "5D"
         ],
         "title": "Pantetheine Kinase and a Coupled Assay",
-        "passage": "Pantetheine kinases (PtK) catalyze the phosphorylation of pantetheine to form phosphopantetheine, which is then joined to AMP to give dephospho-CoA (Figure 1). This reaction uses ATP and is the first step of a salvage route to Coenzyme A that skips the pathway's opening enzymes. Three forms of PtK have been described: PtK-A, PtK-B, and PtK-C. Loss of PtK-A activity has been linked to a rare metabolic disorder in humans. PtK-B and PtK-C are found in bacteria, and bacterial PtK-C is being studied as a target for new antibiotics.\n\nFigure 1 The PtK reaction and the formation of dephospho-CoA (compounds shown non-ionized; described: pantetheine is HS–CH₂CH₂–NH–CO–CH₂CH₂–NH–CO–CH(OH)–C(CH₃)₂–CH₂OH. PtK uses ATP to put a phosphate on the end CH₂OH, giving phosphopantetheine, …–CH₂–O–PO₃H₂, and ADP. The phosphopantetheine phosphate is then joined to the phosphate of AMP, giving dephospho-CoA: HS–CH₂CH₂–NH–CO–CH₂CH₂–NH–CO–CH(OH)–C(CH₃)₂–CH₂–O–P(O)(OH)–O–P(O)(OH)–O–CH₂–adenosine, with the ribose 2′-OH and 3′-OH both free.)\n\nThe enzyme kinetic data for a bacterial PtK-C are shown in Figure 2. The reaction was followed with an assay that couples the reactions of pyruvate kinase and an NADPH-dependent lactate dehydrogenase. ADP made in the PtK-catalyzed reaction is used by pyruvate kinase to convert phosphoenolpyruvate (PEP) to pyruvate. The pyruvate is then converted to lactate by the lactate dehydrogenase, with simultaneous use of NADPH. The PtK reaction was started by adding 0.35 μM PtK-C to a buffer containing pyruvate kinase, lactate dehydrogenase, 3 mM PEP, 0.25 mM NADPH, and suitable amounts of ATP and pantetheine. The consumption of NADPH was measured spectrophotometrically at 340 nm. Figure 2 shows the initial velocity of the reaction as a function of the initial pantetheine concentration, fitted to the Michaelis–Menten equation.\n\nX-ray crystal structures have been solved for the PtK-C dimer alone, bound to its substrate, bound to its product, and bound to both ADP and pantetheine. They show that pantetheine binding is stabilized by hydrogen bonds between its C2′ and C4′ hydroxyl groups and a carboxylate group of PtK-C, and that in the ternary complex of PtK-C with pantetheine and ADP, ADP is held mainly by ionic interactions.",
+        "passage": "Pantetheine kinases (PtK) catalyze the phosphorylation of pantetheine to form phosphopantetheine, which is then joined to AMP to give dephospho-CoA (Figure 1). This reaction uses ATP and is the first step of a salvage route to Coenzyme A that skips the pathway's opening enzymes. Three forms of PtK have been described: PtK-A, PtK-B, and PtK-C. Loss of PtK-A activity has been linked to a rare metabolic disorder in humans. PtK-B and PtK-C are found in bacteria, and bacterial PtK-C is being studied as a target for new antibiotics.\n\nFigure 1 The PtK reaction and the formation of dephospho-CoA (compounds shown non-ionized; described: pantetheine is HS–CH₂CH₂–NH–CO–CH₂CH₂–NH–CO–CH(OH)–C(CH₃)₂–CH₂OH. PtK uses ATP to put a phosphate on the end CH₂OH, giving phosphopantetheine, …–CH₂–O–PO₃H₂, and ADP. The phosphopantetheine phosphate is then joined to the phosphate of AMP, giving dephospho-CoA: HS–CH₂CH₂–NH–CO–CH₂CH₂–NH–CO–CH(OH)–C(CH₃)₂–CH₂–O–P(O)(OH)–O–P(O)(OH)–O–CH₂–adenosine, with the ribose 2′-OH and 3′-OH both free.)\n\nThe enzyme kinetic data for a bacterial PtK-C are shown in Figure 2. The reaction was followed with an assay that couples the reactions of pyruvate kinase and an NADPH-dependent lactate dehydrogenase. Pyruvate kinase uses the ADP made in the PtK-catalyzed reaction to turn phosphoenolpyruvate (PEP) into pyruvate. The lactate dehydrogenase then converts this pyruvate to lactate, with simultaneous use of NADPH. The PtK reaction was started by adding 0.35 μM PtK-C to a buffer containing pyruvate kinase, lactate dehydrogenase, 3 mM PEP, 0.25 mM NADPH, and suitable amounts of ATP and pantetheine. The consumption of NADPH was measured spectrophotometrically at 340 nm. In Figure 2, the initial velocity of the reaction is plotted against the initial pantetheine concentration and fitted to the Michaelis–Menten equation.\n\nX-ray crystal structures have been solved for the PtK-C dimer alone, bound to its substrate, bound to its product, and bound to both ADP and pantetheine. They show that pantetheine binding is stabilized by hydrogen bonds between its C2′ and C4′ hydroxyl groups and a carboxylate group of PtK-C, and that in the ternary complex of PtK-C with pantetheine and ADP, ADP is held mainly by ionic interactions.",
         "questions": [
           {
             "q": "What is the net charge of both pantetheine and phosphopantetheine in aqueous solution at pH 7?",
@@ -1650,7 +1554,7 @@ const CP_POOL = [
             "id": "p_cpq3_1_q2"
           },
           {
-            "q": "The amino acids Glu8, Ser12, Thr13, Lys15, and Arg30 are found near the ADP binding site of PtK-C. Which two amino acids contribute to the stabilization of ADP binding described in the passage?",
+            "q": "The amino acids Glu8, Ser12, Thr13, Lys15, and Arg30 are found near the ADP binding site of PtK-C. The stabilization of ADP binding described in the passage is due to which two amino acids?",
             "choices": [
               "Ser12 and Thr13",
               "Lys15 and Arg30",
@@ -1693,10 +1597,10 @@ const CP_POOL = [
           "5E"
         ],
         "title": "Homogeneous and Heterogeneous Catalysts",
-        "passage": "A catalyst speeds up a reaction without being used up. For example, iron is used as a catalyst to combine N₂ and H₂ in the first stage of ammonia production (reactions 1 and 2). H₂O₂ can also be decomposed with the help of a catalyst, as shown in reactions 3 and 4:\n\nReaction 1: N₂ + 2Fe → 2Fe–N\nReaction 2: 2Fe–N + 3H₂ → 2NH₃ + 2Fe\nReaction 3: H₂O₂ + Br⁻ → H₂O + BrO⁻\nReaction 4: H₂O₂ + BrO⁻ → H₂O + O₂ + Br⁻\n\nCatalysts are also used in contact-lens cases, where the 3% H₂O₂ that disinfected a lens flows over a disc coated with solid platinum. The platinum speeds the conversion of H₂O₂ to water and oxygen gas, so the lens can be placed on the eye directly from the remaining saline. Unfortunately, some cheaper cases use dissolved KBr instead, which stays in the saline after the reaction. Catalysts are classified as either homogeneous or heterogeneous. A homogeneous catalyst is in the same phase as the reactant molecules, whereas a heterogeneous catalyst is in a different phase from the reactants.",
+        "passage": "A catalyst speeds up a reaction without being used up. For example, iron is used as a catalyst to combine N₂ and H₂ in the first stage of ammonia production (reactions 1 and 2). H₂O₂ can also be decomposed with the help of a catalyst, as shown in reactions 3 and 4:\n\nReaction 1: N₂ + 2Fe → 2Fe–N\nReaction 2: 2Fe–N + 3H₂ → 2NH₃ + 2Fe\nReaction 3: H₂O₂ + Br⁻ → H₂O + BrO⁻\nReaction 4: H₂O₂ + BrO⁻ → H₂O + O₂ + Br⁻\n\nCatalysts are also used in contact-lens cases, where the 3% H₂O₂ that disinfected a lens flows over a disc coated with solid platinum. The platinum speeds the conversion of H₂O₂ to water and oxygen gas, so the lens can be placed on the eye directly from the remaining saline. Unfortunately, some cheaper cases use dissolved KBr instead, which stays in the saline after the reaction. Catalysts are classified as either homogeneous or heterogeneous. A homogeneous catalyst and the reactant molecules are in the same phase, whereas a heterogeneous catalyst is in a different phase from the reactants.",
         "questions": [
           {
-            "q": "Which of the following is the overall reaction for the decomposition of H₂O₂ that is shown in reactions 3 and 4?",
+            "q": "Reactions 3 and 4 show the decomposition of H₂O₂. Which of the following is the overall reaction for this process?",
             "choices": [
               "2H₂O₂(aq) + BrO⁻(aq) → 2H₂O(l) + Br⁻(aq) + O₂(g)",
               "2H₂O₂(aq) + 2Br⁻(aq) → 2H₂O(l) + Br₂(l) + O₂(g)",
@@ -1745,7 +1649,7 @@ const CP_POOL = [
             "id": "p_cpq3_2_q3"
           },
           {
-            "q": "How will the rate of a catalyzed reaction be affected if the solid platinum catalyst is finely ground before it is added to the peroxide solution?",
+            "q": "If the solid platinum catalyst is finely ground before it is added to the peroxide solution, how will the rate of the catalyzed reaction be affected?",
             "choices": [
               "The rate will be faster because a greater mass of platinum will be present.",
               "The rate will be faster because a greater surface area of platinum will be exposed.",
@@ -1811,7 +1715,7 @@ const CP_POOL = [
             "id": "p_cpq3_3_q2"
           },
           {
-            "q": "What is the maximum energy of the UV photons generated by this lamp? (Note: Speed of light is c = 3.0 × 10⁸ m/s; Planck's constant is h = 6.63 × 10⁻³⁴ J•s.)",
+            "q": "The UV photons generated by this lamp have what maximum energy? (Note: Speed of light is c = 3.0 × 10⁸ m/s; Planck's constant is h = 6.63 × 10⁻³⁴ J•s.)",
             "choices": [
               "8 × 10⁻¹⁶ J",
               "5 × 10⁻¹⁷ J",
@@ -1854,7 +1758,7 @@ const CP_POOL = [
           "5D"
         ],
         "title": "A Synthesis Built on the THIQ Ring System",
-        "passage": "Table 1 describes the tetrahydroisoquinoline (THIQ) ring system, a cyclic secondary amine found in more than 2,000 natural alkaloids, and lists the atoms bonded to each nitrogen (N1–N4) of Compound 7, a THIQ-based drug candidate, with approximate pKa values. One total synthesis of Compound 7 runs in six steps. In Step 1, NaBH₄ reduces the ketone of methyl 4-oxo-4-phenylbutanoate but leaves the ester untouched. The γ-hydroxyester is not isolated but cyclizes in Step 2, with loss of methanol, to give the lactone Fragment A. In Step 3, THIQ·HCl is stirred with Et₃N in acetonitrile and an alkyl bromide is then added for an SN2 reaction that forms N4. In Step 4, this piece is coupled to the fragment carrying N1, a methyl carbamate, R₂N–C(=O)–OCH₃. The rest of the synthesis uses commonly encountered reactions. Its success hinges on Step 5, in which an intermediate carrying the lactone and an ethyl ester is heated with two equivalents of aqueous NaOH: both ester groups are hydrolyzed, but the amide half of the carbamate is not. A carbamate is both an amide and an ester; the nitrogen of the amide and the oxygen of the ester share one carbonyl group. In Step 6, the carbamate on N1 is finally removed with hot concentrated NaOH.",
+        "passage": "Table 1 describes the tetrahydroisoquinoline (THIQ) ring system, a cyclic secondary amine found in more than 2,000 natural alkaloids, and lists the atoms bonded to each nitrogen (N1–N4) of Compound 7, a THIQ-based drug candidate, with approximate pKa values. One total synthesis of Compound 7 runs in six steps. In Step 1, NaBH₄ reduces the ketone of methyl 4-oxo-4-phenylbutanoate but leaves the ester untouched. The γ-hydroxyester is not isolated but cyclizes in Step 2, with loss of methanol, to give the lactone Fragment A. In Step 3, THIQ·HCl is stirred with Et₃N in acetonitrile and an alkyl bromide is then added for an SN2 reaction that forms N4. In Step 4, this piece is coupled to the fragment carrying N1, a methyl carbamate, R₂N–C(=O)–OCH₃. The rest of the synthesis uses commonly encountered reactions. Its success hinges on Step 5, in which an intermediate carrying the lactone and an ethyl ester is heated with two equivalents of aqueous NaOH: this hydrolyzes both ester groups but leaves the amide half of the carbamate intact. A carbamate combines an amide with an ester; the nitrogen of the amide and the oxygen of the ester share one carbonyl group. In Step 6, the carbamate on N1 is finally removed with hot concentrated NaOH.",
         "figure": {
           "caption": "Table 1 Bonding at the nitrogens of Compound 7, and approximate pKa values",
           "columns": [
@@ -1917,9 +1821,9 @@ const CP_POOL = [
             "q": "Fragment A is prepared from methyl 4-oxo-4-phenylbutanoate by:",
             "choices": [
               "reduction of the ketone and lactonization of the γ-hydroxyester.",
-              "hydrolysis of one ester and formation of an acetal from the ketoacid.",
+              "hydrolysis of one ester, then formation of an acetal from the ketoacid.",
               "reduction of one ester and formation of an acetal from the γ-hydroxyketone.",
-              "reduction of one ester and the ketone followed by dehydration to a ketoether."
+              "reduction of one ester and the ketone, then dehydration to a ketoether."
             ],
             "ans": 0,
             "cat": "5D",
@@ -1930,7 +1834,7 @@ const CP_POOL = [
             "id": "p_cpq3_4_q2"
           },
           {
-            "q": "Which of the following compounds is most likely the intermediate product formed in Step 5 if three equivalents of base are used? (R is the rest of the molecule.)",
+            "q": "If three equivalents of base are used in Step 5, the intermediate product formed is most likely which of the following compounds? (R is the rest of the molecule.)",
             "choices": [
               "The lactone with the ethyl ester hydrolyzed to a carboxylate",
               "A hydroxy carboxylate with the ethyl ester intact",
@@ -1963,7 +1867,7 @@ const CP_POOL = [
             "id": "p_cpq3_4_q4"
           },
           {
-            "q": "In which of the following steps is the carbamate amide group cleaved?",
+            "q": "The carbamate amide group is cleaved in which of the following steps?",
             "choices": [
               "Step 2",
               "Step 3",
@@ -1993,7 +1897,7 @@ const CP_POOL = [
           "4C"
         ],
         "title": "A Low-Charge Cellulose-Binding Protein",
-        "passage": "Low surface charge is known to promote protein aggregation. A study changed a cellulose-binding, low-charge, wild-type cellulose-binding module (the CBM) into two variants (CBM-2 and CBM-3) with even less charge. The CBM has ionizable side chains from only K12, E40, R66, and H85 (pKa = 6), and its surface carries three times as many Ser and Thr residues as more highly charged modules. CBM-2 contains K12M, E40Q, R66M, and H85F. CBM-3 is the N-terminally acetylated form of CBM-2. In all three, residues W24, W31, and W58 are essential for cellulose binding because their side chains donate hydrogen bonds. The three bound cellulose with very similar strengths, independent of pH from pH 4 to 8. Size-exclusion chromatography showed that all three were monomers.\n\nTable 1 Chemical denaturation midpoints (Cm) at pH 3.0 and pH 7.0: CBM, 1.62 M and 2.31 M; CBM-2, 2.28 M and 2.26 M; CBM-3, 2.20 M and 2.33 M.\n\nModule structures were studied at 376 MHz with an NMR spectrometer containing a 9.40 T magnet, using ¹⁹F NMR of a 5-fluorotryptophan placed at W31. As in proton NMR, nearby positive charges increase the ¹⁹F chemical shift. Bacteria were grown in media containing (¹⁵NH₄)₂SO₄ so that ¹⁴N was replaced by ¹⁵N in the expressed CBM and CBM-2. At pH 5, the ¹⁹F chemical shift of CBM-2 was the same as at pH 8, with an N-terminal pKa of 7.8.",
+        "passage": "Low surface charge is known to promote protein aggregation. A study changed a low-charge, wild-type cellulose-binding module (the CBM) into two variants (CBM-2 and CBM-3) with even less charge. The CBM has ionizable side chains from only K12, E40, R66, and H85 (pKa = 6), and its surface carries three times as many Ser and Thr residues as more highly charged modules. CBM-2 contains K12M, E40Q, R66M, and H85F. CBM-3 is the N-terminally acetylated form of CBM-2. In all three, residues W24, W31, and W58 are essential for cellulose binding because their side chains donate hydrogen bonds. The three bound cellulose with very similar strengths, independent of pH from pH 4 to 8. Size-exclusion chromatography showed that all three were monomers.\n\nTable 1 Chemical denaturation midpoints (Cm) at pH 3.0 and pH 7.0: CBM, 1.62 M and 2.31 M; CBM-2, 2.28 M and 2.26 M; CBM-3, 2.20 M and 2.33 M.\n\nModule structures were studied at 376 MHz with an NMR spectrometer containing a 9.40 T magnet, using ¹⁹F NMR of a 5-fluorotryptophan placed at W31. As in proton NMR, nearby positive charges increase the ¹⁹F chemical shift. Bacteria were grown in media containing (¹⁵NH₄)₂SO₄ so that ¹⁴N was replaced by ¹⁵N in the expressed CBM and CBM-2. At pH 5, the ¹⁹F chemical shift of CBM-2 was the same as at pH 8, with an N-terminal pKa of 7.8.",
         "questions": [
           {
             "q": "Which CBM variant most likely has cellulose-binding affinity similar to the CBM?",
@@ -2012,7 +1916,7 @@ const CP_POOL = [
             "id": "p_cpq3_5_q1"
           },
           {
-            "q": "What is the most likely role of the Ser and Thr residues on the surface of the CBM?",
+            "q": "What role do the Ser and Thr residues on the CBM surface most likely play?",
             "choices": [
               "Catalyze reactions",
               "Enforce aggregation",
@@ -2045,7 +1949,7 @@ const CP_POOL = [
             "id": "p_cpq3_5_q3"
           },
           {
-            "q": "What is the approximate average energy per photon at the frequency used by the NMR spectrometer described in the passage? (Note: h = 6.63 × 10⁻³⁴ J•s.)",
+            "q": "The NMR spectrometer described in the passage operates at a frequency that corresponds to what approximate average energy per photon? (Note: h = 6.63 × 10⁻³⁴ J•s.)",
             "choices": [
               "1.5 × 10⁻²⁵ J",
               "2.5 × 10⁻²⁵ J",
@@ -2062,9 +1966,9 @@ const CP_POOL = [
             "id": "p_cpq3_5_q4"
           },
           {
-            "q": "The constant γ for a nucleus analyzed by NMR can be calculated from the equation γ = 2π•f•B⁻¹, where f is the frequency (MHz) and B is the magnetic field strength (T). What is the numerical value of γ for ¹⁹F based on the passage?",
+            "q": "For a nucleus analyzed by NMR, the constant γ can be calculated from the equation γ = 2π•f•B⁻¹, with the frequency f in MHz and the magnetic field strength B in T. Based on the passage, what is the numerical value of γ (in MHz•T⁻¹) for ¹⁹F?",
             "choices": [
-              "80 × 2π MHz•T⁻¹",
+              "80 × 2π",
               "60 × 2π",
               "40 × 2π",
               "20 × 2π"
@@ -2088,7 +1992,7 @@ const CP_POOL = [
           "Approximate radial size of an electron cloud",
           "Approximate shape of an electron cloud",
           "Number of valence electrons that orbit a nucleus",
-          "Number of protons and neutrons found in the nucleus of an atom"
+          "Number of protons and neutrons in an atomic nucleus"
         ],
         "ans": 1,
         "cat": "4E",
@@ -2134,7 +2038,7 @@ const CP_POOL = [
         "id": "cp_q3_sa3"
       },
       {
-        "q": "A person, whose eye has a lens-to-retina distance of 2.5 cm, can only clearly see objects that are closer than 0.50 m away. What is the strength S of the person's eye lens? (Note: Use the thin lens formula.)",
+        "q": "A person, whose eye has a lens-to-retina distance of 2.5 cm, can only clearly see objects that are closer than 0.50 m away. Using the thin lens formula, what is the strength S of this person's eye lens?",
         "choices": [
           "−40 D",
           "−8 D",
@@ -2151,7 +2055,7 @@ const CP_POOL = [
         "id": "cp_q3_sa4"
       },
       {
-        "q": "The equation for calculating mean arterial pressure (MAP) is shown. MAP = [(2 × diastolic) + systolic]/3. What is the MAP of a person whose blood pressure is 128/80 mmHg?",
+        "q": "Mean arterial pressure (MAP) is calculated with the equation MAP = [(2 × diastolic) + systolic]/3. If a person has a blood pressure of 128/80 mmHg, what is the person's MAP?",
         "choices": [
           "76 mmHg",
           "80 mmHg",
@@ -2247,10 +2151,10 @@ const CP_POOL = [
         "passage": "Nucleophilic substitution at a saturated carbon is one of the most widely studied reaction types in organic chemistry. Figure 1 shows a substitution that follows an SN2 mechanism, and Figure 2 shows one that follows an SN1 mechanism. In the SN2 mechanism, a nucleophile (Nu) displaces the leaving group (LG) in a single direct step. Because the nucleophile approaches the carbon from the side opposite the leaving group, the configuration at that carbon is inverted. In the SN1 mechanism, the leaving group departs first to give a carbocation intermediate. The planar carbocation can be attacked from either face, so the substituted carbon may end up with inverted or retained configuration. Figures 3 and 4 show the products of two such reactions.\n\nFigure 3 SN2 reaction of 1-hexanol: 1-hexanol reacts with HBr to give 1-bromohexane.\n\nFigure 4 Reaction of 2-methyl-2-pentanol: 2-methyl-2-pentanol reacts with HCl and HBr to give 2-chloro-2-methylpentane, 2-bromo-2-methylpentane and 2-methyl-2-pentene.\n\nThe reaction in Figure 3 speeds up when the concentration of the alcohol, the halide or H⁺ is raised. The reaction in Figure 4 speeds up when the concentration of the alcohol or H⁺ is raised, but its rate does not depend on the halide concentration.",
         "questions": [
           {
-            "q": "If 2-hexanol replaces 1-hexanol in the reaction shown in Figure 3, the rate of substitution is less because:",
+            "q": "The rate of substitution in the reaction shown in Figure 3 is less if 2-hexanol replaces 1-hexanol because:",
             "choices": [
               "the C–O bond in 2-hexanol is stronger than the C–O bond in 1-hexanol.",
-              "there is a competing elimination reaction that slows the rate of substitution.",
+              "a competing elimination reaction slows the rate of substitution.",
               "there is more steric hindrance at the oxygen atom in 2-hexanol than in 1-hexanol, making protonation less likely.",
               "there is more steric hindrance at the 2-position of 2-hexanol than at the 1-position of 1-hexanol."
             ],
@@ -2263,7 +2167,7 @@ const CP_POOL = [
             "id": "p_cpq4_1_q1"
           },
           {
-            "q": "If Reaction 2 (Figure 4) is repeated with HCl and 3-methyl-2-pentanol, which of the following compounds is NOT a direct product (without rearrangement)?",
+            "q": "If Reaction 2 (Figure 4) is repeated with HCl and 3-methyl-2-pentanol, which compound is NOT formed as a direct product (without rearrangement)?",
             "choices": [
               "3-Chloro-3-methylpentane",
               "2-Chloro-3-methylpentane",
@@ -2280,7 +2184,7 @@ const CP_POOL = [
             "id": "p_cpq4_1_q2"
           },
           {
-            "q": "If a solution containing the compounds shown in Figure 4 is injected into a gas-liquid chromatograph, the first peak observed in the gc trace is attributable to which compound?",
+            "q": "A gas-liquid chromatograph is used to analyze a solution containing the compounds shown in Figure 4. Which compound is responsible for the first peak observed in the gc trace?",
             "choices": [
               "2-Methyl-2-pentanol",
               "2-Methyl-2-pentene",
@@ -2375,7 +2279,7 @@ const CP_POOL = [
             "id": "p_cpq4_2_q3"
           },
           {
-            "q": "Sr(OH)₂ and SrCl₂ in the reaction shown in Equation 1 are best described as compounds of:",
+            "q": "In the reaction shown in Equation 1, both Sr(OH)₂ and SrCl₂ are best described as compounds of:",
             "choices": [
               "an alkali metal.",
               "an alkaline earth metal.",
@@ -2405,7 +2309,7 @@ const CP_POOL = [
         "passage": "Sulfur compounds give leeks their characteristic flavor and properties. Compound A is the precursor of most of these flavor compounds and is converted to Compound B by the enzyme alliinase (Reaction 1, unbalanced). Alliinase depends on the cofactor pyridoxal phosphate (PLP, vitamin B6). PLP is a flat molecule containing a six-membered ring, a hydroxyl group, an aldehyde group and a phosphate group. PLP is bound covalently to alliinase as an aldimine with the side chain of the residue at position 248. During catalysis, this aldimine is exchanged for one formed with the substrate, which enables Reaction 1. Compound B is a highly reactive sulfenic acid whose pKa is estimated at 12.3. Compound B condenses rapidly and spontaneously to give Compound C, one of the main flavor compounds of leeks (Reaction 2). When a leek is cut, the cell contents mix and Compound B meets the enzyme lachrymatory factor synthase (LFS). LFS catalyzes Reaction 3, which forms Compound D, a strong lachrymator (tearing agent). Researchers hope to use these findings to produce flavorful leeks that do not cause tearing when they are cut.\n\nReaction 1 (unbalanced): Compound A, CH₃CH₂CH₂S(O)CH₂CH(NH₃⁺)COO⁻ → Compound B, CH₃CH₂CH₂SOH + CH₃COCOO⁻ (pyruvate)\n\nReaction 2: 2 Compound B → Compound C + H₂O\n\nReaction 3: Compound B → Compound D (catalyzed by LFS)",
         "questions": [
           {
-            "q": "Based on the passage, which type of inhibitor will provide a flavorful leek that does not cause tearing? An inhibitor of:",
+            "q": "Based on the passage, a flavorful leek that does not cause tearing will be provided by which type of inhibitor? An inhibitor of:",
             "choices": [
               "Compound A synthesis",
               "alliinase",
@@ -2421,7 +2325,7 @@ const CP_POOL = [
             "id": "p_cpq4_3_q1"
           },
           {
-            "q": "When the covalent attachment to alliinase is broken, PLP is still held rigidly in the active site by a salt bridge and a π-stacking interaction. These interactions are most likely provided by the side chains of which amino acids? (Note: The salt bridging amino acid is listed first.)",
+            "q": "After its covalent attachment to alliinase is broken, PLP remains rigidly held in the active site by two interactions, a salt bridge and π-stacking. The side chains of which amino acids most likely provide these interactions? (Note: The amino acid that forms the salt bridge is listed first.)",
             "choices": [
               "Asp and Trp",
               "Glu and Ser",
@@ -2437,7 +2341,7 @@ const CP_POOL = [
             "id": "p_cpq4_3_q2"
           },
           {
-            "q": "Which reactant and product (one equivalent each) are necessary to balance Reaction 1?",
+            "q": "To balance Reaction 1, which reactant and product (one equivalent each) are necessary?",
             "choices": [
               "Reactant = H₂O, product = NO₃⁻",
               "Reactant = H₂O, product = NH₄⁺",
@@ -2481,7 +2385,7 @@ const CP_POOL = [
           "5D"
         ],
         "title": "Epigenetic Modification and i-Motif Stability",
-        "passage": "Quadruplexes are DNA secondary structures that can form in G-rich or C-rich sequences, either from four separate single strands or by the folding of one single strand. C-rich i-motifs (iMs) form when hemiprotonated C–C⁺ base pairs intercalate and stabilize the structure. In mammalian cells, iMs can carry two epigenetic modifications: methylation and hydroxymethylation. The presence of 5-methylcytosine (5mC) or 5-hydroxymethylcytosine (5hmC) in a C-rich sequence may therefore change iM stability. To test this, researchers subjected three 24-nucleotide sequences to pH and thermal denaturation. The wild-type (WT) sequence was 5′–TACCCTTCCCTACCCCTTCCCTAT–3′, and the modified sequences carried either a 5mC (5mC-WT) or a 5hmC (5hmC-WT) at position four. The pH-dependent unfolding of each oligonucleotide was followed by circular dichroism (CD) spectroscopy. The CD signal was recorded at 288 nm, and the DNA concentration was 4 μM. Figure 1 gives the results as the transition pH (pK) and the slope of the transition for each oligonucleotide: WT, pK 6.6 and slope 3.2; 5mC-WT, pK 6.2 and slope 2.1; 5hmC-WT, pK 6.0 and slope 1.8. Thermal denaturation was also followed at 288 nm. The midpoints of denaturation for WT, 5mC-WT and 5hmC-WT were 44.0 °C, 41.2 °C and 39.8 °C, respectively.",
+        "passage": "Quadruplexes are DNA secondary structures that can form in G-rich or C-rich sequences, either from four separate single strands or by the folding of one single strand. C-rich i-motifs (iMs) form when hemiprotonated C–C⁺ base pairs intercalate and stabilize the structure. In mammalian cells, iMs can carry two epigenetic modifications: methylation and hydroxymethylation. The presence of 5-methylcytosine (5mC) or 5-hydroxymethylcytosine (5hmC) in a C-rich sequence may therefore change iM stability. To test this, researchers subjected three 24-nucleotide sequences to pH and thermal denaturation. The wild-type (WT) sequence was 5′–TACCCTTCCCTACCCCTTCCCTAT–3′, and in the modified sequences position four was occupied by a 5mC (5mC-WT) or by a 5hmC (5hmC-WT). The pH-dependent unfolding of each oligonucleotide was followed by circular dichroism (CD) spectroscopy. The CD signal was recorded at 288 nm, and the DNA concentration was 4 μM. Figure 1 gives the results as the transition pH (pK) and the slope of the transition for each oligonucleotide: WT, pK 6.6 and slope 3.2; 5mC-WT, pK 6.2 and slope 2.1; 5hmC-WT, pK 6.0 and slope 1.8. Thermal denaturation was also followed at 288 nm. The midpoints of denaturation for WT, 5mC-WT and 5hmC-WT were 44.0 °C, 41.2 °C and 39.8 °C, respectively.",
         "figure": {
           "caption": "Figure 1 pH-dependent unfolding of the three oligonucleotides (CD at 288 nm)",
           "columns": ["Oligonucleotide", "Transition pH (pK)", "Slope of the transition"],
@@ -2489,7 +2393,7 @@ const CP_POOL = [
         },
         "questions": [
           {
-            "q": "Which two classes of enzymes are needed in the two-step conversion of cytosine to 5-hydroxymethylcytosine (5hmC)?",
+            "q": "Cytosine is converted to 5-hydroxymethylcytosine (5hmC) in two steps. Which two classes of enzymes are needed for this conversion?",
             "choices": [
               "Transferase and oxidoreductase",
               "Hydrolase and ligase",
@@ -2505,7 +2409,7 @@ const CP_POOL = [
             "id": "p_cpq4_4_q1"
           },
           {
-            "q": "What is the correct expression for the ΔG′° for the transition observed in the experiments described in the passage?",
+            "q": "Which expression correctly gives the ΔG′° for the transition that was observed in the experiments described in the passage?",
             "choices": [
               "ΔG′° = –RTe([native]/[unfolded])",
               "ΔG′° = –RTe([unfolded]/[native])",
@@ -2521,7 +2425,7 @@ const CP_POOL = [
             "id": "p_cpq4_4_q2"
           },
           {
-            "q": "Which statement about the unfolding cooperativity and pK of the oligonucleotides is consistent with the data in Figure 1?",
+            "q": "The data in Figure 1 are consistent with which statement about the pK and unfolding cooperativity of the oligonucleotides?",
             "choices": [
               "The oligonucleotide with the highest pK displays the highest unfolding cooperativity.",
               "The oligonucleotide with the lowest pK displays the highest unfolding cooperativity.",
@@ -2537,12 +2441,12 @@ const CP_POOL = [
             "id": "p_cpq4_4_q3"
           },
           {
-            "q": "Based on the information in the passage and in Figure 1, what effect does epigenetic modification have on iM pH-dependent denaturation?",
+            "q": "How does epigenetic modification affect iM pH-dependent denaturation, based on the information in the passage and in Figure 1?",
             "choices": [
-              "Both methylation and hydroxymethylation result in significantly decreased stability because cytosine is more readily deprotonated.",
-              "Both methylation and hydroxymethylation result in significantly decreased stability because cytosine is more readily protonated.",
-              "Only hydroxymethylation results in significantly decreased stability because cytosine is more readily deprotonated.",
-              "Only hydroxymethylation results in significantly decreased stability because cytosine is more readily protonated."
+              "Methylation and hydroxymethylation both significantly decrease stability, because cytosine is deprotonated more readily.",
+              "Methylation and hydroxymethylation both significantly decrease stability, because cytosine is protonated more readily.",
+              "Only hydroxymethylation significantly decreases stability, because cytosine is deprotonated more readily.",
+              "Only hydroxymethylation significantly decreases stability, because cytosine is protonated more readily."
             ],
             "ans": 0,
             "cat": "5D",
@@ -2583,10 +2487,10 @@ const CP_POOL = [
           "5D"
         ],
         "title": "Virus-Built Wires for a Battery Electrode",
-        "passage": "Researchers used the biosynthetic machinery of viruses to build nanometer-scale wires and showed that they work in small lithium ion batteries. Lithium ion batteries of this type run at about 4.1 V according to Reaction 1.\n\nLiC₆ + MnO₂ → C₆ + LiMnO₂   (Reaction 1)\n\nViruses were engineered to make altered copies of an envelope protein that sits on the outside of the virus and shields its DNA. The altered protein carried four glutamate residues at its N-terminus. The engineered virus particles were treated with 2.0 mL of 4.0 mM MnCl₂(aq), which causes the cation to bind. Reduction to the metal followed by oxidation in air coated the viruses with Mn₃O₄, according to chemical analysis. The coated viruses were 80% Mn₃O₄ by mass. A battery was built with Li(s) as one electrode and, as the other, a carbon rod covered with 15.0 mg of Mn₃O₄-coated viruses. Between the two electrodes was a compartment of LiBF₄ dissolved in ethylene carbonate. After 25 charge–discharge cycles, the battery held a maximum charge per unit mass of coating of 550 mAh/g. A peptide with the sequence SVSVGMKPSPRP was found to bind strongly to colloidal silver particles. The virus was then altered so that it made envelope proteins with the N-terminal EEEE sequence as well as a smaller fraction carrying the silver-binding motif. Treatment with colloidal silver (4 × 10¹³ particles/mL) and MnCl₂ (4.0 mM), followed by reduction and air oxidation, gave hybrid virus particles covered with both silver and Mn₃O₄. A battery built the same way, but with 5.0 mg of hybrid virus particles, held a maximum charge per unit mass of coating of 750 mAh/g.",
+        "passage": "Researchers used the biosynthetic machinery of viruses to build nanometer-scale wires and showed that they work in small lithium ion batteries. Lithium ion batteries of this type run at about 4.1 V according to Reaction 1.\n\nLiC₆ + MnO₂ → C₆ + LiMnO₂   (Reaction 1)\n\nViruses were engineered to make altered copies of an envelope protein that sits on the outside of the virus and shields its DNA. The altered protein carried four glutamate residues at its N-terminus. The engineered virus particles were treated with 2.0 mL of 4.0 mM MnCl₂(aq), which causes the cation to bind. Reduction to the metal followed by oxidation in air coated the viruses with Mn₃O₄, according to chemical analysis. The coated viruses were 80% Mn₃O₄ by mass. A battery was built with Li(s) as one electrode and, as the other, a carbon rod covered with 15.0 mg of Mn₃O₄-coated viruses. Between the two electrodes was a compartment of LiBF₄ dissolved in ethylene carbonate. The maximum charge per unit mass of coating that the battery held after 25 charge–discharge cycles was 550 mAh/g. A peptide with the sequence SVSVGMKPSPRP was found to bind strongly to colloidal silver particles. The virus was then altered so that it made envelope proteins with the N-terminal EEEE sequence as well as a smaller fraction carrying the silver-binding motif. Treatment with colloidal silver (4 × 10¹³ particles/mL) and MnCl₂ (4.0 mM), followed by reduction and air oxidation, gave hybrid virus particles covered with both silver and Mn₃O₄. The maximum charge per unit mass of coating was 750 mAh/g for a battery built the same way, but with 5.0 mg of hybrid virus particles.",
         "questions": [
           {
-            "q": "The solution used to treat the engineered virus particles contained a total of how many moles of MnCl₂?",
+            "q": "How many total moles of MnCl₂ were contained in the solution used to treat the engineered virus particles?",
             "choices": [
               "8 μmol",
               "80 μmol",
@@ -2634,7 +2538,7 @@ const CP_POOL = [
             "id": "p_cpq4_5_q3"
           },
           {
-            "q": "Based on the passage, which functional group has a high affinity for the Mn(II) ion?",
+            "q": "Based on the passage, the Mn(II) ion is bound with high affinity by which functional group?",
             "choices": [
               "Amide",
               "Carboxylate",
@@ -2673,10 +2577,10 @@ const CP_POOL = [
       {
         "q": "An ultrasound examination could show the motion of a heart valve. In order to image this motion, the ultrasound examination device requires what minimal information?",
         "choices": [
-          "The speeds of the sound and of the moving object.",
-          "The speed of the sound, and the frequencies of the sound waves emitted and observed.",
-          "The speeds of the sound and of the moving object, and the frequencies emitted and observed.",
-          "The speeds of the sound and of the moving object, and the frequencies and wavelengths emitted and observed."
+          "The speeds of both the sound and the moving object.",
+          "The speed of the sound, and the emitted and observed frequencies of the sound waves.",
+          "The speeds of both the sound and the moving object, and the emitted and observed frequencies.",
+          "The speeds of both the sound and the moving object, and the emitted and observed frequencies and wavelengths."
         ],
         "ans": 1,
         "cat": "4D",
@@ -2705,7 +2609,7 @@ const CP_POOL = [
         "id": "cp_q4_sa2"
       },
       {
-        "q": "A tall tube is evacuated, and its stopcock closed. The open end of the tube is immersed into a container of oil (density 0.8 × 10³ kg/m³) that is open to the atmosphere (pressure 10⁵ N/m²). When the stopcock is opened, how far up the tube will the oil rise?",
+        "q": "The stopcock of a tall tube is closed after the tube has been evacuated. The tube's open end is then immersed into a container of oil (density 0.8 × 10³ kg/m³) that is open to the atmosphere (pressure 10⁵ N/m²). How far up the tube will the oil rise when the stopcock is opened?",
         "choices": [
           "1.25 m",
           "6.25 m",
@@ -2722,7 +2626,7 @@ const CP_POOL = [
         "id": "cp_q4_sa3"
       },
       {
-        "q": "Which of the following is a third period element that is a covalent network solid in its standard state?",
+        "q": "In its standard state, which of the following is a covalent network solid and also a third period element?",
         "choices": [
           "Silicon",
           "Arsenic",
@@ -2739,7 +2643,7 @@ const CP_POOL = [
         "id": "cp_q4_sa4"
       },
       {
-        "q": "If a thin wire is placed between a screen and a bright source of light, a pattern of parallel dark and bright fringes appears on the screen. The phenomenon best explaining the formation of this pattern is:",
+        "q": "A pattern of parallel dark and bright fringes appears on a screen when a thin wire is placed between the screen and a bright source of light. The formation of this pattern is best explained by the phenomenon of:",
         "choices": [
           "refraction.",
           "polarization.",
@@ -2756,7 +2660,7 @@ const CP_POOL = [
         "id": "cp_q4_sa5"
       },
       {
-        "q": "Two open beakers I and II contain different volumes of the same liquid. Suppose that the pressure is measured at a point 20 cm below the surface of the liquid in each container. How will the pressures compare?",
+        "q": "Beakers I and II are both open and contain the same liquid, but in different volumes. In each beaker, the pressure is measured at a point 20 cm below the surface of the liquid. How will the pressures compare?",
         "choices": [
           "The pressures will be equal.",
           "Pressure in beaker I will be less.",
@@ -2773,7 +2677,7 @@ const CP_POOL = [
         "id": "cp_q4_sa6"
       },
       {
-        "q": "An object O is at a distance of four focal lengths from the center of a convex lens. What is the ratio of the height of the image to the height of the object?",
+        "q": "The center of a convex lens is at a distance of four focal lengths from an object O. What is the ratio of the image height to the object height?",
         "choices": [
           "1/4",
           "1/3",
@@ -2790,7 +2694,7 @@ const CP_POOL = [
         "id": "cp_q4_sa7"
       },
       {
-        "q": "Many antistatic brushes use the α-emitter ²¹⁰Po. Which of the following atoms is initially left behind by this decay?",
+        "q": "Many antistatic brushes use the α-emitter ²¹⁰Po. Which of the following atoms does this decay initially leave behind?",
         "choices": [
           "²⁰⁶Rn",
           "²⁰⁶Pb",
@@ -2833,7 +2737,7 @@ const CP_POOL = [
           "4A"
         ],
         "title": "A Rhenium-188 Generator for Heart Imaging",
-        "passage": "A hospital uses radioactive rhenium-188 (¹⁸⁸Re) for the nuclear angiography of a patient's heart, after Doppler ultrasound indicates that a lesion constricts the artery leading out of the left ventricle. The ¹⁸⁸Re necessary for the procedure is generated by a tungsten-188/rhenium-188 (¹⁸⁸W/¹⁸⁸Re) generator. In the generator, the radioactive ¹⁸⁸W adheres to an aluminum oxide column placed inside a glass tube. The ¹⁸⁸W decays to ¹⁸⁸Re, releasing a beta particle β⁻ and an antineutrino. To extract the ¹⁸⁸Re, a saline solution is passed through the glass tube and over the aluminum oxide column, as shown in Figure 1, a schematic in which saline enters at the top of the tube, flows over the column and leaves at the bottom as the eluate. The resulting eluate is sodium perrhenate (Na¹⁸⁸ReO₄).\n\nIn order for the perrhenate to be used as a tag for red blood cells, the hospital combines it with a stannous solution (such as stannous chloride), and Reaction 1 occurs: 2ReO₄⁻ + 3Sn²⁺ + 16H⁺ → 2Re⁴⁺ + 3Sn⁴⁺ + 8H₂O. This solution is introduced into a patient prior to a test that involves observing the heart at rest and during exercise on a stationary bicycle with a load of 25 W. ¹⁸⁸Re decays to ¹⁸⁸Os, emitting 155-keV gamma photons detected by a suitable camera. The resulting image of blood flow around and through the heart allows an accurate diagnosis of the patient's circulatory system. The radioactivity of ¹⁸⁸Re is shown in Table 1.",
+        "passage": "After Doppler ultrasound indicates that a patient has a lesion constricting the artery leading out of the left ventricle, a hospital uses radioactive rhenium-188 (¹⁸⁸Re) for nuclear angiography of the patient's heart. The ¹⁸⁸Re necessary for the procedure is generated by a tungsten-188/rhenium-188 (¹⁸⁸W/¹⁸⁸Re) generator. Inside a glass tube in the generator is an aluminum oxide column, to which the radioactive ¹⁸⁸W adheres. As the ¹⁸⁸W decays to ¹⁸⁸Re, a beta particle β⁻ and an antineutrino are released. The ¹⁸⁸Re is extracted by passing a saline solution through the glass tube so that it runs over the aluminum oxide column. Figure 1 is a schematic of this step, in which saline enters at the top of the tube, flows over the column and leaves at the bottom as the eluate. The resulting eluate is sodium perrhenate (Na¹⁸⁸ReO₄).\n\nSo that it can be used as a tag for red blood cells, the perrhenate is combined by the hospital with a stannous solution, such as one of stannous chloride, in Reaction 1: 2ReO₄⁻ + 3Sn²⁺ + 16H⁺ → 2Re⁴⁺ + 3Sn⁴⁺ + 8H₂O. Once this solution has been introduced into a patient, a test is performed in which the heart is observed both at rest and while the patient exercises on a stationary bicycle with a load of 25 W. A suitable camera detects the 155-keV gamma photons emitted as ¹⁸⁸Re decays to ¹⁸⁸Os. The patient's circulatory system can be accurately diagnosed from the resulting image, which shows blood flow through and around the heart. Table 1 shows the radioactivity of ¹⁸⁸Re.",
         "figure": {
           "caption": "Table 1 Radioactivity of ¹⁸⁸Re",
           "columns": [
@@ -2897,7 +2801,7 @@ const CP_POOL = [
             "id": "p_cpq5_1_q2"
           },
           {
-            "q": "The advantage of the Doppler ultrasound technique over the standard ultrasound technique is that it also allows:",
+            "q": "Compared with the standard ultrasound technique, the Doppler ultrasound technique has the advantage that it also allows:",
             "choices": [
               "distinguishing between fluids and tissue.",
               "measuring the blood flow.",
@@ -2941,7 +2845,7 @@ const CP_POOL = [
           "5B"
         ],
         "title": "An Uncompetitive Inhibitor of HIV-2 Protease",
-        "passage": "Human immunodeficiency virus 2 (HIV-2) protease inhibitors have been successful at lowering HIV-2 levels and slowing the onset of acquired immune deficiency syndrome (AIDS). However, because HIV-2 mutants are developing resistance to current protease inhibitors, new inhibitors such as Compound A (molar mass: 362 g•mol⁻¹) are being tested. Compound A contains a benzene ring, a C=O group, an N–N=N unit in a triazole ring, and an N–H group. Compound A has been shown to inhibit HIV-2 protease with Ki = 40.0 μM (Table 1). Ki is the dissociation constant for the enzyme-bound inhibitor, which is either EA or ESA, depending on the type of inhibitor. The peptide substrate for HIV-2 protease is KARVLFEAM. HIV-2 protease hydrolyzes only the peptide bond after leucine and before phenylalanine.\n\nNote: HIV-2 protease follows Michaelis–Menten kinetics. A Lineweaver–Burk plot of Vo⁻¹ versus [S]⁻¹, both without Compound A and with different concentrations of Compound A, generates a set of parallel straight lines with positive slopes.",
+        "passage": "Human immunodeficiency virus 2 (HIV-2) protease inhibitors have been successful at lowering HIV-2 levels and slowing the onset of acquired immune deficiency syndrome (AIDS). However, resistance to current protease inhibitors is developing in HIV-2 mutants, so new inhibitors, such as Compound A (molar mass: 362 g•mol⁻¹), are being tested. Compound A contains a benzene ring, a C=O group, an N–N=N unit in a triazole ring, and an N–H group. Compound A has been shown to inhibit HIV-2 protease with Ki = 40.0 μM (Table 1). For the enzyme-bound inhibitor, which is EA or ESA depending on the type of inhibitor, the dissociation constant is Ki. The peptide substrate for HIV-2 protease is KARVLFEAM. HIV-2 protease hydrolyzes only the peptide bond after leucine and before phenylalanine.\n\nNote: HIV-2 protease follows Michaelis–Menten kinetics. A Lineweaver–Burk plot of Vo⁻¹ versus [S]⁻¹, both without Compound A and with different concentrations of Compound A, generates a set of parallel straight lines with positive slopes.",
         "figure": {
           "caption": "Table 1 Kinetic parameters of HIV-2 protease with and without Compound A",
           "columns": [
@@ -2977,7 +2881,7 @@ const CP_POOL = [
         },
         "questions": [
           {
-            "q": "What quantity of Compound A must be provided to prepare 100.00 mL of solution with a concentration equal to Ki?",
+            "q": "To prepare 100.00 mL of a solution in which the concentration of Compound A equals Ki, what quantity of Compound A is needed?",
             "choices": [
               "36.2 mg",
               "18.1 mg",
@@ -2997,7 +2901,7 @@ const CP_POOL = [
             "choices": [
               "the Bose–Einstein Principle.",
               "the Heisenberg Uncertainty Principle.",
-              "the Le Châtelier's Principle.",
+              "Le Châtelier's Principle.",
               "the Pauli Exclusion Principle."
             ],
             "ans": 2,
@@ -3025,7 +2929,7 @@ const CP_POOL = [
             "id": "p_cpq5_2_q3"
           },
           {
-            "q": "In M⁻¹•s⁻¹ and μM, what should the approximate values of kcat/KM and Ki be, respectively, when [A] = 150 μM?",
+            "q": "When [A] = 150 μM, what are the approximate values expected for kcat/KM (in M⁻¹•s⁻¹) and Ki (in μM), respectively?",
             "choices": [
               "30 and 10.0",
               "60 and 20.0",
@@ -3055,7 +2959,7 @@ const CP_POOL = [
           "4D"
         ],
         "title": "Velocity Fluctuations of DNA in a Gel",
-        "passage": "Researchers studied the fluctuations in the velocity of individual DNA molecules extracted from a 48 kb chain using the agarose gel electrophoresis technique. Molecules were extracted after dilution with buffer to 0.8 μg/mL, heated for 10 min to 65°C, and then cooled to 4°C. The pH = 8.5 buffer contained 30 mM of Compound 1, a tris-type amine buffer, and 30 mM of boric acid. Researchers separated 12 molecules and studied their images with a microscope of 60× magnification, lit by a hydrogen lamp whose visible emission lines lie at 410, 434, 486 and 656 nm.\n\nThe application of a uniform electric field E = 4.0 ± 0.1 V/cm caused the increase in time of the displacement of the center of mass of the molecules. Each molecule underwent a different displacement. After 20 s of motion, the maximum displacement was 40 μm. The average displacement for all 12 molecules is shown in Figure 1, a plot of displacement against time with error bars of ±1 SD, and their average velocity is shown in Figure 2, which is derived from Figure 1. Positive values of data correspond to motion in the direction of the electric field that was applied at t = 0.",
+        "passage": "Using the agarose gel electrophoresis technique, researchers studied how the velocity of individual DNA molecules, extracted from a 48 kb chain, fluctuated. After being diluted with buffer to 0.8 μg/mL, molecules were extracted, heated for 10 min to 65°C, and then cooled to 4°C. The pH = 8.5 buffer contained 30 mM of Compound 1, a tris-type amine buffer, and 30 mM of boric acid. Researchers separated 12 molecules and studied their images with a microscope of 60× magnification, lit by a hydrogen lamp whose visible emission lines lie at 410, 434, 486 and 656 nm.\n\nWhen a uniform electric field E = 4.0 ± 0.1 V/cm was applied, the displacement of the center of mass of the molecules increased in time. The displacement was different for each molecule, and its maximum after 20 s of motion was 40 μm. The average displacement for all 12 molecules is shown in Figure 1, a plot of displacement against time with error bars of ±1 SD, and their average velocity is shown in Figure 2, which is derived from Figure 1. Data with positive values represent motion in the direction opposite to the electric field, which was applied at t = 0.",
         "questions": [
           {
             "q": "If the wavelength of a light beam were halved, its frequency would be:",
@@ -3074,7 +2978,7 @@ const CP_POOL = [
             "id": "p_cpq5_3_q1"
           },
           {
-            "q": "What feature of the DNA molecules used in the experiment enables them to interact with the applied electric field?",
+            "q": "The DNA molecules used in the experiment are able to interact with the applied electric field because of what feature?",
             "choices": [
               "Molecules have net electric charge.",
               "Molecules were obtained from a chain structure.",
@@ -3090,7 +2994,7 @@ const CP_POOL = [
             "id": "p_cpq5_3_q2"
           },
           {
-            "q": "According to the passage, the buffer used to dilute the intact chain was:",
+            "q": "The passage indicates that the intact chain was diluted with a buffer that was:",
             "subj": "gen_chem",
             "choices": [
               "weakly acidic.",
@@ -3107,7 +3011,7 @@ const CP_POOL = [
             "id": "p_cpq5_3_q3"
           },
           {
-            "q": "The first pKa of boric acid is 9.2. What is the ratio of the concentrations of [B(OH)₄]⁻ (the basic form) to B(OH)₃ (the acid form) in the solutions used in the experiment?",
+            "q": "Boric acid has a first pKa of 9.2. In the solutions used in the experiment, what is the ratio of the concentration of [B(OH)₄]⁻ (the basic form) to that of B(OH)₃ (the acid form)?",
             "subj": "gen_chem",
             "choices": [
               "5",
@@ -3137,7 +3041,7 @@ const CP_POOL = [
           "4E"
         ],
         "title": "Starch Synthase and Starch Phosphorylation",
-        "passage": "Starch synthase catalyzes the lengthening of starch polymers through the addition of glucose. The reaction consists of transferring a glucosyl moiety from adenosine diphosphate glucose (ADP-glucose, Figure 1) to the nonreducing end of the starch molecule along with the release of ADP. ADP-glucose is formed from the enzymatically-catalyzed reaction between glucose 1-phosphate and ATP. It was discovered that approximately one out of every 300–800 glucose molecules in leaf starch contains phosphate groups covalently linked to the C3 and C6 positions as monoesters. It is hypothesized that starch synthase is responsible for the phosphorylation. Figure 1 shows ADP-glucose: glucose bonded through its C1 oxygen to the terminal phosphate of ADP.\n\nStarch excess 4 (sex4) is a plant disorder that is characterized by the formation of deposits of sparsely branched, insoluble starch-like polymers in the leaves. These deposits contain a much larger amount of covalently-linked phosphate compared to normal starch. The abundance of phosphate has been linked to a mutation in the gene for SEX4, a phosphatase specific to carbohydrates.\n\nIn order to test if starch synthase is responsible for starch phosphorylation, both ADP-[U-¹⁴C]glucose and [β-³³P]ADP-glucose were incubated with leaf extracts from wild-type (WT) plants and plants lacking leaf starch synthase (SSKO). The reaction products were separated by SDS-PAGE and visualized by autoradiography that detects the products of β⁻ decay (Figure 2). The data were normalized to account for the different decay rates. The samples were also treated with α-amylase, an enzyme that breaks down starch, and assayed in the same manner. Figure 2 shows the bands from the leaf extracts visualized with either ¹⁴C or ³³P decay, in lanes run with (+) and without (–) α-amylase (described: without α-amylase, both the ¹⁴C and the ³³P images show a strong band for WT and only a faint band for SSKO; with α-amylase, the bands are gone in both images).",
+        "passage": "Starch polymers are lengthened through the addition of glucose in a reaction catalyzed by starch synthase. A glucosyl moiety is transferred from adenosine diphosphate glucose (ADP-glucose, Figure 1) to the nonreducing end of the starch molecule, and ADP is released. An enzymatically-catalyzed reaction between ATP and glucose 1-phosphate results in the formation of ADP-glucose. It was discovered that approximately one out of every 300–800 glucose molecules in leaf starch contains phosphate groups covalently linked to the C3 and C6 positions as monoesters. It is hypothesized that starch synthase is responsible for the phosphorylation. Figure 1 shows ADP-glucose: glucose bonded through its C1 oxygen to the terminal phosphate of ADP.\n\nThe plant disorder starch excess 4 (sex4) is characterized by leaves in which insoluble, sparsely branched starch-like polymers form deposits. Compared to normal starch, these deposits have a much larger content of covalently-linked phosphate. A mutation in the gene for SEX4, a phosphatase specific to carbohydrates, has been linked to this abundance of phosphate.\n\nIn order to test if starch synthase is responsible for starch phosphorylation, both ADP-[U-¹⁴C]glucose and [β-³³P]ADP-glucose were incubated with leaf extracts from wild-type (WT) plants and plants lacking leaf starch synthase (SSKO). SDS-PAGE was used to separate the reaction products, and autoradiography, which detects the products of β⁻ decay, was used to visualize them (Figure 2). Because the decay rates differ, the data were normalized to account for this. Samples treated with α-amylase, an enzyme that breaks down starch, were also assayed in the same manner. Figure 2 shows the bands from the leaf extracts visualized with either ¹⁴C or ³³P decay, in lanes run with (+) and without (–) α-amylase (described: without α-amylase, both the ¹⁴C and the ³³P images show a strong band for WT and only a faint band for SSKO; with α-amylase, the bands are gone in both images).",
         "questions": [
           {
             "q": "Which structure represents a phosphorylated subunit of starch as described in the passage?",
@@ -3189,7 +3093,7 @@ const CP_POOL = [
             "id": "p_cpq5_4_q3"
           },
           {
-            "q": "Addition of SEX4 to the reaction mixtures used to generate the data in Figure 2 will result in:",
+            "q": "If SEX4 is added to the reaction mixtures from which the data in Figure 2 were generated, the result will be:",
             "choices": [
               "a decrease in the intensity of the band representing WT without α-amylase when visualized with ¹⁴C decay.",
               "an increase in the intensity of the band representing WT without α-amylase when visualized with ¹⁴C decay.",
@@ -3205,7 +3109,7 @@ const CP_POOL = [
             "id": "p_cpq5_4_q4"
           },
           {
-            "q": "The radioactive decay described in the passage results in the formation of which two atoms?",
+            "q": "Which two atoms are formed as a result of the radioactive decay described in the passage?",
             "subj": "physics",
             "choices": [
               "N and S",
@@ -3234,10 +3138,10 @@ const CP_POOL = [
           "4C"
         ],
         "title": "Making Polyaniline with Soybean Peroxidase",
-        "passage": "Conducting polymers have great potential for use in electronics applications because of their wide range of electrical, electrochemical, and optical properties. An example of such a polymer is polyaniline (PANI), which is synthesized by oxidizing aniline (Compound 1, Figure 1, which shows aniline, C₆H₅NH₂, and the PANI chain built from para-linked aniline units). Because of various limitations in the synthetic production of PANI, there is interest in producing PANI enzymatically.\n\nSoybean peroxidase (SBP) is a 37 kDa monomeric protein that contains a single iron(III) heme cofactor and two calcium ions. The heme iron is coordinated by a single histidine residue, and the calcium ions are coordinated by various Asp, Ser, Thr, Glu, Gly, and Asn residues through both side chain and backbone interactions. The substrate binding site of SBP interacts with aromatic rings of incoming substrates. SBP catalyzes the oxidation of aromatic amines and phenols. The oxidation occurs at the ring substituent. The proposed catalytic mechanism involves the formation of a porphyrin-based cation radical through reaction with hydrogen peroxide (Reaction 1). The aniline free radicals generated in the oxidation reactions undergo coupling to produce the dimer, and subsequent oxidation and coupling reactions produce the polymer.\n\nPolyanionic molecules can be used as templates in the SBP-catalyzed synthesis of PANI to ensure only the desired polymeric structure is obtained. The negative charge of the sulfate groups (pKa = 1.0) in dextran sulfate (DS) interacts with the incoming aniline molecules (pKa = 4.6) and forces them into a conformation that results in a linear polymer. The best-performing PANI had a maximum conductivity of 4.0 × 10⁻³ (Ω•cm)⁻¹.",
+        "passage": "Because their electrical, electrochemical, and optical properties span a wide range, conducting polymers have great potential in electronics applications. Polyaniline (PANI) is one such polymer; its synthesis proceeds by oxidizing aniline (Compound 1, Figure 1, which shows aniline, C₆H₅NH₂, and the PANI chain built from para-linked aniline units). Interest in producing PANI enzymatically has arisen because its synthetic production suffers from various limitations.\n\nSoybean peroxidase (SBP), a monomeric protein of 37 kDa, contains two calcium ions and a single iron(III) heme cofactor. A single histidine residue coordinates the heme iron, while various Asp, Ser, Thr, Glu, Gly, and Asn residues coordinate the calcium ions through both backbone and side chain interactions. The substrate binding site of SBP interacts with aromatic rings of incoming substrates. Aromatic amines and phenols are oxidized in reactions catalyzed by SBP, with the oxidation occurring at the ring substituent. In the proposed catalytic mechanism, reaction with hydrogen peroxide forms a porphyrin-based cation radical (Reaction 1). The oxidation reactions generate aniline free radicals, which undergo coupling to produce the dimer; the polymer is then produced by subsequent oxidation and coupling reactions.\n\nIn the SBP-catalyzed synthesis of PANI, polyanionic molecules can serve as templates to ensure that no polymeric structure other than the desired one is obtained. Dextran sulfate (DS) carries sulfate groups (pKa = 1.0) whose negative charge interacts with the incoming aniline molecules (pKa = 4.6), forcing them into a conformation that results in a linear polymer. The maximum conductivity of the best-performing PANI was 4.0 × 10⁻³ (Ω•cm)⁻¹.",
         "questions": [
           {
-            "q": "The structure of 4-hydroxybenzenesulfonate is HO–C₆H₄–SO₃⁻. Based on the passage, what is the structure of the product of the reaction between 4-hydroxybenzenesulfonate and SBP?",
+            "q": "The structure of 4-hydroxybenzenesulfonate is HO–C₆H₄–SO₃⁻. When 4-hydroxybenzenesulfonate reacts with SBP, what structure does the product of the reaction have, based on the passage?",
             "choices": [
               "•O–C₆H₄–SO₃⁻ (phenoxyl radical)",
               "HO–C₆H₃(•)–SO₃⁻ (ring radical)",
@@ -3254,7 +3158,7 @@ const CP_POOL = [
             "id": "p_cpq5_5_q1"
           },
           {
-            "q": "The side chain of which amino acid is most likely to be a substrate for SBP?",
+            "q": "Which amino acid has a side chain that is most likely to be a substrate for SBP?",
             "subj": "organic_chem",
             "choices": [
               "Lys",
@@ -3271,7 +3175,7 @@ const CP_POOL = [
             "id": "p_cpq5_5_q2"
           },
           {
-            "q": "Which atom is most likely involved in the coordination of calcium ions found in SBP?",
+            "q": "In the coordination of the calcium ions found in SBP, which atom is most likely involved?",
             "choices": [
               "Hydrogen",
               "Carbon",
@@ -3304,7 +3208,7 @@ const CP_POOL = [
             "id": "p_cpq5_5_q4"
           },
           {
-            "q": "What is the resistivity of the best-performing PANI described in the passage?",
+            "q": "The best-performing PANI described in the passage has what resistivity?",
             "subj": "physics",
             "choices": [
               "0.004 Ω•cm",
@@ -3325,7 +3229,7 @@ const CP_POOL = [
     ],
     "standalones": [
       {
-        "q": "The term \"ideal gas\" refers to a gas for which certain simplifying assumptions have been made. Which of the following is such an assumption?",
+        "q": "A gas is described by the term \"ideal gas\" when certain simplifying assumptions have been made about it. Which of the following is one of these assumptions?",
         "choices": [
           "The law PV² = nRT is strictly obeyed.",
           "Intermolecular forces are infinitely large.",
@@ -3359,7 +3263,7 @@ const CP_POOL = [
         "id": "cp_q5_sa2"
       },
       {
-        "q": "Which of the following reasons best explains why it is possible to separate a 1:1 mixture of 1-chloropentane and 1-pentanol by fractional distillation?",
+        "q": "It is possible to separate a 1:1 mixture of 1-chloropentane and 1-pentanol by fractional distillation. Which of the following reasons best explains why?",
         "choices": [
           "Both are polar.",
           "Both are nonpolar.",
@@ -3376,7 +3280,7 @@ const CP_POOL = [
         "id": "cp_q5_sa3"
       },
       {
-        "q": "An imine group contains what type of bonding interaction(s) between the C and N atoms?",
+        "q": "What type of bonding interaction(s) between the C and N atoms does an imine group contain?",
         "choices": [
           "One σ only",
           "One σ and one π only",
@@ -3393,7 +3297,7 @@ const CP_POOL = [
         "id": "cp_q5_sa4"
       },
       {
-        "q": "If all else is held constant, which of the following changes would NOT triple the volume of a gas?",
+        "q": "Which of the following changes would NOT triple the volume of a gas if all else is held constant?",
         "choices": [
           "Tripling the pressure",
           "Tripling the absolute temperature",
@@ -3410,7 +3314,7 @@ const CP_POOL = [
         "id": "cp_q5_sa5"
       },
       {
-        "q": "Consider fully protonated aspartic acid, with group I its α-COOH, group II its side-chain COOH, group III its α-NH₃⁺ and group IV its α-C–H. As the pH of a solution of this amino acid is raised, which group deprotonates first?",
+        "q": "Consider fully protonated aspartic acid, with group I its α-COOH, group II its side-chain COOH, group III its α-NH₃⁺ and group IV its α-C–H. If the pH of a solution of this amino acid is gradually raised, which group is the first to deprotonate?",
         "choices": [
           "I",
           "II",
@@ -3540,7 +3444,7 @@ const CP_POOL = [
             "id": "p_cpq6_1_q3"
           },
           {
-            "q": "What are the hybridization states of the carbon atoms involved in the conversion of trans to cis Compound 1?",
+            "q": "In the conversion of trans to cis Compound 1, what are the hybridization states of the carbon atoms involved?",
             "choices": [
               "sp",
               "sp²",
@@ -3587,7 +3491,7 @@ const CP_POOL = [
             "id": "p_cpq6_2_q1"
           },
           {
-            "q": "The energy of activation for the reaction described in the passage is given by the energy of:",
+            "q": "For the reaction described in the passage, the energy of activation is equal to the energy of:",
             "choices": [
               "the reactants minus the energy of the products.",
               "the products minus the energy of the reactants.",
@@ -3650,7 +3554,7 @@ const CP_POOL = [
         "passage": "When a builder drives nails by hand into dense hardwood, the work goes slowly. In such a job, the hammer blows do not land in a consistent way, and the nail can bend before it is fully driven. Builders often drive these nails instead with a single powered blow, during which a current is passed through a motor in a relatively short time (a few milliseconds). Such a blow can sink the nail fully in one stroke. The goal is that the nail head will then sit flush with the board. Occasionally, a builder must strike the same nail more than once. The tool builders use to deliver these blows is called a nail driver. Cordless nail drivers are carried in tool belts and are used by framers at job sites that have no power outlet. A cordless nail driver works by storing electric energy in a capacitor. A trigger is mounted on the handle, and current can be passed from the capacitor through the motor once the builder pulls the trigger. The nail driver must be built to allow repeated firing with a minimal time delay (less than a second) between nails. Suppose a 250-μF capacitor in a cordless nail driver needs to store 45 J at 600 V. Suppose further that half that energy is actually delivered to the nail in a time of 2.0 ms. A violet alignment laser on the tool's nose also projects a line of 400-nm light onto the board.",
         "questions": [
           {
-            "q": "Roughly to what height would a 1.5 kg stone need to be raised in order to have the same stored energy as the energy stored in the nail driver's capacitor?",
+            "q": "To have the same stored energy as the nail driver's capacitor, a 1.5 kg stone would need to be raised to roughly what height?",
             "choices": [
               "1.5 m",
               "3 m",
@@ -3666,7 +3570,7 @@ const CP_POOL = [
             "id": "p_cpq6_3_q1"
           },
           {
-            "q": "One company sells a nail driver for home use that uses an 18-volt DC battery. The battery is rated at 2.5 A•hr (amp•hour). Roughly how much charge can the battery deliver?",
+            "q": "One company sells a nail driver for home use that uses an 18-volt DC battery. The battery has a rating of 2.5 A•hr (amp•hour). Roughly what amount of charge can it deliver?",
             "choices": [
               "2.5 C",
               "45 C",
@@ -3698,12 +3602,12 @@ const CP_POOL = [
             "id": "p_cpq6_3_q3"
           },
           {
-            "q": "The electric field inside each of the conductors that forms the capacitor in the nail driver is zero. Which of the following reasons best explains why this is true?",
+            "q": "Each of the conductors that forms the capacitor in the nail driver has an electric field of zero inside it. Which of the following reasons best explains this observation?",
             "choices": [
-              "All of the electrons in the conductor are bound to atoms, and thus there is no way for an external electric field to penetrate atoms with no net charge.",
-              "Free electrons in the conductor arrange themselves on the surface so that the electric field they produce inside the conductor exactly cancels any external electric field.",
-              "Free electrons arrange themselves on the surface and throughout the interior so that the electric field they produce inside the conductor exactly cancels any external electric field.",
-              "All electrons, both free and bound, arrange themselves on the surface so that the electric field they produce inside the conductor exactly cancels any external electric field."
+              "Every electron in the conductor is bound to an atom, and an external electric field cannot penetrate atoms that have no net charge.",
+              "The conductor's free electrons arrange themselves on its surface, where they produce an electric field that exactly cancels any external electric field inside the conductor.",
+              "The conductor's free electrons arrange themselves on its surface and throughout its interior, where they produce an electric field that exactly cancels any external electric field inside the conductor.",
+              "All of the conductor's electrons, both free and bound, arrange themselves on its surface, where they produce an electric field that exactly cancels any external electric field inside the conductor."
             ],
             "ans": 1,
             "cat": "4C",
@@ -3727,7 +3631,7 @@ const CP_POOL = [
           "5E"
         ],
         "title": "Labeling a Lactone Pathway with Carbon-14",
-        "passage": "Fatty acids make up a class of saponifiable lipids whose carbon chains are built from two-carbon acetyl units. According to the acetate rule, neighboring acetyl units in a fatty acid chain are joined between the carbonyl carbon of one unit and the methyl carbon of the next (head-to-tail, Figure 1). Head-to-head and tail-to-tail joins, when they appear, are exceptions to this rule.\n\n[Figure 1 Three ways two acetyl units can be joined: head-to-tail (carbonyl carbon to methyl carbon), head-to-head (carbonyl carbon to carbonyl carbon), and tail-to-tail (methyl carbon to methyl carbon).]\n\nIn human metabolism, lanosterol, a C30 terpene (Compound 1, Figure 2), is used as a precursor for the synthesis of many lipids. 4-Hydroxydecanoic acid (Compound 2, Reaction 3) is a key intermediate in the biosynthesis of γ-decalactone (Compound 3), the lactone that gives peaches much of their aroma. The pathway by which optically active Compound 2 is made in yeast from acetate has been worked out by using acetyl-CoA made from acetate labeled with ¹³C at the carboxyl carbon (CH₃–¹³COO⁻).\n\n[Figure 2 Structure of lanosterol (Compound 1): four fused rings (6-6-6-5) with an –OH group on C3 and a branched eight-carbon side chain.]\n\nReaction 1 (chain elongation): 5 acetyl-CoA → 4-oxodecanoyl-CoA, the units joined head-to-tail, with the methyl carbon of the first acetyl unit becoming C10\nReaction 2 (4-oxoacyl-CoA reductase): 4-oxodecanoyl-CoA + NADPH + H⁺ → (R)-4-hydroxydecanoyl-CoA + NADP⁺\nReaction 3 (thioesterase): (R)-4-hydroxydecanoyl-CoA + H₂O → Compound 2 + CoA–SH",
+        "passage": "Fatty acids make up a class of saponifiable lipids whose carbon chains are built from two-carbon acetyl units. According to the acetate rule, the carbonyl carbon of one acetyl unit in a fatty acid chain is joined to the methyl carbon of the neighboring unit (head-to-tail, Figure 1). Tail-to-tail and head-to-head joins, when they appear, are exceptions to this rule.\n\n[Figure 1 Three ways two acetyl units can be joined: head-to-tail (carbonyl carbon to methyl carbon), head-to-head (carbonyl carbon to carbonyl carbon), and tail-to-tail (methyl carbon to methyl carbon).]\n\nIn human metabolism, lanosterol, a C30 terpene (Compound 1, Figure 2), is used as a precursor for the synthesis of many lipids. 4-Hydroxydecanoic acid (Compound 2, Reaction 3) is a key intermediate in the biosynthesis of γ-decalactone (Compound 3), the lactone that gives peaches much of their aroma. The pathway by which optically active Compound 2 is made in yeast from acetate has been worked out by using acetyl-CoA made from acetate labeled with ¹³C at the carboxyl carbon (CH₃–¹³COO⁻).\n\n[Figure 2 Structure of lanosterol (Compound 1): four fused rings (6-6-6-5) with an –OH group on C3 and a branched eight-carbon side chain.]\n\nReaction 1 (chain elongation, then oxidation at C4): 5 acetyl-CoA → 4-oxodecanoyl-CoA, the units joined head-to-tail, with the methyl carbon of the first acetyl unit becoming C10\nReaction 2 (4-oxoacyl-CoA reductase): 4-oxodecanoyl-CoA + NADPH + H⁺ → (R)-4-hydroxydecanoyl-CoA + NADP⁺\nReaction 3 (thioesterase): (R)-4-hydroxydecanoyl-CoA + H₂O → Compound 2 + CoA–SH",
         "questions": [
           {
             "q": "Carbon-13 labeled 4-hydroxydecanoic acid (Compound 2) produced from ¹³C-labeled acetyl-CoA (Reactions 1–3) is converted in vivo into γ-decalactone (Compound 3). What is the expected ¹³C labeling pattern found in γ-decalactone produced this way? Labeled carbon atoms should be found at:",
@@ -3746,7 +3650,7 @@ const CP_POOL = [
             "id": "p_cpq6_4_q1"
           },
           {
-            "q": "4-Hydroxydecanoate exists in equilibrium with Compound X in aqueous solution. What is the structure of Compound X?",
+            "q": "In aqueous solution, 4-hydroxydecanoate and Compound X exist in equilibrium with each other. Which structure does Compound X have?",
             "choices": [
               "A five-membered lactone",
               "A six-membered lactone",
@@ -3763,7 +3667,7 @@ const CP_POOL = [
             "id": "p_cpq6_4_q2"
           },
           {
-            "q": "Consider three infrared regions: I. 3200–3500 cm⁻¹; II. 1700–1750 cm⁻¹; III. 1580–1610 cm⁻¹. 4-Hydroxydecanoic acid (Compound 2, Reaction 3) is expected to display prominent absorption in which region(s)?",
+            "q": "Consider three infrared regions: I. 3200–3500 cm⁻¹; II. 1700–1750 cm⁻¹; III. 1580–1610 cm⁻¹. In which region(s) is 4-hydroxydecanoic acid (Compound 2, Reaction 3) expected to display prominent absorption?",
             "choices": [
               "II only",
               "I and II only",
@@ -3779,7 +3683,7 @@ const CP_POOL = [
             "id": "p_cpq6_4_q3"
           },
           {
-            "q": "What factor explains how a single stereoisomer is formed in Reaction 2?",
+            "q": "Reaction 2 forms a single stereoisomer. What factor explains this result?",
             "choices": [
               "One of the reactants is chiral.",
               "Both reactants are chiral.",
@@ -3825,7 +3729,7 @@ const CP_POOL = [
           "5A"
         ],
         "title": "Purifying a Membrane-Bound Steroid Hydroxylase",
-        "passage": "The steroid progesterone has an important role in the adrenal cortex, where it is a precursor of cortisol and aldosterone. Researchers interested in studying the cytochrome P450 enzymes that act on steroids developed a method to produce and purify one of them in active form. First, the researchers devised a way to prepare a specific P450, known as CYP21A2, which adds an –OH group at C21 of its substrate, progesterone, using the machinery of E. coli cells. To make purification and detection easier in later studies, they engineered the cells so that two different tags were attached to the C-terminal end of the protein. The first tag, Compound 1, is the FLAG peptide, a short sequence that acts as an epitope recognized by a specific antibody: Asp–Tyr–Lys–Asp–Asp–Asp–Asp–Lys (Compound 1). The second sequence was made of eight consecutive histidine residues, (His)8. This sequence binds tightly to Co²⁺ cations. In chromatography, proteins carrying the (His)8 tag can be released from Co²⁺-loaded columns by adding to the eluent a small molecule that resembles the side chain of histidine. After preparing CYP21A2, the researchers ran a binding assay that used carbon-14 labeled [4-¹⁴C]-progesterone to measure the Kd of the enzyme while it was still in the membranes of the E. coli cells. CYP21A2 was then extracted from the membranes using n-dodecyl-β-D-maltoside, Compound 2.\n\n[Structure of Compound 2: a straight twelve-carbon alkyl chain joined through a β-glycosidic bond to maltose, a two-glucose head.]\n\nThe researchers purified CYP21A2 with two successive rounds of chromatography, each using one of the tags. The buffers used to elute the protein contained 400 mM imidazole, 20 mM KH₂PO₄ (pKa = 7.2), and varying amounts of KOH (MM = 56 g/mol). During the first chromatography step, a specific chemical agent was immobilized on the stationary phase to bind the Compound 1 tag. After the second chromatography step, which used the (His)8 tag, the researchers ran the same binding assay and found that Kd was similar to the value for membrane-bound CYP21A2.",
+        "passage": "The steroid progesterone has an important role in the adrenal cortex, where it is a precursor of cortisol and aldosterone. Researchers interested in studying the cytochrome P450 enzymes that act on steroids developed a method to produce one of them and purify it while it remained active. They began by devising a way to prepare a specific P450, known as CYP21A2, which adds an –OH group at C21 of its substrate, progesterone, using the machinery of E. coli cells. To make purification and detection easier in later studies, they engineered the cells so that the C-terminal end of the protein carried two different tags. Compound 1, the first of these tags, is the FLAG peptide, a short sequence that acts as an epitope recognized by a specific antibody: Asp–Tyr–Lys–Asp–Asp–Asp–Asp–Lys (Compound 1). The second sequence was made of eight consecutive histidine residues, (His)8. This sequence binds tightly to Co²⁺ cations. In chromatography, proteins carrying the (His)8 tag can be released from Co²⁺-loaded columns by adding to the eluent a small molecule that resembles the side chain of histidine. After preparing CYP21A2, the researchers ran a binding assay that used carbon-14 labeled [4-¹⁴C]-progesterone to measure the Kd of the enzyme while it was still in the membranes of the E. coli cells. CYP21A2 was then extracted from the membranes using n-dodecyl-β-D-maltoside, Compound 2.\n\n[Structure of Compound 2: a straight twelve-carbon alkyl chain joined through a β-glycosidic bond to maltose, a two-glucose head.]\n\nThe researchers purified CYP21A2 with two successive rounds of chromatography, each using one of the tags. The buffers used to elute the protein contained 400 mM imidazole, 20 mM KH₂PO₄ (pKa = 7.2), and varying amounts of KOH (MM = 56 g/mol). In the first chromatography step, the Compound 1 tag was bound by a specific chemical agent that had been immobilized on the stationary phase. After the second chromatography step, which used the (His)8 tag, the researchers ran the same binding assay and found that Kd was similar to the value for membrane-bound CYP21A2.",
         "questions": [
           {
             "q": "The substrate of CYP21A2 is derived from which compound?",
@@ -3861,7 +3765,7 @@ const CP_POOL = [
             "id": "p_cpq6_5_q2"
           },
           {
-            "q": "The structure of Compound 2 is shown. What structural feature(s) is(are) most important to the functioning of this compound as described in the passage?",
+            "q": "The structure of Compound 2 is shown. For this compound to function as described in the passage, what structural feature(s) is(are) most important?",
             "choices": [
               "Specific configuration of numerous chirality centers",
               "Multiple hydrolysable linkages",
@@ -3898,7 +3802,7 @@ const CP_POOL = [
             "choices": [
               "retained both the FLAG and (His)8 tags.",
               "was purified by two separate chromatography steps.",
-              "exhibited a binding affinity for progesterone that was similar to that exhibited by native CYP21A2.",
+              "exhibited a progesterone binding affinity similar to that of native CYP21A2.",
               "had a nearly identical molecular weight to CYP21A2 obtained elsewhere."
             ],
             "ans": 2,
@@ -3914,7 +3818,7 @@ const CP_POOL = [
     ],
     "standalones": [
       {
-        "q": "When choosing a buffer to use for an experiment conducted at pH 10.5, it would be best to choose one with a pKa of:",
+        "q": "For an experiment conducted at pH 10.5, the best choice of buffer would be one with a pKa of:",
         "choices": [
           "7.3.",
           "9.9.",
@@ -4018,7 +3922,7 @@ const CP_POOL = [
         "id": "cp_q6_sa6"
       },
       {
-        "q": "An aerometer uses a solid cylindrical rod that always floats vertically in a fluid and can never tip over. The rod is marked in units equal to 1/12 of its length, and in water (density 1.0 g/cm3), it floats three-quarters submerged. What is the range of the densities of fluids that can be measured with this aerometer?",
+        "q": "An aerometer is made from a solid cylindrical rod that can never tip over and always floats vertically in a fluid. Marks divide the rod into units equal to 1/12 of its length, and the rod floats three-quarters submerged in water (density 1.0 g/cm3). What range of fluid densities can this aerometer measure?",
         "choices": [
           "0.75 to 6.0 g/cm3",
           "0.75 to 9.0 g/cm3",
@@ -4035,12 +3939,12 @@ const CP_POOL = [
         "id": "cp_q6_sa7"
       },
       {
-        "q": "Which of the following lines of evidence best explains why muscle mass of the left ventricle of the heart is generally greater than that of the right ventricle?",
+        "q": "In the heart, the left ventricle generally has a greater muscle mass than the right ventricle. Which of the following lines of evidence best explains this difference?",
         "choices": [
-          "Blood ejected from the left ventricle travels to the lungs, increasing the partial pressure of oxygen.",
-          "Blood returning from systemic circulation through the vena cava fills the left ventricle first.",
-          "The left ventricle pumps blood into systemic circulation to reach capillary beds throughout the body.",
-          "Contraction of the left ventricle pumps blood directly into the left atrium before entering pulmonary circulation."
+          "The left ventricle ejects blood to the lungs, which increases the partial pressure of oxygen.",
+          "The left ventricle is the first to fill with blood that the vena cava returns from systemic circulation.",
+          "The left ventricle must pump blood through systemic circulation, to capillary beds in every part of the body.",
+          "The left ventricle contracts to pump blood directly into the left atrium, before pulmonary circulation."
         ],
         "ans": 2,
         "cat": "4B",
