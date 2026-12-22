@@ -1635,7 +1635,7 @@ function startExtraReview(set) {
 // every P/S card, in two fixed sets. Each set holds cards from all 7 AAMC tests (Practice Exams 1 to 6 and the Sample
 // Test) and from the rest of AAMC's topic list, and the two together cover every question of every test. A card is ready
 // once its latest first answer, in any review, is right and not a guess (m.ready); a miss puts it back.
-const MASTERY_READY = { subjs: ['ps'], perSession: 50, sizes: [293, 295] };
+const MASTERY_READY = { subjs: ['ps'], perSession: 30, minPerCard: 1.5, sizes: [294, 296] };
 const masteryReadySrc = q => { const s = String(q.id).split('-')[1]; return s !== 'gap' ? s : q.pe2 ? 'pe2' : 'topics'; };
 let masteryReadyMemo = null;
 function masteryReadySets(subj) {
@@ -1665,7 +1665,7 @@ function masteryReadyProgress(subj, m = masteryLoad()) {
   const ok = q => (m.ready[q.id] != null ? m.ready[q.id] === 1 : !!(mem[q.id] && mem[q.id].seen > 0 && mem[q.id].right === mem[q.id].seen && mem[q.id].conf !== 'guess'));
   return masteryReadySets(subj).map((list, i) => { const left = list.filter(q => !ok(q)); return { list, n: list.length || MASTERY_READY.sizes[i], left, done: list.length - left.length }; });
 }
-// n: 1 or 2; without it, the first set that is not finished. 50 cards a session: new cards first, then earlier misses.
+// n: 1 or 2; without it, the first set that is not finished. 30 cards a session at the exam's pace (most have a passage): new cards first, then earlier misses.
 function startReady(n) {
   if (!masteryBanksThen(() => startReady(n))) return;
   const sets = masteryReadyProgress(masteryPlanNow().subj), i = n ? n - 1 : sets[0].left.length || !sets[1].left.length ? 0 : 1, s = sets[i];
@@ -1700,6 +1700,7 @@ function masteryPretestCards(subj) {
   const fq = q => Number(q.freq) || 1, src = q => String(q.id).split('-')[1], key = q => (q.s || '') + '|' + (q.method || q.id);
   const gapBy = new Map();
   deck.filter(q => q.pre).forEach(q => { const c = masteryCategory(q); if (!gapBy.has(c)) gapBy.set(c, []); gapBy.get(c).push(q); });
+  gapBy.forEach(l => l.sort((a, b) => (a.pid ? 1 : 0) - (b.pid ? 1 : 0))); // a quick review: cards without a passage first
   for (let k = 0; out.length < MASTERY_PRETEST_GAP && [...gapBy.values()].some(l => l.length > k); k++) for (const l of gapBy.values()) if (l[k] && out.length < MASTERY_PRETEST_GAP && !methods.has(key(l[k]))) { methods.add(key(l[k])); out.push(l[k]); }
   deck.forEach(q => {
     if (/^pst-gap-/.test(q.id)) return;
