@@ -304,5 +304,9 @@ const CP_PICS = {
   "cpt-pe5-21q":{"k":"flow","steps":["Cholesterol","Steroid (progesterone)"],"out":"CYP21A2 substrate"},
   "cpt-pe5-24q":{"k":"flow","steps":["250 mM × 400 mL","= 100 mmol","÷ 1000"],"out":"1.0 × 10⁻¹ mol"},
   "cpt-st-57a":{"k":"flow","steps":["Buffer works at pKa ± 1","pH 9.4 → pKa 8.4 to 10.4","9.9 is inside"],"out":"pKa 9.9"},
-  "cpt-st-58a":{"k":"flow","steps":["c = q ÷ (m × ΔT)","ΔT = 35 − 30 = 5 °C","1800 ÷ (0.4 × 5) = 1800 ÷ 2"],"out":"900 J/(kg·°C)"}
+  "cpt-st-58a":{"k":"flow","steps":["c = q ÷ (m × ΔT)","ΔT = 35 − 30 = 5 °C","1800 ÷ (0.4 × 5) = 1800 ÷ 2"],"out":"900 J/(kg·°C)"},
+  "cpt-pe3-08b":{"k":"flow","steps":["Speed drops","Braking force drops","Slope gets smaller"],"out":"Curve flattens"},
+  "cpt-st-16a":{"k":"pair","a":["Sucrose","no free hemiacetal"],"b":["Maltose","one free hemiacetal"],"hi":0,"diff":"No hemiacetal: no mirror"},
+  "cpt-st-45a":{"k":"flow","steps":["Acid cuts both acetals","2 glucose + cyanohydrin","Cyanohydrin splits"],"out":"acetone + HCN"},
+  "cpt-st-35a":{"k":"curve","x":"T","y":"R","lines":[["lin","+0.9 Ω every 50 K"]],"note":"Equal steps: straight line"},
 };
