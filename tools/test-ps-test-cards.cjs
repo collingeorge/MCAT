@@ -110,10 +110,12 @@ const GAP = ctx.PS_GAP_CARDS;
     assert(c.tell && words(c.tell.spot) <= 10 && words(c.tell.why) <= 22 && MOVES.includes(c.tell.move), w + 'tell');
     assert(c.pic && c.pic.k === 'label' && c.pic.big && c.pic.sub, w + 'picture');
     if (!c.pid) { assert(!passage && !c.figures && !/\b(Figure|Table) \d|\bpassage\b/i.test(c.q), w + 'a card with no passage never points to one'); continue; }
-    assert(passage.length > 1000 && c.figures.length, w + 'a full passage with its table'); c.figures.forEach(f => figOk(f, w));
-    for (const f of c.figures) assert(LABEL.test(f.caption) && passage.includes(f.caption.match(LABEL)[0]), w + 'the passage points to its table');
+    { const n = words(passage); assert(n >= 250 && n <= 370, w + 'a passage of AAMC length: ' + n + ' words'); } (c.figures || []).forEach(f => figOk(f, w));
+    for (const f of c.figures || []) assert(LABEL.test(f.caption) && passage.includes(f.caption.match(LABEL)[0]), w + 'the passage points to its table');
     const key = JSON.stringify([passage, c.figures]); if (!byP.has(c.pid)) byP.set(c.pid, key); assert.equal(key, byP.get(c.pid), w + 'one passage per set');
   }
+  // Like the exam (the user, 2026-12-21): about 3 of 4 cards on a passage, at least 4 questions to each passage.
+  { const n = {}; GAP.forEach(c => { if (c.pid) n[c.pid] = (n[c.pid] || 0) + 1; }); const on = Object.values(n).reduce((a, b) => a + b, 0); assert(on / GAP.length >= 0.7, 'P/S gap cards on a passage: ' + on); assert(Object.values(n).every(x => x >= 4), 'at least 4 questions a passage'); }
   for (const cat of CATS) assert(GAP.some(c => c.aamc === cat && c.pre), 'category ' + cat + ' has a gap card in the set before a practice test');
   assert(new Set(GAP.filter(c => c.pe2 && !c.pe2Right).map(c => c.pe2)).size === 29, 'all 29 topics missed on Practice Exam 2');
   assert(new Set(GAP.filter(c => c.pe2).map(c => c.pe2)).size === 59, 'all 59 Practice Exam 2 questions have a card');

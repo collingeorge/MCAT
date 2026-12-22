@@ -128,7 +128,7 @@ assert.deepEqual(JSON.parse(run(`JSON.stringify(masteryExtraSets('ps').map(([k, 
 // The outline set asks the next 20 not studied yet; the daily flashcards start with the gap cards (the user, 2026-12-21).
 assert(run(`(() => { const a = masteryExtraCards('ps-outline'), mem = loadMem(), keep = JSON.stringify(mem); mem[a[0].id] = { seen: 1, last: 1 }; store.set(KEYS.mem, mem); const b = masteryExtraCards('ps-outline'); store.set(KEYS.mem, JSON.parse(keep)); return a.every(q => /^pst-gap-/.test(q.id) && !q.pe2) && b.length === 20 && b[0].id === a[1].id; })()`), 'extra review: the outline set moves on');
 assert.match(run(`masteryDeck('ps', 'flashcards')[0].id`), /^pst-gap-/, 'P/S flashcards start with the missing topics');
-assert.match(run(`yieldHtml(CPTQ_BY_ID.get('pst-gap-001'))`), /On AAMC’s list/, 'a gap card claims no question count'); assert.equal(run(`masteryExtraSets('cars').length`), 0, 'extra review: its own section only');
+assert.match(run(`yieldHtml(CPTQ_BY_ID.get('pst-gap-301'))`), /On AAMC’s list/, 'a gap card claims no question count'); assert.equal(run(`masteryExtraSets('cars').length`), 0, 'extra review: its own section only');
 assert.match(run(`masteryExtraBtns('ps')`), /startExtraReview/, 'extra review: a button in the full plan'); assert.equal(run(`masteryExtraBtns('cars')`), '');
 // The score bar shows on Today and Practice whenever there is a score; extra review is labeled P/S.
 assert.equal(run('homeTodayHtml().includes(scoreStrip()) && homePracticeHtml().includes(scoreStrip())'), true, 'score bar on Today and Practice');
@@ -180,9 +180,9 @@ for (const s of ['cp', 'bb', 'ps', 'cars']) {
   assert(p[0].every(q => !q.pid || !p[1].some(x => x.pid === q.pid)), 'a passage stays in one set');
   const mem = run('JSON.stringify(loadMem())'), path = run('JSON.stringify(store.get(KEYS.subjectPath, {}))');
   run(`store.set(KEYS.mem, {}); setMasterySubject('ps')`);
-  const h = run(`homeReadyHtml('ps')`); assert.match(h, /588 Psych\/Soc cards in two sets/); assert.match(h, /startReady\(1\)/); assert.match(h, /startReady\(2\)/); assert.equal((h.match(/startPretest\(\)/g) || []).length, 1);
+  const h = run(`homeReadyHtml('ps')`); assert.match(h, /590 Psych\/Soc cards in two sets/); assert.match(h, /startReady\(1\)/); assert.match(h, /startReady\(2\)/); assert.equal((h.match(/startPretest\(\)/g) || []).length, 1);
   assert.equal(run(`homePretestHtml('cp').includes('startReady')`), false, 'P/S only until the other sections cover the outline');
-  run('startReady(1)'); assert.equal(run('quiz.items.length'), 50); assert.match(run('quiz.label'), /Set 1/);
+  run('startReady(1)'); assert.equal(run('quiz.items.length'), 30); assert.match(run('quiz.label'), /Set 1/);
   // Right counts, a miss does not, and getting the re-asked miss right in the same session does not either.
   run('(() => { const [a, b] = quiz.items.map(v => v.q); updateMemory(a, true); masteryNoteAnswer(a, true); updateMemory(b, false); masteryNoteAnswer(b, false); updateMemory(b, true); masteryNoteAnswer(b, true); })()');
   assert.equal(run(`masteryReadyProgress('ps')[0].done`), 1, 'one ready, one missed');
