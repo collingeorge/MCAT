@@ -172,7 +172,7 @@ const PS_PICS = {
   "pst-pe4-222a":{"k":"pair","a":["Binge","Disinhibition"],"b":["Dependence","Needs alcohol"],"hi":0,"diff":"Injuries: lost restraint"},
   "pst-pe4-223a":{"k":"pair","a":["Role conflict","Roles clash"],"b":["Role strain","Strain in one"],"hi":0,"diff":"Caregiver vs job vs parent"},
   "pst-pe4-224a":{"k":"pair","a":["Self-efficacy","I can cope"],"b":["Collective","Group helps"],"hi":-1,"diff":"One person vs group"},
-  "pst-pe4-225a":{"k":"check","t":"Odds ratio","yes":["Starred and below 1 → lower odds"],"no":["Above 1 → higher odds","No star → no effect"],"note":"Below poverty line: starred, below 1"},
+  "pst-pe4-225a":{"k":"check","t":"Odds ratio","yes":["Starred and below 1 → lower odds"],"no":["Above 1 → higher odds","No star → no effect"],"note":"Below poverty level: starred, below 1"},
   "pst-pe4-226a":{"k":"check","t":"Higher colonoscopy odds?","yes":["II. Collective efficacy"],"no":["I. Social cohesion","III. Social participation"],"note":"Star first, then above 1"},
   "pst-pe4-227a":{"k":"flow","steps":["Insurance policy","Hits minorities harder"],"out":"Institutional discrimination"},
   "pst-pe4-228a":{"k":"flow","steps":["Immigrants adopt majority habits","Gap shrinks over time"],"out":"Rate nears majority rate"},
