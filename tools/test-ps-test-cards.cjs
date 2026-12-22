@@ -124,6 +124,16 @@ const GAP = ctx.PS_GAP_CARDS;
   for (const term of ['difference threshold', 'signal detection', 'feature detection', 'parallel processing', 'top-down', 'basilar', 'gate control', 'olfact', 'pheromone', 'vestibular', 'divided attention', 'accommodation', 'proximal', 'crystallized', 'algorithm', 'mental set', 'availability', 'spearman', 'gardner', 'circadian', 'narcolepsy', 'hypnosis', 'activation-synthesis', 'depressant', 'opioid', 'nucleus accumbens', 'spacing', 'self-reference', 'encoding specificity', 'retroactive', 'anterograde', 'potentiation', 'nativist', 'broca', 'yerkes', 'primary appraisal', 'reflex arc', 'norepinephrine', 'basal ganglia', 'cortisol', 'heritab', 'temperament', 'epigenetic', 'teratogen', 'humanistic', 'reciprocal determinism', 'biopsychosocial', 'diathesis', 'compulsion', 'posttraumatic', 'conversion', 'bipolar', 'negative symptom', 'dissociative', 'borderline', 'alzheimer', 'drive reduction', 'foot-in-the-door', 'folkway', 'normative', 'obedience', 'mass hysteria', 'differential association', 'spontaneous recovery', 'variable-interval', 'negative punishment', 'instinctive drift', 'peripheral', 'generalized other', 'foreclosure', 'postconventional', 'just-world', 'halo', 'relativism', 'role exit', 'oligarchy', 'mcdonaldization', 'ambivalent', 'game theory', 'inclusive fitness', 'exchange', 'feminist', 'teacher expectancy', 'endogamy', 'sect', 'secularization', 'rational-legal', 'socialism', 'illness experience', 'organic solidarity', 'culture lag', 'counterculture', 'diffusion', 'ageism', 'racialization', 'malthus', 'demographic transition', 'pyramid', 'fertility rate', 'push factor', 'relative deprivation', 'resource mobilization', 'gentrification', 'dependency ratio', 'residential segregation', 'environmental justice', 'food desert', 'false consciousness', 'prestige', 'absolute poverty', 'social exclusion', 'intragenerational', 'periphery'])
     assert(text.some(x => x.includes(term)), 'AAMC outline topic has a card: ' + term);
 }
+// The 399-card deck (the user, 2026-12-21): 191 cards are retired; each has a kept card on the same idea, and the kept
+// cards still cover every question of the 7 AAMC tests and every content category.
+{
+  const R = ctx.PS_RETIRED, all = [...CARDS, ...GAP], known = new Set(all.map(c => c.id)), kept = all.filter(c => !R[c.id]);
+  assert(Object.keys(R).length === 191 && kept.length === 399, 'P/S study deck: ' + kept.length);
+  for (const [id, k] of Object.entries(R)) assert(known.has(id) && known.has(k) && !R[k], id + ': its stand-in is a kept card');
+  const reach = new Set([...kept, ...Object.keys(R).filter(id => R[id]).map(id => all.find(c => c.id === id))].flatMap(c => [...c.twinOf, ...(c.pe2 ? ['pe2-ps:' + c.pe2] : [])]));
+  assert.equal(reach.size, 7 * 59, 'every question of the 7 tests');
+  for (const cat of CATS) assert(kept.some(c => c.aamc === cat && c.pre), 'category ' + cat + ' stays in the set before a practice test');
+}
 // P/S tests (2026-11-29): a 59-question diagnostic (twin of the Sample Test) and six daily quizzes (halves of Practice
 // Exams 1, 3 and 4: 30 + 29 questions, two halves make an untimed section). Every question twins one P/S flashcard.
 {

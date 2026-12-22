@@ -82,7 +82,7 @@ for (const cat of CATS) assert(CARDS.some(c => c.aamc === cat), 'skill ' + cat +
 // The home page's card total (BANK_COUNTS.cpt) matches the four Practice Test decks.
 {
   const app = fs.readFileSync(root + '/js/app.js', 'utf8'), n = Number((app.match(/BANK_COUNTS = \{[^}]*\bcpt: (\d+)/) || [])[1]);
-  const total = ['cp', 'bb', 'ps', 'cars'].reduce((t, s) => { const c = vm.createContext({}); vm.runInContext(fs.readFileSync(root + '/data/' + s + '-test-cards.js', 'utf8').replace(/^const /mg, 'var '), c); return t + c[s.toUpperCase() + '_TEST_CARDS'].length; }, 0);
+  const total = ['cp', 'bb', 'ps', 'cars'].reduce((t, s) => { const c = vm.createContext({}); vm.runInContext(fs.readFileSync(root + '/data/' + s + '-test-cards.js', 'utf8').replace(/^const /mg, 'var '), c); return t + c[s.toUpperCase() + '_TEST_CARDS'].filter(q => !(c.PS_RETIRED || {})[q.id]).length; }, 0);
   assert.equal(n, total, 'BANK_COUNTS.cpt is the number of Practice Test flashcards');
 }
 console.log('CARS Practice Test flashcards: ' + CARDS.length + ' cards, ' + byPid.size + ' passages, ' + new Set(CARDS.map(c => c.method)).size + ' methods; diagnostic and six quizzes twin them');

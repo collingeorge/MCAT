@@ -124,7 +124,7 @@ for (const s of ['cp', 'bb', 'ps']) {
 }
 // Extra review (the user, 2026-12-20): the PE4 P/S twin cards, 20, one ask each, with a write-down rule; P/S only.
 assert(run(`(() => { const l = masteryExtraCards('ps-pe4'); return l.length === 20 && new Set(l.map(q => q.id)).size === 20 && l.every(q => q.choices.length === 4 && q.choices[q.ans] && q.cut.length === 3 && q.cut.every(g => g.c[0] !== q.ans) && /Write down/.test(q.exp)); })()`), 'extra review: 20 PE4 P/S twins');
-assert.deepEqual(JSON.parse(run(`JSON.stringify(masteryExtraSets('ps').map(([k, x]) => [k, x.n]))`)), [['ps-pe2', 30], ['ps-outline', 20], ['ps-pe4', 20]], 'extra review: P/S sets, Practice Exam 2 first');
+assert.deepEqual(JSON.parse(run(`JSON.stringify(masteryExtraSets('ps').map(([k, x]) => [k, x.n]))`)), [['ps-pe2', 25], ['ps-outline', 20], ['ps-pe4', 20]], 'extra review: P/S sets, Practice Exam 2 first');
 // The outline set asks the next 20 not studied yet; the daily flashcards start with the gap cards (the user, 2026-12-21).
 assert(run(`(() => { const a = masteryExtraCards('ps-outline'), mem = loadMem(), keep = JSON.stringify(mem); mem[a[0].id] = { seen: 1, last: 1 }; store.set(KEYS.mem, mem); const b = masteryExtraCards('ps-outline'); store.set(KEYS.mem, JSON.parse(keep)); return a.every(q => /^pst-gap-/.test(q.id) && !q.pe2) && b.length === 20 && b[0].id === a[1].id; })()`), 'extra review: the outline set moves on');
 assert.match(run(`masteryDeck('ps', 'flashcards')[0].id`), /^pst-gap-/, 'P/S flashcards start with the missing topics');
@@ -164,23 +164,33 @@ for (const s of ['cp', 'bb', 'ps', 'cars']) {
   assert.match(run('homeTodayHtml()'), /2 of 75 done/); run('startPretest()'); assert.equal(run('quiz.items.length'), 73, 'continues with the 73 left'); run('goHome()');
   run(`store.set(KEYS.mem, ${mem}); store.set(KEYS.subjectPath, ${path})`);
 }
+// Retired P/S cards (the user, 2026-12-21: 399 cards): never studied, but a saved miss on one, or on a quiz question that
+// twinned it, comes back as the kept card on the same idea, unless it was fixed already.
+{
+  const p = JSON.parse(run(`(() => { const [r, k] = Object.entries(PS_RETIRED).find(([id]) => CPTQ_BY_ID.get(id).twinOf.length), t = CPTQ_BY_ID.get(r).twinOf[0], day = localDay(), ids = m => [masteryGapCards('ps', m).map(q => q.id), masteryWeekMissCards(m, Date.now(), 'ps').map(q => q.id)];
+    const miss = { days: { [day]: { misses: [r] } }, tests: [] };
+    return JSON.stringify({ k, r, studied: CPTQ.some(q => PS_RETIRED[q.id]), found: lookupQ(r).id, twin: twinCardOf(t).id, a: ids(miss), b: ids({ days: {}, tests: [{ day, twinMisses: [t] }] }), c: ids({ ...miss, fixed: { [r]: day } }), d: ids({ ...miss, fixed: { [k]: day } }) }); })()`));
+  assert.equal(p.studied, false, 'no retired card in a study pool'); assert.equal(p.found, p.r, 'saved history still opens a retired card'); assert.equal(p.twin, p.k, 'a quiz question shows the kept card');
+  assert.deepEqual([p.a, p.b], [[[p.k], [p.k]], [[p.k], [p.k]]], 'a past miss comes back as the kept card'); assert.deepEqual([p.c, p.d], [[[], []], [[], []]], 'fixed stays fixed');
+}
 // Get ready for the AAMC exam (the user, 2026-12-21): two fixed sets that leave no test and no question out.
 {
-  const p = JSON.parse(run(`JSON.stringify(masteryReadySets('ps').map(l => l.map(q => ({ id: q.id, src: masteryReadySrc(q), cat: q.aamc, pid: q.pid || '', twin: q.twinOf, pe2: q.pe2 || 0 }))))`)), all = p.flat();
+  const p = JSON.parse(run(`JSON.stringify(masteryReadySets('ps').map(l => l.map(q => ({ id: q.id, src: masteryReadySrc(q), cat: q.aamc, pid: q.pid || '', asks: [q, ...(q.covers || [])].flatMap(c => [...c.twinOf, ...(c.pe2 ? ['pe2-ps:' + c.pe2] : [])]) }))))`)), all = p.flat();
   assert.deepEqual(p.map(l => l.length), JSON.parse(run('JSON.stringify(MASTERY_READY.sizes)')), 'the two sizes'); assert.equal(new Set(all.map(q => q.id)).size, all.length, 'no card twice');
   assert.equal(all.length, run(`CPTQ.filter(q => /^pst-/.test(q.id)).length`), 'every P/S card is in a set');
-  // Every question (172 to 230) of all 7 tests has a card.
-  const asked = new Set(all.flatMap(q => [...q.twin, ...(q.pe2 ? ['pe2-ps:' + q.pe2] : [])]));
+  assert.equal(all.length, 399, 'the 399-card deck (the user, 2026-12-21)');
+  // Every question (172 to 230) of all 7 tests has a card: its own twin, or the kept card on the same idea.
+  const asked = new Set(all.flatMap(q => q.asks));
   for (const t of ['pe1', 'pe2', 'pe3', 'pe4', 'pe5', 'pe6', 'st']) for (let n = 172; n <= 230; n++) assert(asked.has(t + '-ps:' + n), 'no card for ' + t + ' question ' + n);
   for (const l of p) {
     const n = {}, cats = new Set(l.map(q => q.cat)); l.forEach(q => { n[q.src] = (n[q.src] || 0) + 1; });
-    assert(cats.size === 12, 'every category in each set'); for (const t of ['pe1', 'pe2', 'pe3', 'pe4', 'pe5', 'pe6', 'st']) assert(n[t] >= 25, 'each set asks from ' + t + ': ' + n[t]);
+    assert(cats.size === 12, 'every category in each set'); for (const t of ['pe1', 'pe2', 'pe3', 'pe4', 'pe5', 'pe6', 'st']) assert(n[t] >= 14, 'each set asks from ' + t + ': ' + n[t]);
     assert(new Set(l.slice(0, 50).map(q => q.src)).size === 8, 'the first 50 cards already mix every test');
   }
   assert(p[0].every(q => !q.pid || !p[1].some(x => x.pid === q.pid)), 'a passage stays in one set');
   const mem = run('JSON.stringify(loadMem())'), path = run('JSON.stringify(store.get(KEYS.subjectPath, {}))');
   run(`store.set(KEYS.mem, {}); setMasterySubject('ps')`);
-  const h = run(`homeReadyHtml('ps')`); assert.match(h, /590 Psych\/Soc cards in two sets/); assert.match(h, /startReady\(1\)/); assert.match(h, /startReady\(2\)/); assert.equal((h.match(/startPretest\(\)/g) || []).length, 1);
+  const h = run(`homeReadyHtml('ps')`); assert.match(h, /399 Psych\/Soc cards in two sets/); assert.match(h, /startReady\(1\)/); assert.match(h, /startReady\(2\)/); assert.equal((h.match(/startPretest\(\)/g) || []).length, 1);
   assert.equal(run(`homePretestHtml('cp').includes('startReady')`), false, 'P/S only until the other sections cover the outline');
   run('startReady(1)'); assert.equal(run('quiz.items.length'), 30); assert.match(run('quiz.label'), /Set 1/);
   // Right counts, a miss does not, and getting the re-asked miss right in the same session does not either.
@@ -242,7 +252,7 @@ for (const pool of ['CPTQ', 'AQB_QBANK', 'FLQ']) {
 assert.equal(run('AQB_RULES.filter(q => yieldOf(q)).length'), 0, 'test-strategy rules carry no yield');
 // Recount: distinct AAMC questions per topic, by method (a B/B skill card also counts for its question's topic).
 for (const [s, re] of [['cp', '^[45][A-E]$'], ['ps', '^([6-9]|10)[A-C]$'], ['cars', '^(CMP|RWT|RBT)$']]) {
-  const got = JSON.parse(run(`(() => { const by = {}; for (const q of CPTQ.filter(c => new RegExp('${re}').test(c.aamc))) { const t = yieldOf(q).topic; for (const r of [...(q.from || []), ...(q.twinOf || [])]) (by[t] = by[t] || new Set()).add(String(r).split('#')[0]); } return JSON.stringify(Object.fromEntries(Object.entries(by).map(([t, x]) => [t, x.size]))); })()`));
+  const got = JSON.parse(run(`(() => { const by = {}; for (const q of [...CPTQ_BY_ID.values()].filter(c => new RegExp('${re}').test(c.aamc))) { const t = yieldOf(q).topic; for (const r of [...(q.from || []), ...(q.twinOf || [])]) (by[t] = by[t] || new Set()).add(String(r).split('#')[0]); } return JSON.stringify(Object.fromEntries(Object.entries(by).map(([t, x]) => [t, x.size]))); })()`));
   const want = JSON.parse(run(`JSON.stringify(YIELD_N['${s}'])`));
   for (const t of Object.keys(got)) assert.equal(want[t], got[t], s + ' yield count: ' + t);
 }
