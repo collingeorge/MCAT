@@ -12,6 +12,19 @@ const homeCards = n => n + (n === 1 ? ' card' : ' cards');
 function homePicks(plan) {
   return `<div class="home-pick" role="group" aria-label="Section to study">${plan.order.map(s => `<button type="button" aria-pressed="${s === plan.subj}" data-click="setMasterySubject('${s}')">${HOME_SECTIONS[s]}${plan.passed[s] ? ' ✓' : ''}</button>`).join('')}</div>`;
 }
+// CARS reminders (the user, 2026-12-23): how to read, how to answer and what to cross out. One line until tapped; it stays
+// open once opened. On Today, on Practice and above every untimed CARS card; never in a timed quiz, like the real test.
+const CARS_TIPS = [
+  ['While reading (about 4 minutes)', ['Ask one thing: what does the author think, and why?', 'Slow down at “but,” “however” and “yet.” The author’s real point often follows.', 'Notice opinion words, such as “unfortunately” or “rightly.” They show the author’s attitude.', 'Don’t get stuck on details or names. You can go back for them.']],
+  ['While answering (about 1 minute each)', ['Reword the question in simple words.', 'Predict the answer before you read the choices, if you can.', 'Cross out wrong choices. That’s often easier than spotting the right one.', 'Down to two? Look for the one word that makes one of them wrong.']],
+  ['Cross out choices that are', [['Too strong', '“Always,” “never,” “only,” “proves,” unless the author is that strong too.'], ['Half right', 'One wrong part makes the whole choice wrong.'], ['Not in the passage', 'True in real life, but the author never said it.'], ['Backwards', 'Uses the passage’s words but flips the meaning.'], ['Someone else’s view', 'A critic said it, not the author.'], ['Off the question', 'True, but it answers something else.']]]
+];
+function carsTipsHtml(where) {
+  const open = !!document.querySelector('#' + where + ' .cars-tips[open]');
+  const item = (t, i) => Array.isArray(t) ? `<li><span class="home-num" aria-hidden="true">✕</span><div class="home-grow"><b>${t[0]}</b><span>${t[1]}</span></div></li>` : `<li><span class="home-num" aria-hidden="true">${i + 1}</span><div class="home-grow">${t}</div></li>`;
+  return `<details class="home-group cars-tips"${open ? ' open' : ''}><summary><div class="home-grow"><b>CARS reminders</b><span>The right answer is the one you can prove from the passage.</span></div></summary>` +
+    CARS_TIPS.map(([h, list]) => `<ul class="home-list"><li><div class="home-grow"><b role="heading" aria-level="3">${h}</b></div></li>${list.map(item).join('')}</ul>`).join('') + '</details>';
+}
 // How many cards are left to review before the quiz; null until the card banks have loaded.
 function homeQuizReview(subj) {
   if (!masteryPoolSets(subj).length && bankReady('cp')) return 0;
@@ -50,7 +63,7 @@ function homeSteps(plan) {
 function homeScoreBar() { try { return scoreStrip(); } catch (e) { return ''; } }
 function homeTodayHtml() {
   const plan = masteryPlanNow();
-  const top = `<h1 class="home-h1">What to study today</h1><p class="home-lead">Pick a section. Then press Start.</p>${homePicks(plan)}${homePretestHtml(plan.subj)}${homeScoreBar()}`;
+  const top = `<h1 class="home-h1">What to study today</h1><p class="home-lead">Pick a section. Then press Start.</p>${homePicks(plan)}${plan.subj === 'cars' ? carsTipsHtml('today-simple') : ''}${homePretestHtml(plan.subj)}${homeScoreBar()}`;
   const inProgress = FULL_EXAMS.findIndex(e => store.get(KEYS.examProgress(e.id), null));
   const resume = inProgress >= 0 ? `<ul class="home-list home-resume">${homeRow({ name: 'Finish your full-length exam', line: 'You saved it part way.', btns: homeBtn('Resume', `startExam(${inProgress})`) })}</ul>` : '';
   const big = (k, t, d, btn) => `<div class="home-next"><div><p class="home-next-k">${k}</p><p class="home-next-t">${t}</p><p class="home-next-d">${d}</p></div>${btn}</div>`;
@@ -124,7 +137,7 @@ function homePracticeGroups() {
 }
 function homePracticeHtml(open = []) {
   const { plan, groups } = homePracticeGroups();
-  return `<h1 class="home-h1">What do you want to do?</h1><p class="home-lead">Pick a section. Then open a group.</p>${homePicks(plan)}${homeScoreBar()}` +
+  return `<h1 class="home-h1">What do you want to do?</h1><p class="home-lead">Pick a section. Then open a group.</p>${homePicks(plan)}${plan.subj === 'cars' ? carsTipsHtml('practice-home') : ''}${homeScoreBar()}` +
     groups.map(([name, line, rows], i) => `<details class="home-group"${open[i] ? ' open' : ''}><summary><div class="home-grow"><b>${name}</b><span>${line}</span></div></summary><ul class="home-list">${rows.map(homeRow).join('')}</ul></details>`).join('');
 }
 function homeSettingsHtml() {
@@ -167,6 +180,6 @@ function homeProgressHtml() {
 function renderHomePages() {
   const draw = (id, html) => { const el = $(id); if (!el) return; try { el.innerHTML = html(el); } catch (e) { el.innerHTML = '<h1 class="home-h1">What to study today</h1><p class="home-lead">Some saved progress could not be read. Open “See the full plan” below to keep studying.</p>'; } };
   draw('today-simple', homeTodayHtml);
-  draw('practice-home', el => homePracticeHtml(typeof el.querySelectorAll === 'function' ? [...el.querySelectorAll('.home-group')].map(d => d.open) : []));
+  draw('practice-home', el => homePracticeHtml(typeof el.querySelectorAll === 'function' ? [...el.querySelectorAll('.home-group:not(.cars-tips)')].map(d => d.open) : []));
   draw('settings-form', homeSettingsHtml);
 }
