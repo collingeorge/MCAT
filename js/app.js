@@ -286,7 +286,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.98-cars-rule-2026-12-23';
+const ASSET_V = '?v=mcat-v3.99-ps-answers-2026-12-23';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js', 'data/extra-review.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1203 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -973,17 +973,20 @@ function recordEvidence(source, disc, right) {
   if (right) s.c++;
   store.set(KEYS.evidence, ev);
 }
+// P/S questions are saved as psychology or sociology; the report shows them as one subject (the user, 2026-12-23: it said "No answers yet").
+const DISC_GROUP = { psychology: 'psych_soc', sociology: 'psych_soc' };
 // Evidence per discipline: { recall:{c,t}, passage:{c,t}, exam:{c,t} }
 function disciplineEvidence() {
   const out = Object.create(null);
   Object.keys(DISCIPLINES).forEach(d => { out[d] = { recall: { c: 0, t: 0 }, passage: { c: 0, t: 0 }, exam: { c: 0, t: 0 } }; });
   Object.entries(store.get(KEYS.stats, {})).forEach(([k, s]) => {
     const tag = k.slice(k.indexOf('|') + 1);
-    const d = disciplineOfKey(k.split('|')[0], tag);
+    const key = disciplineOfKey(k.split('|')[0], tag), d = DISC_GROUP[key] || key;
     if (!out[d] || !KEY_COUNTS[k]) return;
     if (Number.isFinite(s.c) && Number.isFinite(s.t)) { out[d].recall.c += s.c; out[d].recall.t += s.t; }
   });
-  Object.entries(store.get(KEYS.evidence, {})).forEach(([d, src]) => {
+  Object.entries(store.get(KEYS.evidence, {})).forEach(([key, src]) => {
+    const d = DISC_GROUP[key] || key;
     if (!out[d]) return;
     ['passage', 'exam'].forEach(k => { if (Number.isFinite(src[k]?.c) && Number.isFinite(src[k]?.t)) { out[d][k].c += src[k].c; out[d][k].t += src[k].t; } });
   });
