@@ -301,6 +301,34 @@ run('miniEnd()'); assert.equal(run('pq.mini.completed'), false, 'ending with que
 run('miniEnd()'); assert.equal(run('pq.mini.completed'), true, 'the second tap ends it');
 assert.equal(run('pq.results.length'), 30); assert.equal(run('pq.results.filter(r => r.chosen != null).length'), 2); assert.equal(run('pq.results.filter(r => r.right).length'), 2, 'skipped questions score as unanswered');
 
+// ── Finish the rest: only the questions not reached, added to the saved test; the timed score never changes ──
+run("store.set(KEYS.subjectPath, { tests: [], current: 'cars' }); masteryRunSet('cars', 'diagnostic', CARS_DIAG)");
+for (let i = 0; i < 37; i++) { run(`finishPassageAnswer(${i < 26 ? 'pq.views[pq.idx].ans' : '(pq.views[pq.idx].ans + 1) % 4'})`); run('nextPassageQ()'); }
+run('pq.startedAt = Date.now() - pq.targetMs - 1; updatePassageTimer()');
+const row = () => JSON.parse(run('JSON.stringify(masteryLoad().tests.at(-1))')), t0 = row(), sum = o => Object.values(o || {}).reduce((n, v) => n + (v.t ?? v), 0);
+assert(el('pp-question-box').innerHTML.includes('startRest(' + t0.t + ')') && el('pp-question-box').innerHTML.includes('Finish the rest (16)'), 'the results offer the rest');
+assert.equal(run("homeSteps(masteryPlanNow())[0].fn"), 'startRest(' + t0.t + ')', 'Today puts the unfinished starting test first');
+run(`masteryRunSet('cars', 'rest', masteryRestSet(masteryLoad().tests.at(-1)))`);
+assert.equal(run('pq.views.length'), 16, 'only the 16 not reached'); assert.equal(run('pq.targetMs'), 28 * 60000, 'at the real pace');
+assert.deepEqual(JSON.parse(run('JSON.stringify(pq.views.map(v => String(v.q.id)))')), t0.answers.filter(a => a.chosen === null).map(a => a.qid), 'in test order');
+// Ten answered (7 right), then the clock ends it: six are still left.
+for (let i = 0; i < 10; i++) { run(`finishPassageAnswer(${i < 7 ? 'pq.views[pq.idx].ans' : '(pq.views[pq.idx].ans + 1) % 4'})`); run('nextPassageQ()'); }
+run('pq.startedAt = Date.now() - pq.targetMs - 1; updatePassageTimer()');
+const t1 = row();
+assert.equal(run('masteryLoad().tests.length'), 1, 'no new test is added');
+for (const k of ['t', 'correct', 'total', 'scaled', 'answered', 'day']) assert.equal(t1[k], t0[k], 'the timed ' + k + ' stays');
+assert.deepEqual(t1.rest, { correct: 7, total: 10 }); assert.equal(sum(t1.cats), 47); assert.equal(sum(t1.notReached), 6);
+assert(el('pp-question-box').innerHTML.includes('Finish the rest (6)'));
+run(`masteryRunSet('cars', 'rest', masteryRestSet(masteryLoad().tests.at(-1)))`);
+for (let i = 0; i < 6; i++) { run('finishPassageAnswer(pq.views[pq.idx].ans)'); if (i < 5) run('nextPassageQ()'); }
+run('miniEnd()');
+const t2 = row();
+assert.deepEqual(t2.rest, { correct: 13, total: 16 }); assert.equal(sum(t2.cats), 53); assert.equal(sum(t2.notReached), 0); assert.equal(t2.scaled, t0.scaled);
+assert(el('pp-question-box').innerHTML.includes('39 of 53 (74%), about ' + run('rawToScaled(100 * 39 / 53)')) && !el('pp-question-box').innerHTML.includes('startRest('), 'the whole test with extra time');
+assert(run(`masteryLoad().tests.at(-1).answers.every((a, i) => { const q = masterySetItems(CARS_DIAG)[i].view.q; return a.qid === String(q.id) && (a.chosen === q.ans) === a.right; })`), 'each later answer is the question\'s own choice index');
+assert.equal(run('homeRest("cars")'), null, 'nothing left to finish');
+assert(!/rest/.test(run(`JSON.stringify(masteryNormalize({ tests: [{ subj: 'cars', day: '${today}', t: 5, kind: 'daily', correct: 1, total: 30, pct: 3, scaled: 118, rest: { correct: '<b>', total: 2 } }] }).tests[0])`)), 'a bad rest field is dropped');
+
 // ── Synced rows are checked ──
 const bad = run(`JSON.stringify(masteryNormalize({ tests: [{ subj: 'cp', day: '${today}', t: 5, kind: 'daily', correct: 1, total: 30, pct: 3, scaled: 118, setId: '<b>', answered: 99, answers: [{ qid: '<img>', chosen: 1, right: true }], notReached: { '<x>': 2 } }] }).tests[0])`);
 assert(!/setId|answers|answered|notReached/.test(bad), 'bad review fields are dropped: ' + bad);

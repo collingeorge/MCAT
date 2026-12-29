@@ -232,7 +232,7 @@ assert(src.includes("beginQuiz(list, 'Week-old cards', { adaptive: false, weekMo
   assert.equal(c5.masteryRetryBtn({ twinMisses: [] }), '');
   assert.equal(c5.masteryRetryBtn({ twinMisses: ['pe1-bb:113', "x'y", 'pe3-bb:120#2'] }), '<button class="new-quiz-btn" data-click="startTestMisses(\'pe1-bb:113,pe3-bb:120#2\')">Retry missed (2)</button>');
   assert.equal(c5.masteryRetryBtn({ twinMisses: ['pe1-bb:113'], twinMarks: ['pe1-bb:113', 'pe4-bb:130'] }), '<button class="new-quiz-btn" data-click="startTestMisses(\'pe1-bb:113,pe4-bb:130\')">Retry missed + marked (2)</button>');
-  assert(src.includes("' + masteryRetryBtn(test) + '") && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startTestMisses'"), 'retry missed: shown on results, allowlisted');
+  assert(src.includes("' + masteryRestBtn(test) + masteryRetryBtn(test) + '") && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startRest'") && fs.readFileSync(root + '/js/actions.js', 'utf8').includes("'startTestMisses'"), 'retry missed: shown on results, allowlisted');
 }
 // Close your gaps (2026-12-07): missed or marked, any day, not fixed since; topic with most gaps first, then most-missed.
 {

@@ -31,10 +31,17 @@ function homeQuizReview(subj) {
   if (!masteryPoolSets(subj).length && bankReady('cp')) return 0;
   return bankReady('cp') && bankReady('fl') && bankReady('cpt') ? masteryPreQuizLeft(subj).length : null;
 }
+// The section's latest test, when the clock ended it: its unreached questions can still be done (startRest).
+function homeRest(subj) {
+  const t = masteryLoad().tests.filter(x => x.subj === subj).at(-1), n = masteryLeft(t);
+  return n ? { name: 'Finish your ' + (t.kind === 'diagnostic' ? 'starting test' : 'quiz'), line: 'The ' + n + ' question' + (n === 1 ? '' : 's') + ' you didn’t reach. Timed.', meta: homeMins(masteryRestMinutes(subj, n)), fn: 'startRest(' + t.t + ')', label: 'Start', diag: t.kind === 'diagnostic' } : null;
+}
 // Today's steps in order, the same ones as the full plan (masteryCard): { name, line, meta, done, fn, label }.
 function homeSteps(plan) {
   if (plan.status === 'diagnostic') return [{ name: 'Starting test', line: 'One full timed section. It finds your weak topics.', meta: homeMins(plan.subj === 'cars' ? 90 : MASTERY.diagSize * MASTERY.secondsPerItem / 60), fn: "startMasteryTest('diagnostic')", label: 'Start' }];
-  const out = [], loaded = typeof CPTQ !== 'undefined' && CPTQ.length > 0;
+  const out = [], loaded = typeof CPTQ !== 'undefined' && CPTQ.length > 0, rest = homeRest(plan.subj);
+  // An unfinished starting test comes first: it sets the weak topics.
+  if (rest && rest.diag) out.push(rest);
   // High-yield warm-up first (the user, 2026-12-19: on TODAY too), until today's cards are all answered.
   const warm = loaded ? masteryWarmupProgress(plan.subj) : null;
   if (warm && warm.n) {
@@ -116,7 +123,8 @@ function homePracticeGroups() {
   if (study && subj === 'bb' && MASTERY_FOCUS.aminos && fc('aminos') !== 0) learn.push({ name: 'Amino acid side chains', line: 'Read the side chain: charge and bonds.', meta: '', btns: go('Start', "startFocus('aminos')") });
   if (study && subj === 'bb' && MASTERY_FOCUS.aa && fc('aa') !== 0) learn.push({ name: 'Amino acids and proteins', line: 'Side chains, charge and enzymes.', meta: '', btns: go('Start', "startFocus('aa')") });
   if (study) {
-    const review = homeQuizReview(subj);
+    const review = homeQuizReview(subj), rest = homeRest(subj);
+    if (rest) test.push({ name: rest.name, line: rest.line, meta: rest.meta, btns: go(rest.label, rest.fn) });
     test.push({ name: sec + ' quiz', line: review === 0 ? 'Timed, like the real test.' : 'A short review first. Then the timed quiz.', meta: '', btns: go('Start', review === 0 ? "startMasteryTest('daily')" : 'startPreQuiz()') });
     if (MASTERY_SET_SUBJS.includes(subj)) test.push({ name: 'Full ' + sec + ' section', line: 'No timer. Go at your own pace.', meta: '', btns: [1, 2, 3].map(k => { const saved = masterySavedSection(k, subj); return go((saved ? 'Resume ' : 'Set ') + k, `startCpSection(${k},false,'${subj}')`); }).join('') });
   } else if (plan.status === 'diagnostic') test.push({ name: sec + ' starting test', line: 'Take this first. It finds your weak topics.', meta: '', btns: go('Start', "startMasteryTest('diagnostic')") });
