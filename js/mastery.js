@@ -123,12 +123,12 @@ function masteryRescore(t) {
 }
 function masteryCleanReview(t) {
   const out = { ...t };
-  for (const k of ['answers', 'setId', 'answered', 'notReached', 'timedOut', 'backfilled']) delete out[k];
+  for (const k of ['answers', 'setId', 'answered', 'notReached', 'timedOut', 'backfilled', 'rest']) delete out[k];
   if (typeof t.setId === 'string' && /^[\w-]{1,40}$/.test(t.setId)) out.setId = t.setId;
   // mk: true = the question was marked ⚑ on the quiz (a guess), so it is reviewed with the misses.
   if (Array.isArray(t.answers) && t.answers.length <= 120) {
     const a = t.answers.filter(x => x && typeof x.qid === 'string' && /^[\w:.#-]{1,60}$/.test(x.qid) && (x.chosen === null || (Number.isInteger(x.chosen) && x.chosen >= 0 && x.chosen < 8)) && typeof x.right === 'boolean')
-      .map(x => ({ qid: x.qid, chosen: x.chosen, right: x.right, ms: Number.isFinite(x.ms) && x.ms >= 0 ? Math.round(x.ms) : 0, ...(x.u === true ? { u: true } : {}), ...(x.mk === true ? { mk: true } : {}) }));
+      .map(x => ({ qid: x.qid, chosen: x.chosen, right: x.right, ms: Number.isFinite(x.ms) && x.ms >= 0 ? Math.round(x.ms) : 0, ...(x.u === true ? { u: true } : {}), ...(x.mk === true ? { mk: true } : {}), ...(x.late === true ? { late: true } : {}) }));
     if (a.length === t.answers.length) out.answers = a;
   }
   if (Number.isInteger(t.answered) && t.answered >= 0 && t.answered <= t.total) out.answered = t.answered;
@@ -138,6 +138,9 @@ function masteryCleanReview(t) {
   }
   if (t.timedOut === true) out.timedOut = true;
   if (t.backfilled === true) out.backfilled = true;
+  // rest: the questions not reached, answered later (startRest); the timed score never changes.
+  const rs = t.rest;
+  if (rs && Number.isInteger(rs.correct) && Number.isInteger(rs.total) && rs.correct >= 0 && rs.correct <= rs.total && rs.total > 0 && rs.total <= t.total - t.correct) out.rest = { correct: rs.correct, total: rs.total };
   return out;
 }
 // Current section: the one the student picked (a mastered one too: the user, 2026-12-10, revisit any section),
@@ -1216,11 +1219,12 @@ function masteryRunSet(subj, kind, set, saved) {
   if (!items.length) return;
   const passages = set.passages;
   stopQuizTimer(); stopPassageTimer();
-  Object.assign(pq, { mini: { subj, items, passages, firstExposures: Object.fromEntries(passages.map(p => [p.id, beginPassageExposure(p)])), completed: false, mastery: kind === 'diagnostic' ? 'diagnostic' : kind === 'section' ? 'section' : 'daily', setId: set.id, day: localDay() },
+  Object.assign(pq, { mini: { subj, items, passages, firstExposures: Object.fromEntries(passages.map(p => [p.id, beginPassageExposure(p)])), completed: false, mastery: kind === 'diagnostic' ? 'diagnostic' : kind === 'section' ? 'section' : kind === 'rest' ? 'rest' : 'daily', setId: set.id, day: localDay() },
     p: { id: 'mastery_' + subj, title: set.title },
     idx: 0, views: items.map(x => x.view), results: [], answered: false, completed: false, startedAt: Date.now(), qStart: Date.now(),
     targetMs: (set.timeMin ? set.timeMin * 60 : items.length * MASTERY.secondsPerItem) * 1000, errPending: null, warned: {}, hiddenAt: null });
   if (set.untimed) pq.mini.untimed = true;
+  if (set.restOf) pq.mini.restOf = set.restOf;
   if (set.sectionN) pq.mini.sectionN = set.sectionN;
   if (saved && set.sectionN) {
     // Answers are kept by question (skipped ones are empty), with the marks and the question on screen.
@@ -1239,6 +1243,64 @@ function masteryRunSet(subj, kind, set, saved) {
   renderPassageQuestion();
   pq.timer = setInterval(updatePassageTimer, 1000);
   updatePassageTimer();
+}
+// ── Finish a test the clock ended (the user, 2026-12-28) ──
+// Only the questions not reached, with their passages, at the real test's pace. The answers join the saved test, so the
+// topics, the review and Retry missed cover the whole test. The timed score stays what it was.
+const masteryLeft = t => (t && (t.kind === 'diagnostic' || t.kind === 'daily') && Number.isFinite(t.t) && Array.isArray(t.answers) ? t.answers.filter(a => a.chosen == null && !a.u).length : 0);
+const masteryRestMinutes = (subj, n) => Math.ceil(subj === 'cars' ? n * 90 / 53 : n * MASTERY.secondsPerItem / 60);
+function masteryRestSet(t) {
+  const full = t && masterySetById(masteryTestSetId(t)), left = masteryLeft(t);
+  if (!full || !left) return null;
+  const ids = new Set(t.answers.filter(a => a.chosen == null && !a.u).map(a => a.qid)), keep = q => ids.has(String(q.id));
+  const passages = full.passages.map(p => ({ ...p, questions: p.questions.filter(keep) })).filter(p => p.questions.length), has = new Set(passages.map(p => p.id));
+  const singles = full.standalones || [], order = [];
+  let sa = 0;
+  for (const step of full.order) {
+    if (typeof step !== 'number') { if (has.has(step)) order.push(step); continue; }
+    const n = singles.slice(sa, sa += step).filter(keep).length;
+    if (n) order.push(n);
+  }
+  return { id: full.id, title: full.title + ' · the rest', timeMin: masteryRestMinutes(t.subj, left), order, passages, standalones: singles.filter(keep), restOf: t.t };
+}
+function startRest(tt) {
+  if (!masteryBanksThen(() => startRest(tt))) return;
+  const t = masteryLoad().tests.find(x => x.t === Number(tt)), set = masteryRestSet(t);
+  if (!set) { masteryNotice('Every question on this test is already answered.'); return; }
+  masteryRunSet(t.subj, 'rest', set);
+}
+function masteryRestBtn(t) { const n = masteryLeft(t); return n ? '<button class="new-quiz-btn" data-click="startRest(' + t.t + ')">Finish the rest (' + n + ')</button>' : ''; }
+// "You finished the rest later" and, once nothing is left, the whole test with extra time.
+function masteryRestNote(t) {
+  const n = masteryLeft(t), r = t.rest, all = r ? t.correct + r.correct : 0;
+  return (r ? '<p><b>Answered later: ' + r.correct + ' of ' + r.total + ' right.</b>' + (n ? '' : ' The whole test with extra time: ' + all + ' of ' + t.total + ' (' + Math.round(100 * all / t.total) + '%), about ' + rawToScaled(100 * all / t.total) + '.') + ' Your timed score stays ' + t.scaled + '.</p>' : '') +
+    (n ? '<p>You can still do the ' + n + ' question' + (n === 1 ? '' : 's') + ' you didn’t reach (~' + masteryRestMinutes(t.subj, n) + ' min, timed). Do them before you read the answers below.</p>' : '');
+}
+function masteryFinishRest(mini, results) {
+  const m = masteryLoad(), t = m.tests.find(x => x.t === mini.restOf);
+  if (!t || !t.answers) return '<div class="results-card"><p>This test is no longer saved.</p></div>';
+  const by = new Map(t.answers.map(a => [a.qid, a])), done = [];
+  const cats = { ...(t.cats || {}) }, skills = { ...(t.skills || {}) }, parts = { ...(t.parts || {}) }, nr = { ...(t.notReached || {}) }, twins = new Set(t.twinMisses || []);
+  const tally = (o, k, right) => { const v = o[k] || { c: 0, t: 0 }; o[k] = { c: v.c + (right ? 1 : 0), t: v.t + 1 }; };
+  results.forEach((r, i) => {
+    const a = by.get(String(r.view.q.id)), p = mini.items[i].passage;
+    if (!a || a.chosen != null || r.chosen == null) return;
+    const cat = r.view.q.cat || (p ? ((p.cats && p.cats[0]) || 'other') : masteryCategory(r.view.q));
+    Object.assign(a, { chosen: r.view.order ? r.view.order[r.chosen] : r.chosen, right: !!r.right, ms: Math.round(r.ms || 0), late: true }, mini.marked && mini.marked[i] ? { mk: true } : {});
+    tally(cats, cat, r.right); tally(parts, p ? 'passage' : 'single', r.right);
+    if (r.view.q.skill) tally(skills, r.view.q.skill, r.right);
+    if (nr[cat] > 1) nr[cat]--; else delete nr[cat];
+    if (!r.right && typeof r.view.q.twin === 'string') twins.add(r.view.q.twin);
+    done.push(r);
+  });
+  const right = done.filter(r => r.right).length, was = t.rest || { correct: 0, total: 0 };
+  Object.assign(t, { cats, skills, parts, notReached: nr, twinMisses: [...twins] }, done.length ? { rest: { correct: was.correct + right, total: was.total + done.length } } : {});
+  masterySave(m);
+  const rows = masteryWeak(t).map(w => '<tr' + (w.pct < MASTERY.weakBelow ? ' class="mastery-weak"' : '') + '><td>' + esc(w.code) + '</td><td>' + esc(AAMC_CAT_LABEL(w.code)) + '</td><td>' + w.c + '/' + w.t + '</td><td>' + w.pct + '%</td></tr>').join('');
+  return (mini.timedOut ? '<div class="times-up" role="alert">⏰ Time’s up</div>' : '') +
+    '<div class="results-hero"><div class="r-label">' + esc(masteryName(t.subj)) + ' · the rest of your ' + (t.kind === 'diagnostic' ? 'starting test' : 'quiz') + '</div><div class="score-pct">' + right + '/' + results.length + '</div><div class="score-sub">' + done.length + ' of ' + results.length + ' answered</div></div>' +
+    '<div class="results-card">' + masteryRestNote(t) + '<div class="section-label">Topics on the whole test, weakest first</div><table class="data-table mastery-topics"><thead><tr><th>AAMC</th><th>Topic</th><th>Right</th><th>%</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="btn-row">' + masteryRestBtn(t) + masteryRetryBtn(t) + '<button class="new-quiz-btn" data-click="goHome()">Back to TODAY</button></div></div>';
 }
 // Untimed C/P practice sections (the user, 2026-11-22): a full 59-question section (10 passages + 15 stand-alones,
 // the exam's layout) built from two daily half-sections, with no timer, for working every question through. It does
@@ -1326,6 +1388,7 @@ function masteryExamPool(s) {
 }
 // Called by finishSubjectMini for a mastery test: scores it, records weak topics, decides on moving on.
 function masteryFinishTest(mini, results) {
+  if (mini.restOf) return masteryFinishRest(mini, results);
   const correct = results.filter(r => r.right).length, total = results.length;
   const cats = {};
   const parts = { passage: { c: 0, t: 0 }, single: { c: 0, t: 0 } }, skills = {};
@@ -1387,8 +1450,8 @@ function masteryResultHtml(test, prev, m) {
   const nr = test.notReached ? Object.entries(test.notReached).map(([c, n]) => esc(c) + ' ' + n).join(' · ') : '';
   return (test.timedOut ? '<div class="times-up" role="alert">⏰ Time’s up</div>' : '') +
     '<div class="results-hero"><div class="r-label">' + esc(masteryName(test.subj)) + (test.kind === 'diagnostic' ? ' diagnostic' : test.kind === 'section' ? ' practice section (untimed)' : ' end-of-day test') + '</div><div class="score-pct">' + test.scaled + '</div><div class="score-sub">' + masteryAnsweredLine(test) + ' · goal ' + goal + (trend ? ' · ' + trend : '') + '</div></div>' +
-    '<div class="results-card">' + masteryPacingNote(test) + verdict + '<div class="section-label">Topics, weakest first</div><table class="data-table mastery-topics"><thead><tr><th>AAMC</th><th>Topic</th><th>Right</th><th>%</th></tr></thead><tbody>' + rows + '</tbody></table>' + (nr ? '<p class="muted-note">Not reached (not counted toward weak topics): ' + nr + '.</p>' : '') + pass +
-    '<p class="muted-note">Scaled from % correct with the app’s raw-to-scaled table: an estimate for tracking progress, not an AAMC score.</p><div class="btn-row">' + masteryRetryBtn(test) + '<button class="new-quiz-btn" data-click="goHome()">Back to TODAY</button></div></div>';
+    '<div class="results-card">' + masteryPacingNote(test) + masteryRestNote(test) + verdict + '<div class="section-label">Topics, weakest first</div><table class="data-table mastery-topics"><thead><tr><th>AAMC</th><th>Topic</th><th>Right</th><th>%</th></tr></thead><tbody>' + rows + '</tbody></table>' + (nr ? '<p class="muted-note">Not reached (not counted toward weak topics): ' + nr + '.</p>' : '') + pass +
+    '<p class="muted-note">Scaled from % correct with the app’s raw-to-scaled table: an estimate for tracking progress, not an AAMC score.</p><div class="btn-row">' + masteryRestBtn(test) + masteryRetryBtn(test) + '<button class="new-quiz-btn" data-click="goHome()">Back to TODAY</button></div></div>';
 }
 // Retry missed (the user, 2026-12-07): the studied card each missed question twins, right from the results page. Its
 // sources ride in the button (no quotes or commas in them), so the button works for any test, practice sections too.
@@ -1838,14 +1901,14 @@ function masteryReview(tt, filter) {
     n++;
     const p = it.passage, head = p && p.id !== lastP ? '<details class="results-card"><summary>Passage: ' + esc(p.title) + '</summary>' + passageCard(p.topic || '', p.title, p.passage, p.figure, p.scheme, p.figures) + '</details>' : '';
     if (p) lastP = p.id;
-    return head + reviewItem({ stem: q.q, choices: q.choices, ans: q.ans, chosen: !a || a.u ? undefined : a.chosen, exp: q.exp, tag: 'Q' + (i + 1) + (nr ? ' · not reached' : ''), passageTitle: p && p.title, twin: q.twin, nullLabel: '— Not reached' });
+    return head + reviewItem({ stem: q.q, choices: q.choices, ans: q.ans, chosen: !a || a.u ? undefined : a.chosen, exp: q.exp, tag: 'Q' + (i + 1) + (nr ? ' · not reached' : a && a.late ? ' · answered later' : ''), passageTitle: p && p.title, twin: q.twin, nullLabel: '— Not reached' });
   }).join('');
   const fb = (k, label) => '<button class="micro-btn' + (f === k ? ' on' : '') + '" aria-pressed="' + (f === k) + '" data-click="masteryReview(' + t.t + ',\'' + k + '\')">' + label + '</button>';
   stopPassageTimer();
   show('screen-results', 'score-report');
   $('results-body').innerHTML = '<div class="results-hero"><div class="r-label">' + (t.kind === 'diagnostic' ? 'Diagnostic' : 'Quiz') + ' review · ' + esc(t.day) + ' · ' + esc(set.title || '') + '</div><div class="score-pct">' + t.scaled + '</div><div class="score-sub">' + masteryAnsweredLine(t) + '</div></div>' +
-    '<div class="results-card">' + masteryPacingNote(t) + (t.backfilled ? '<p class="muted-note">Rebuilt from your mistake log: questions it couldn’t match show without your answer.</p>' : '') +
-    '<div class="section-label">Review every question</div><div class="btn-row review-filters">' + fb('all', 'All') + fb('missed', 'Missed only') + fb('notreached', 'Not reached only') + '</div>' + (masteryRetryBtn(t) ? '<div class="btn-row">' + masteryRetryBtn(t) + '</div>' : '') + '</div>' +
+    '<div class="results-card">' + masteryPacingNote(t) + masteryRestNote(t) + (t.backfilled ? '<p class="muted-note">Rebuilt from your mistake log: questions it couldn’t match show without your answer.</p>' : '') +
+    '<div class="section-label">Review every question</div><div class="btn-row review-filters">' + fb('all', 'All') + fb('missed', 'Missed only') + fb('notreached', 'Not reached only') + '</div>' + (masteryRestBtn(t) || masteryRetryBtn(t) ? '<div class="btn-row">' + masteryRestBtn(t) + masteryRetryBtn(t) + '</div>' : '') + '</div>' +
     (n ? items : '<div class="results-card"><p class="muted-note">No questions match this filter.</p></div>') +
     '<div class="btn-row">' + masteryRetryBtn(t) + '<button class="new-quiz-btn" data-click="goHome()">Back to TODAY</button></div>';
   if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
