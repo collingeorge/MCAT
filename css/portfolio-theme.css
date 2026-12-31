@@ -140,6 +140,8 @@ body:is([data-view=about],[data-view=score-report]) #app-nav{display:none}
 .home-ask p{margin:6px 0 0;font-size:18px;line-height:1.5}
 .home-ask-go,.home-ask-go:hover{background:var(--navy);color:#fff}
 .home-resume{margin-bottom:16px}
+.hour-list{padding:0 16px 18px}.hour-list .home-h2{margin:18px 0 10px}
+.hour-page .home-group>.home-list .home-grow{color:var(--text-body)}
 .home-score{margin:18px 0 0;font-size:18px;line-height:1.6;color:var(--muted)}
 #today-simple .score-strip,#practice-home .score-strip{margin:18px 0}
 .home-score b,.home-score a{color:var(--navy)}

@@ -186,3 +186,56 @@ assert.equal(run('masteryLoad().days[localDay()].prac'), undefined, 'passage ans
   assert(!old.seen && !old.guidedIds && !old.lessonIds && !old.pracUsed && old.flashT['5D'] === 3, 'lists dropped, counts kept');
   assert(Array.isArray(JSON.parse(run('JSON.stringify(masteryLoad().days[localDay()].seen)'))), 'today keeps its lists'); }
 console.log('TODAY steps passed: 3 daily steps after the diagnostic (no passage step); the Passages tab and C/P practice passages are gone; Practice Test flashcards only (no QBank) in the exact AAMC split, missed, due and weak sub-topics first; nothing locks (the quiz and every step run any time, as many sets as wanted); the follow-up uses flashcards and guided cards on the quiz misses and weak categories; lessons, first-answer counting, midnight and synced-list regressions.');
+
+// ── January plan (the user, 2026-12-31): Day 1's eight hours, each notes, cards, then 10 new questions ──
+{
+  const J = JSON.parse(run('JSON.stringify(JANUARY)')), sets = JSON.parse(run('JSON.stringify(JANUARY_SETS)')), hours = J.flatMap(d => d.hours), ids = new Set();
+  assert.deepEqual(sets.map(s => s.id).sort(), hours.map(h => h.id).sort(), 'every hour has its notes and quiz');
+  const words = x => x.trim().split(/\s+/).length;
+  for (const s of sets) {
+    const h = hours.find(x => x.id === s.id), qs = [...s.passages.flatMap(p => p.questions), ...s.standalones], cars = s.subj === 'cars', spots = [0, 0, 0, 0];
+    assert.equal(s.subj, h.subj); assert.equal(qs.length, 10, s.id); assert.equal(run(`masterySetItems(januarySet('${s.id}')).length`), 10, s.id + ' lays out all 10');
+    assert(s.notes.length && s.notes.every(([t, l]) => t && l.length), s.id + ' has notes');
+    s.passages.forEach(p => assert(cars ? words(p.passage) >= 457 : words(p.passage) >= 214 && words(p.passage) <= 303, s.id + ' passage at the real length: ' + words(p.passage)));
+    const known = new Map(JSON.parse(run(`JSON.stringify(${cars ? '[]' : `masteryDeck('${s.subj}', 'flashcards').filter(q => ${JSON.stringify(h.cats)}.includes(masteryCategory(q))).map(q => [String(q.choices[q.ans]).toLowerCase().replace(/\\.$/, ''), q.id])`})`)));
+    qs.forEach(q => {
+      assert(!ids.has(q.id), 'one id each: ' + q.id); ids.add(q.id);
+      assert(new Set(q.choices).size === 4 && q.ans >= 0 && q.ans < 4, q.id); spots[q.ans]++;
+      assert(cars ? ['CMP', 'RWT', 'RBT'].includes(q.cat) : h.cats.includes(q.cat), q.id + ' is on this hour’s topics');
+      assert(/\*\*Rule to reuse:\*\* \S/.test(q.exp) && /^1\. /.test(q.exp) && !/\bchoice [A-D]\b/.test(q.exp), q.id + ' explains itself');
+      const twin = known.get(q.choices[q.ans].toLowerCase().replace(/\.$/, '')); if (twin) (globalThis.janSame = globalThis.janSame || []).push(q.id + ' = ' + twin + ' (' + q.choices[q.ans] + ')');
+    });
+    assert(Math.max(...spots) <= 4, s.id + ' spreads its answers: ' + spots);
+  }
+  assert.equal(ids.size, 80);
+  if (globalThis.janSame) console.log('January answers also on a card: ' + globalThis.janSame.join('; '));
+  // Today: hour 1 is next; its cards are on its topics, only first answers count, and misses join Fix your misses.
+  run("store.set(KEYS.subjectPath, { current: 'ps' }); goHome()");
+  assert.match(run('homeTodayHtml()'), /January plan: Day 1[\s\S]*data-click="openHour\('jan1_cp1'\)"[\s\S]*Or study one section/);
+  for (const h of hours) {
+    const n = run(`januaryCards('${h.id}').length`); assert(h.pids ? n >= 10 && n <= 14 : n === h.n, h.id + ' cards: ' + n);
+    run(`openHour('${h.id}')`); assert(el('results-body').innerHTML.includes('1. Read the notes') && el('results-body').innerHTML.includes(`startHourQuiz('${h.id}')`));
+  }
+  run("startHourCards('jan1_cp1')");
+  assert.equal(run('quiz.items.length'), 30); assert.equal(run("quiz.items.every(v => ['5A', '4A'].includes(v.q.aamc))"), true);
+  const [c1, c2] = JSON.parse(run('JSON.stringify(quiz.items.slice(0, 2).map(v => v.q.id))'));
+  run('masteryNoteAnswer(quiz.items[0].q, false); masteryNoteAnswer(quiz.items[0].q, true); masteryNoteAnswer(quiz.items[1].q, true)');
+  assert.equal(run("januaryRow('jan1_cp1').n"), 2); assert.equal(run("januaryCards('jan1_cp1').length"), 28);
+  assert.equal(run(`januaryCards('jan1_cp1').some(q => ['${c1}', '${c2}'].includes(q.id))`), false, 'answered cards do not come back');
+  assert.equal(run(`masteryGapCards('cp').some(q => q.id === '${c1}')`), true, 'a miss joins Fix your misses'); assert.equal(run(`masteryGapCards('cp').some(q => q.id === '${c2}')`), false);
+  // The quiz: 7 of 10. It is kept apart from the section's tests, reopens, and its misses come back word for word.
+  run("startHourQuiz('jan1_cp1')");
+  assert.equal(run('pq.mini.mastery'), 'block'); assert.equal(run('pq.targetMs'), 16 * 60000);
+  for (let i = 0; i < 10; i++) { run(`finishPassageAnswer(${i < 7 ? 'pq.views[pq.idx].ans' : '(pq.views[pq.idx].ans + 1) % 4'})`); if (i < 9) run('nextPassageQ()'); }
+  run('finishSubjectMini()');
+  assert.equal(run('masteryLoad().tests.length'), 0, 'no section score'); assert.equal(run("januaryResult('jan1_cp1').correct"), 7);
+  const out = el('pp-question-box').innerHTML, bt = run("januaryResult('jan1_cp1').t");
+  assert(out.includes('7 of 10') && out.includes('Retry missed (3)') && out.includes("openHour('jan1_cars1')") && !/goal|end-of-day/.test(out.split('Review every question')[0]), 'the hour’s own result page');
+  assert.equal(run("masteryQuizMissCards(masteryLoad(), { subj: 'cp' }).length"), 3);
+  run(`masteryReview(${bt}, 'missed')`); assert(el('results-body').innerHTML.includes('7 of 10'));
+  assert.match(run('homeTodayHtml()'), /1 of 8 hours done[\s\S]*7 of 10/); assert.match(run('homeTodayHtml()'), /Start hour 2/);
+  // Synced rows are checked.
+  const bad = run(`JSON.stringify(masteryNormalize({ blocks: [{ kind: 'block', subj: 'cp', day: '2027-01-01', t: 1, correct: 1, total: 10, setId: '<b>' }], hours: { '<i>': { day: '2027-01-01' }, jan1_cp1: { day: '2027-01-01', seen: ['<b>'], n: '<b>' } } }))`);
+  assert(!bad.includes('<'), 'nothing unchecked reaches the page');
+  run('stopPassageTimer(); pq.mini = null; store.set(KEYS.subjectPath, {}); goHome()');
+}
