@@ -288,7 +288,7 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.103-final-30-2026-12-31';
+const ASSET_V = '?v=mcat-v3.104-worked-examples-2027-01-01';
 const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js', 'data/january.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js', 'data/extra-review.js', 'data/january-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1203 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
 const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined' && typeof JANUARY_SETS !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' && typeof JANUARY_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
@@ -2324,7 +2324,16 @@ function isLessonCard(q) { return typeof isCpt === 'function' && isCpt(q) && !!h
 function elimStep(q) { return [...elimOnlyStep(q), ...(fastOf(q) ? [{ text: '**⚡ Shortcut · ' + fastLabel(q.fast) + '.** ' + q.fast.how }] : [])]; }
 function elimOnlyStep(q) { const cut = cutOf(q); return cut && cut.length ? [{ text: '**Rule out at a glance.** No math, no writing: the glance rules and one fact you know cut these.', strike: cut.flatMap(e => e.c.map(c => q.choices[c])), calc: cut.map(e => cutName(e) + ' → ✂ ' + e.c.map(c => q.choices[c]).join(' · ')) }] : []; }
 // A passage card starts where a passage question starts: the sentence that holds the clue (how.steps[0]), then Rule out 3.
-function lessonSteps(q) { const rule = teachOf(q).at(-1), hs = howSteps(howOf(q)), lead = q.passage && hs.length ? hs.splice(0, 1) : [];
+// A Final 30 days card (how.worked) solves itself in order: the idea, each step, then why the others are wrong.
+function lessonSteps(q) { if (howOf(q).worked) return [...howSteps(howOf(q)), { text: teachOf(q).at(-1).text, rule: true }];
+  // A deck card inside a Final 30 days hour: the clue, the idea, the working, and only then the wrong choices.
+  if (quiz.mastery === 'block') {
+    const h = howOf(q), all = howSteps(h), clue = q.passage && all.length && !all[0].strike ? all.splice(0, 1) : [], wrong = all.filter(s => s.strike && /^“/.test(s.text)), work = all.filter(s => !wrong.includes(s));
+    const taught = teachOf(q).slice(0, -1).filter(s => s.text !== h.know && !/find the clue in the passage/i.test(s.text)).map(s => ({ text: s.text, calc: s.calc, chart: s.chart, graph: s.graph, fig: s.fig }));
+    const cut = new Set(all.flatMap(s => s.strike || [])), rest = q.choices.every((c, i) => i === q.ans || cut.has(c)) ? [] : elimOnlyStep(q);
+    return [...clue, { text: '**The idea.** ' + h.know }, ...taught, ...work, ...wrong, ...rest, ...(fastOf(q) ? [{ text: '**⚡ Shortcut.** ' + q.fast.how }] : []), { text: teachOf(q).at(-1).text, rule: true }];
+  }
+  const rule = teachOf(q).at(-1), hs = howSteps(howOf(q)), lead = q.passage && hs.length ? hs.splice(0, 1) : [];
   return [...lead, ...elimStep(q), ...hs, { text: rule.text, rule: true }]; }
 // A guided Practice Exam card's walkthrough also opens with Rule out 3 when the card has it.
 function stepperSteps() { return stepper.lesson ? lessonSteps(stepper.q) : [...elimStep(stepper.q), ...howSteps(howOf(stepper.q))]; }
