@@ -211,9 +211,24 @@ console.log('TODAY steps passed: 3 daily steps after the diagnostic (no passage 
   if (globalThis.janSame) console.log('January answers also on a card: ' + globalThis.janSame.join('; '));
   // Today: hour 1 is next; its cards are on its topics, only first answers count, and misses join Fix your misses.
   run("store.set(KEYS.subjectPath, { current: 'ps' }); goHome()");
-  assert.match(run('homeTodayHtml()'), /January plan: Day 1[\s\S]*data-click="openHour\('jan1_cp1'\)"[\s\S]*Or study one section/);
+  assert.match(run('homeTodayHtml()'), /Final 30 days before your MCAT[\s\S]*Start here: Day 1, hour 1[\s\S]*data-click="openHour\('jan1_cp1'\)"[\s\S]*Or study one section/);
+  assert.match(run('homeFinal30Html()'), /Start here · Day 1[\s\S]*openHour\('jan1_cp1'\)[\s\S]*Hours 1 to 4[\s\S]*Hour 5: take a break[\s\S]*Hours 6 to 9[\s\S]*openHour\('jan1_ps2'\)/);
+  // The countdown uses the saved test date, else the plan's own.
+  assert.equal(run('januaryTest().day'), '2027-01-29');
+  assert.equal(JSON.parse(run("(() => { const old = store.get(KEYS.plan, null); store.set(KEYS.plan, { date: dpAddDays(localDay(), 3) }); const t = januaryTest(); old ? store.set(KEYS.plan, old) : store.del(KEYS.plan); return JSON.stringify(t); })()")).left, 3);
+  // The hours' own cards (data/january-cards.js): whole, in no deck, and never a quiz answer given away.
+  const own = JSON.parse(run('JSON.stringify(JANUARY_CARDS)')), quizAns = new Map(sets.map(s => [s.id, [...s.passages.flatMap(p => p.questions), ...s.standalones]]));
+  assert.equal(own.length, 51); assert.equal(new Set(own.map(q => q.id)).size, 51); assert.equal(new Set(own.map(q => q.q)).size, 51);
+  own.forEach(q => {
+    const h = hours.find(x => x.id === q.hour); assert(h && h.cats.includes(q.aamc), q.id + ' is on its hour’s topics');
+    assert(new Set(q.choices).size === 4 && q.ans >= 0 && q.ans < 4 && q.cut.length === 3 && q.cut.every(c => c.f && c.c[0] >= 0 && c.c[0] !== q.ans), q.id);
+    assert(q.disc && q.tell.spot && /\*\*Rule to reuse:\*\* \S/.test(q.teach[1].text) && /\*\*Correct: /.test(q.exp), q.id + ' explains itself');
+    assert.equal(run(`CPTQ.some(c => c.id === '${q.id}')`), false, q.id + ' is in no deck'); assert.equal(run(`lookupQ('${q.id}').q`), q.q);
+    quizAns.get(q.hour).forEach(z => assert.notEqual(z.choices[z.ans].toLowerCase().replace(/\.$/, ''), q.choices[q.ans].toLowerCase().replace(/\.$/, ''), q.id + ' has the same answer as ' + z.id));
+  });
   for (const h of hours) {
     const n = run(`januaryCards('${h.id}').length`); assert(h.pids ? n >= 10 && n <= 14 : n === h.n, h.id + ' cards: ' + n);
+    if (!h.pids) { const list = JSON.parse(run(`JSON.stringify(januaryCards('${h.id}').map(q => q.id))`)); h.must.forEach(x => assert(list.includes(x), h.id + ' reviews ' + x)); own.filter(q => q.hour === h.id).forEach(q => assert(list.includes(q.id), h.id + ' reviews ' + q.id)); }
     run(`openHour('${h.id}')`); assert(el('results-body').innerHTML.includes('1. Read the notes') && el('results-body').innerHTML.includes(`startHourQuiz('${h.id}')`));
   }
   run("startHourCards('jan1_cp1')");
@@ -233,7 +248,7 @@ console.log('TODAY steps passed: 3 daily steps after the diagnostic (no passage 
   assert(out.includes('7 of 10') && out.includes('Retry missed (3)') && out.includes("openHour('jan1_cars1')") && !/goal|end-of-day/.test(out.split('Review every question')[0]), 'the hour’s own result page');
   assert.equal(run("masteryQuizMissCards(masteryLoad(), { subj: 'cp' }).length"), 3);
   run(`masteryReview(${bt}, 'missed')`); assert(el('results-body').innerHTML.includes('7 of 10'));
-  assert.match(run('homeTodayHtml()'), /1 of 8 hours done[\s\S]*7 of 10/); assert.match(run('homeTodayHtml()'), /Start hour 2/);
+  assert.match(run('homeTodayHtml()'), /1 of 8 hours done/); assert.match(run('homeFinal30Html()'), /7 of 10/); assert.match(run('homeTodayHtml()'), /Start hour 2/);
   // Synced rows are checked.
   const bad = run(`JSON.stringify(masteryNormalize({ blocks: [{ kind: 'block', subj: 'cp', day: '2027-01-01', t: 1, correct: 1, total: 10, setId: '<b>' }], hours: { '<i>': { day: '2027-01-01' }, jan1_cp1: { day: '2027-01-01', seen: ['<b>'], n: '<b>' } } }))`);
   assert(!bad.includes('<'), 'nothing unchecked reaches the page');
