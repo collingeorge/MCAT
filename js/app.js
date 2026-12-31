@@ -267,7 +267,7 @@ const CPTQ = [];
 const CPTQ_BY_ID = new Map();
 SUBJECT_LABEL[CPT_SECTION.id] = CPT_SECTION.label;
 // B/B Practice Test flashcards (bbt-…) share the cp_test bank but carry their own label.
-const subjLabel = q => (q && /^xr-ps-/.test(q.id) ? 'P/S Extra review' : q && /^bbt-/.test(q.id) ? 'B/B Practice Test Flashcards' : q && /^pst-/.test(q.id) ? 'P/S Practice Test Flashcards' : q && /^cart-/.test(q.id) ? 'CARS Practice Test Flashcards' : SUBJECT_LABEL[q && q.subj]);
+const subjLabel = q => (q && /^jan\d/.test(q.id) ? 'Final 30 days card' : q && /^xr-ps-/.test(q.id) ? 'P/S Extra review' : q && /^bbt-/.test(q.id) ? 'B/B Practice Test Flashcards' : q && /^pst-/.test(q.id) ? 'P/S Practice Test Flashcards' : q && /^cart-/.test(q.id) ? 'CARS Practice Test Flashcards' : SUBJECT_LABEL[q && q.subj]);
 function buildCpt() {
   if (CPTQ.length || typeof CP_TEST_CARDS === 'undefined') return;
   const retired = typeof PS_RETIRED !== 'undefined' ? PS_RETIRED : {};
@@ -277,6 +277,8 @@ function buildCpt() {
     CPTQ_BY_ID.set(q.id, q);
     if (!retired[q.id]) CPTQ.push(q);
   });
+  // Final 30 days cards: found by id, but in no deck (only their hour and Fix your misses use them).
+  if (typeof JANUARY_CARDS !== 'undefined') JANUARY_CARDS.forEach(q => CPTQ_BY_ID.set(q.id, Object.assign(q, { subj: CPT_SECTION.id, key: CPT_SECTION.id + '|' + q.s })));
   // A retired card is never studied; the kept card on the same idea covers it (its quiz twins and past misses).
   Object.entries(retired).forEach(([id, k]) => { const c = CPTQ_BY_ID.get(k), r = CPTQ_BY_ID.get(id); if (c && r) (c.covers = c.covers || []).push(r); });
 }
@@ -286,10 +288,10 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.102-day-1-2026-12-31';
-const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js', 'data/january.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js', 'data/extra-review.js'] };
+const ASSET_V = '?v=mcat-v3.103-final-30-2026-12-31';
+const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js', 'data/january.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js', 'data/extra-review.js', 'data/january-cards.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1203 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
-const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined' && typeof JANUARY_SETS !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
+const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined' && typeof JANUARY_SETS !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' && typeof JANUARY_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
 const bankDone = Object.create(null), bankLoading = Object.create(null);
 function bankReady(name) {
   if (bankDone[name]) return true;
@@ -520,7 +522,7 @@ function yieldOf(card) {
   if (!card || !(isCpt(card) || isAamc(card)) || AAMC_RULES_KEYS.has(card.key)) return null;
   const q = (card.baseId && lookupQ(card.baseId)) || card, a = String(q.aamc || '');
   // A P/S gap card's topic is on AAMC's official list but the six counted tests barely ask it (the user, 2026-12-21): no count.
-  if (/^pst-gap-/.test(q.id || '')) return { level: 'moderate', n: 0, topic: '', outline: true };
+  if (/^(pst-gap|jan\d+)-/.test(q.id || '')) return { level: 'moderate', n: 0, topic: '', outline: true };
   const s = /^[123][A-D]$/.test(a) ? 'bb' : /^[45][A-E]$/.test(a) ? 'cp' : /^(?:[6-9]|10)[A-C]$/.test(a) ? 'ps' : YIELD_N.skill[a] ? 'cars' : '';
   if (!s) return null;
   // A Practice Exam card takes the topic of the flashcard that twins its question, so the two always agree.

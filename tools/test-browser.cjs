@@ -361,7 +361,7 @@ async function main() {
   await command('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
   // Every static page, with an empty profile and with a seeded profile: no exceptions, no console errors.
   await command('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
-  const pages=['index','passages','aamc','flprep','exams','score-report','about','recall-session','passage-session','exam-session','results','exam-results'];
+  const pages=['index','final30','passages','aamc','flprep','exams','score-report','about','recall-session','passage-session','exam-session','results','exam-results'];
   const seed='(()=>{const D=n=>localDay(new Date(Date.now()+n*DAY));store.set(KEYS.plan,{date:D(83),start:D(-7),days:6,minutes:120});const m={};AQB_QBANK.slice(0,300).forEach((q,i)=>m[q.id]={S:i<40?0.3:9,D:5,last:Date.now()-2*DAY,seen:1,right:1,lapses:0});store.set(KEYS.mem,m);store.set(KEYS.daily,{[D(-2)]:40});store.set(KEYS.subjectPath,{tests:[{subj:"cp",day:D(-1),t:1,kind:"diagnostic",correct:30,total:59,pct:51,scaled:122,version:"cp_diag",cats:{"5D":{c:2,t:14}}}]});store.set(KEYS.errors,AQB_QBANK.slice(0,6).map((q,i)=>({t:Date.now()-2*DAY+i,id:q.id,src:"recall",type:i?"knowledge":"confused",chosen:"a",answer:"b"})));store.set(KEYS.examHistory,[{examId:FULL_EXAMS[0].id,date:Date.now()-DAY,total:503,sections:[]}]);return true})()';
   for(const profile of ['empty','seeded']){
     // Seed before the loop so every page, the home page included, is loaded with the seeded profile.

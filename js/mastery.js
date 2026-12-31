@@ -944,7 +944,7 @@ function masteryGapCards(subj, m = masteryLoad()) {
   (m.tests || []).forEach(t => [...(Array.isArray(t.twinMisses) ? t.twinMisses : []), ...(Array.isArray(t.twinMarks) ? t.twinMarks : [])]
     .forEach(x => { if (typeof x === 'string') hit('twin:' + x, t.day); }));
   const list = [];
-  CPTQ.forEach(q => {
+  [...CPTQ, ...(typeof JANUARY_CARDS !== 'undefined' ? JANUARY_CARDS : [])].forEach(q => {
     const c = masteryCategory(q);
     if (!cats.has(c)) return;
     const own = c => { let d = last[c.id] || '', n = count[c.id] || 0; (c.twinOf || []).forEach(x => { const k = 'twin:' + x; if (count[k]) { n += count[k]; if (last[k] > d) d = last[k]; } }); return [d, n]; };
@@ -1926,23 +1926,31 @@ function masteryReview(tt, filter) {
     '<div class="btn-row">' + masteryRetryBtn(t) + '<button class="new-quiz-btn" data-click="goHome()">Back to TODAY</button></div>';
   if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
 }
-// ── January plan (the user, 2026-12-31): the last month before the test, hour by hour ──
+// ── Final 30 days (the user, 2026-12-31): the last month before the test, hour by hour, on its own page (final30.html) ──
 // Each study day: four hours on the topics to build, a break, then four on the topics to keep strong. An hour is notes,
 // review cards, then a 10-question quiz on what was just reviewed, with new stories, wording and answers
 // (data/january.js). This list is what TODAY shows before that file loads. cats: the AAMC categories its cards come from
 // (n of them); pids: CARS picks 2 of these passages. low: cards missed before come first, else cards never seen.
+// Every topic of an hour's quiz has a card first: the hour's own cards (data/january-cards.js), then those named in must.
+const JANUARY_TEST = '2027-01-29';
 const JANUARY = [
   { day: 1, hours: [
-    { id: 'jan1_cp1', h: 1, subj: 'cp', low: true, cats: ['5A', '4A'], n: 30, line: 'Acids, bases and buffers. Forces and energy.' },
+    { id: 'jan1_cp1', h: 1, subj: 'cp', low: true, cats: ['5A', '4A'], n: 30, must: ['cpt-pe6-08a', 'cpt-pe3-26a', 'cpt-st-57a', 'cpt-pe1-37a', 'cpt-pe4-42a'], line: 'Acids, bases and buffers. Forces and energy.' },
     { id: 'jan1_cars1', h: 2, subj: 'cars', low: true, pids: ['pe1-cars:P6', 'pe3-cars:P8', 'pe4-cars:P8', 'pe5-cars:P1', 'pe5-cars:P7', 'pe6-cars:P9', 'st-cars:P7', 'st-cars:P9'], n: 12, line: 'Idea passages: what does the author think?' },
-    { id: 'jan1_bb1', h: 3, subj: 'bb', low: true, cats: ['2A', '3A', '1C'], n: 30, line: 'Membranes. Nerves and hormones. Inheritance.' },
-    { id: 'jan1_ps1', h: 4, subj: 'ps', low: true, cats: ['7C', '8B'], n: 30, line: 'Reinforcement and punishment. Attribution. NOT and EXCEPT.' },
-    { id: 'jan1_cp2', h: 6, subj: 'cp', cats: ['5C', '4C'], n: 30, line: 'Separating molecules. Circuits.' },
+    { id: 'jan1_bb1', h: 3, subj: 'bb', low: true, cats: ['2A', '3A', '1C'], n: 30, must: ['bbt-pe1-126a', 'bbt-gap-158', 'bbt-gap-159', 'bbt-gap-160', 'bbt-pe3-161a', 'bbt-pe3-164a', 'bbt-pe1-131a', 'bbt-pe4-168a', 'bbt-pe3-144a', 'bbt-pe1-161a', 'bbt-pe5-142a', 'bbt-pe4-142a'], line: 'Membranes. Nerves and hormones. Inheritance.' },
+    { id: 'jan1_ps1', h: 4, subj: 'ps', low: true, cats: ['7C', '8B'], n: 30, must: ['pst-pe3-204a', 'pst-pe4-186a', 'pst-pe1-177a', 'pst-pe4-175a', 'pst-pe5-216a', 'pst-pe4-203a'], line: 'Reinforcement and punishment. Attribution. NOT and EXCEPT.' },
+    { id: 'jan1_cp2', h: 6, subj: 'cp', cats: ['5C', '4C'], n: 30, must: ['cpt-pe3-45a', 'cpt-pe5-35a', 'cpt-pe3-46q', 'cpt-pe5-19a', 'cpt-pe5-22a', 'cpt-pe5-38a', 'cpt-pe4-09a', 'cpt-pe1-14a', 'cpt-pe1-52a', 'cpt-pe1-56a'], line: 'Separating molecules. Circuits.' },
     { id: 'jan1_cars2', h: 7, subj: 'cars', pids: ['pe1-cars:P3', 'pe4-cars:P1', 'pe4-cars:P3', 'pe5-cars:P5', 'pe6-cars:P2', 'pe6-cars:P8', 'st-cars:P3', 'st-cars:P6'], n: 12, line: 'Fact passages: find the line fast.' },
-    { id: 'jan1_bb2', h: 8, subj: 'bb', cats: ['3B', '1B'], n: 30, line: 'Muscle, heart, kidney, immune system. DNA to protein.' },
-    { id: 'jan1_ps2', h: 9, subj: 'ps', cats: ['9B', '10A'], n: 30, line: 'Population. Class and inequality.' }
+    { id: 'jan1_bb2', h: 8, subj: 'bb', cats: ['3B', '1B'], n: 30, must: ['bbt-pe1-124a', 'bbt-pe3-119a', 'bbt-pe4-133a', 'bbt-pe4-131a', 'bbt-pe1-127a', 'bbt-pe6-160a'], line: 'Muscle, heart, kidney, immune system. DNA to protein.' },
+    { id: 'jan1_ps2', h: 9, subj: 'ps', cats: ['9B', '10A'], n: 30, must: ['pst-pe6-224a', 'pst-pe4-195a', 'pst-pe3-216a'], line: 'Population. Class and inequality.' }
   ] }
 ];
+const JANUARY_BACK = '<a class="new-quiz-btn secondary" data-study-page="final30" href="final30.html">Back to my 30-day plan</a>';
+// The student's saved test date, else the plan's own; left: days until then (0 on test day, below 0 after it).
+function januaryTest() {
+  const p = store.get(KEYS.plan, null), today = localDay(), day = p && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.date >= today ? p.date : JANUARY_TEST;
+  return { day, left: Math.round((Date.parse(day) - Date.parse(today)) / 864e5) };
+}
 const januaryHour = id => { for (const d of JANUARY) { const h = d.hours.find(x => x.id === id); if (h) return { ...h, day: d.day }; } return null; };
 const januarySet = id => (typeof JANUARY_SETS !== 'undefined' && JANUARY_SETS.find(s => s.id === id)) || null;
 // The latest finished quiz of an hour, and the cards answered so far ({seen, miss, n, day}).
@@ -1961,9 +1969,11 @@ function januaryCards(id, m = masteryLoad()) {
     const begun = l => l.filter(q => done.has(q.id)).length;
     return by.sort((a, b) => (begun(b) ? 1 : 0) - (begun(a) ? 1 : 0) || (h.low ? avg(b) - avg(a) : 0) || last(a) - last(b)).slice(0, 2).flat().filter(q => !done.has(q.id));
   }
-  const by = h.cats.map(c => deck.filter(q => masteryCategory(q) === c && !done.has(q.id)).sort(order)), out = [];
+  // One card for every topic of the quiz first, then the rest of the hour's cards.
+  const own = JANUARY_CARDS.filter(q => q.hour === id), must = [...own, ...h.must.map(x => deck.find(q => q.id === x)).filter(Boolean)].filter(q => !done.has(q.id)), first = new Set(must);
+  const by = h.cats.map(c => deck.filter(q => masteryCategory(q) === c && !done.has(q.id) && !first.has(q)).sort(order)), out = must;
   for (let i = 0; out.length < h.n - done.size && by.some(l => l[i]); i++) by.forEach(l => { if (l[i] && out.length < h.n - done.size) out.push(l[i]); });
-  return out.sort((a, b) => h.cats.indexOf(masteryCategory(a)) - h.cats.indexOf(masteryCategory(b)) || String(a.pid || '').localeCompare(String(b.pid || '')) || a.id.localeCompare(b.id));
+  return out.sort((a, b) => h.cats.indexOf(masteryCategory(a)) - h.cats.indexOf(masteryCategory(b)) || (a.hour ? 0 : 1) - (b.hour ? 0 : 1) || String(a.pid || '').localeCompare(String(b.pid || '')) || a.id.localeCompare(b.id));
 }
 // Called for every answer in an hour's cards: only the first answer to a card counts. Kept apart from the section's own
 // day, so moving through four sections in a day loses nothing; misses join Fix your misses (masteryGapCards).
@@ -1983,12 +1993,12 @@ function openHour(id) {
   if (!set) { masteryNotice('This hour is not available right now.'); return; }
   const m = masteryLoad(), left = januaryCards(id, m).length, done = januaryRow(id, m).n, res = januaryResult(id, m), cars = h.subj === 'cars', n = masterySetItems(set).length;
   stopQuizTimer(); stopPassageTimer();
-  show('screen-results', 'index');
+  show('screen-results', 'final30');
   $('results-body').innerHTML = '<div class="hour-page"><h1 class="home-h1">Hour ' + h.h + ': ' + HOME_SECTIONS[h.subj] + '</h1><p class="home-lead">' + h.line + '</p>' +
     '<h2 class="home-h2">1. Read the notes · 5 min</h2>' + set.notes.map(([t, list], i) => '<details class="home-group"' + (i ? '' : ' open') + '><summary><div class="home-grow"><b>' + esc(t) + '</b></div></summary><ul class="home-list">' + list.map(x => '<li><div class="home-grow">' + esc(x) + '</div></li>').join('') + '</ul></details>').join('') +
     '<h2 class="home-h2">2. Do the cards</h2><ul class="home-list">' + homeRow({ name: 'Review cards', line: done ? (left ? done + ' done, ' + left + ' left.' : '✓ All ' + done + ' done.') : homeCards(left) + (cars ? ' on 2 passages.' : ' on these topics.'), meta: left ? homeMins(left * (cars ? 1.7 : 0.9)) : '', btns: left ? homeBtn(done ? 'Continue' : 'Start', "startHourCards('" + id + "')") : '' }) + '</ul>' +
     '<h2 class="home-h2">3. Take the quiz</h2><ul class="home-list">' + homeRow({ name: n + ' new questions', line: res ? 'Last time: ' + res.correct + ' of ' + res.total + '.' : 'Timed. New stories and new answers.', meta: set.timeMin + ' min', btns: (res ? homeBtn('Review', 'masteryReview(' + res.t + ')') : '') + homeBtn(res ? 'Take it again' : 'Start', "startHourQuiz('" + id + "')") }) + '</ul>' +
-    '<div class="btn-row"><button class="new-quiz-btn secondary" data-click="goHome()">Back to Today</button></div></div>';
+    '<div class="btn-row">' + JANUARY_BACK + '</div></div>';
 }
 function startHourCards(id) {
   if (!masteryBanksThen(() => startHourCards(id))) return;
@@ -2012,7 +2022,7 @@ function januaryResultHtml(test, m) {
     '<div class="results-hero"><div class="r-label">Day ' + h.day + ' · Hour ' + h.h + ' · ' + HOME_SECTIONS[h.subj] + '</div><div class="score-pct">' + test.correct + ' of ' + test.total + '</div><div class="score-sub">' + masteryAnsweredLine(test) + '</div></div>' +
     '<div class="results-card">' + masteryPacingNote(test) + '<p>' + (test.correct === test.total ? 'All right.' : 'Read each miss below. Then retry the ones you missed.') + (h.h === 4 ? ' Now take your 1-hour break.' : '') + '</p>' +
     '<table class="data-table mastery-topics"><thead><tr><th>AAMC</th><th>Topic</th><th>Right</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-    '<p class="muted-note">Practice only: it does not change your section scores.</p><div class="btn-row">' + masteryRetryBtn(test) + (next ? '<button class="new-quiz-btn" data-click="openHour(\'' + next.id + '\')">Next: Hour ' + next.h + ', ' + HOME_SECTIONS[next.subj] + '</button>' : '') + '<button class="new-quiz-btn secondary" data-click="goHome()">Back to Today</button></div></div>';
+    '<p class="muted-note">Practice only: it does not change your section scores.</p><div class="btn-row">' + masteryRetryBtn(test) + (next ? '<button class="new-quiz-btn" data-click="openHour(\'' + next.id + '\')">Next: Hour ' + next.h + ', ' + HOME_SECTIONS[next.subj] + '</button>' : '') + JANUARY_BACK + '</div></div>';
 }
 function setMasteryGoal(v) { const m = masteryLoad(); if (MASTERY.goals.includes(Number(v))) { m.goal = Number(v); masterySave(m); } renderHome(); }
 function setMasteryPerDay(v) { const m = masteryLoad(); if (MASTERY.perDay.includes(Number(v))) { m.perDay = Number(v); masterySave(m); } renderHome(); }

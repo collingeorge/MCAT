@@ -62,6 +62,8 @@ for(const p of ['passages','recall','aamc','flprep','exams','score-report','abou
   assert.match(g.node('today-simple').innerHTML, /Do this next/); assert.match(g.node('practice-home').innerHTML, /startCpSection\(1,false,'cp'\)/);
   g.run('showProgress()'); assert.match(g.node('results-body').innerHTML, /How am I doing\?[\s\S]*Score report: all the details/);
   g.run('showAbout()'); assert.match(g.node('about-body').innerHTML, /How this works[\s\S]*Sources, terms and privacy/);
+  assert(index.includes('data-study-page="final30" href="final30.html">Final 30 days</a>'), 'Final 30 days is in the menu');
+  { const h = fixture('/study/mcat/final30.html'); assert.equal(h.run('activeScreen'), 'screen-home'); assert.match(h.location.pathname, /final30.html$/); assert.match(h.node('final30-home').innerHTML, /Final 30 days before your MCAT[\s\S]*Start here · Day 1[\s\S]*Hours 6 to 9/); }
   for (const p of ['index', 'practice', 'score-report', 'about', 'settings']) assert(index.includes('<a data-study-page="' + p + '" href="' + p + '.html">'), p + ' is in the menu');
-  for (const p of ['practice', 'settings']) assert.match(fs.readFileSync(root + '/' + p + '.html', 'utf8'), /js\/pages.js/, p + '.html is generated'); }
+  for (const p of ['final30', 'practice', 'settings']) assert.match(fs.readFileSync(root + '/' + p + '.html', 'utf8'), /js\/pages.js/, p + '.html is generated'); }
 console.log('PASS: static entry pages, direct links, passage IDs, transient-session guards, screen URLs, history and native new-tab links.');

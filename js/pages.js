@@ -9,7 +9,7 @@
     if (framed) document.documentElement.hidden = true;
   }
   if (typeof history === 'undefined' || !location.pathname) return;
-  const titles = {index:'Today',practice:'Practice',settings:'Settings',exams:'Full-length exams',aamc:'Cards by topic',flprep:'Cards by exam','score-report':'Progress',about:'Help','recall-session':'Flashcard session','passage-session':'Passage session','exam-session':'Exam session',results:'Session results','exam-results':'Exam results'};
+  const titles = {index:'Today',final30:'Final 30 days',practice:'Practice',settings:'Settings',exams:'Full-length exams',aamc:'Cards by topic',flprep:'Cards by exam','score-report':'Progress',about:'Help','recall-session':'Flashcard session','passage-session':'Passage session','exam-session':'Exam session',results:'Session results','exam-results':'Exam results'};
   // passages.html (the removed Passages tab) and recall.html have no route: old links open Today.
   const modes = {exams:'exam',aamc:'aamc',flprep:'flprep'};
   let applying = false;
