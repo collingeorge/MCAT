@@ -222,7 +222,14 @@ console.log('TODAY steps passed: 3 daily steps after the diagnostic (no passage 
   own.forEach(q => {
     const h = hours.find(x => x.id === q.hour); assert(h && h.cats.includes(q.aamc), q.id + ' is on its hour’s topics');
     assert(new Set(q.choices).size === 4 && q.ans >= 0 && q.ans < 4 && q.cut.length === 3 && q.cut.every(c => c.f && c.c[0] >= 0 && c.c[0] !== q.ans), q.id);
-    assert(q.disc && q.tell.spot && /\*\*Rule to reuse:\*\* \S/.test(q.teach[1].text) && /\*\*Correct: /.test(q.exp), q.id + ' explains itself');
+    assert(q.disc && q.tell.spot && /\*\*Rule to reuse:\*\* \S/.test(q.teach.at(-1).text) && /\*\*Correct: /.test(q.exp), q.id + ' explains itself');
+    // Show me how: before answering, the idea, an example and a start (never the answer); after it, the working.
+    const [idea, example, start] = q.teach, steps = JSON.parse(run(`JSON.stringify(lessonSteps(lookupQ('${q.id}')))`)), sol = steps.filter(s => /^\*\*Step \d/.test(s.text));
+    assert(q.teach.length === 4 && /^\*\*The idea/.test(idea.text) && /^\*\*Example/.test(example.text) && example.calc.length >= 2 && /^\*\*Your turn/.test(start.text), q.id + ' teaches before answering');
+    const answer = q.choices[q.ans].toLowerCase().replace(/\.$/, ''), shown = JSON.stringify([example, start]).toLowerCase();
+    assert(/^[\d.]+ ?\S*$/.test(answer) ? !example.calc.at(-1).endsWith('= ' + q.choices[q.ans]) : !shown.includes(answer), q.id + ' does not give the answer away');
+    assert(sol.length >= 2 && sol.every(s => s.calc.length) && sol.at(-1).calc.at(-1).includes('Answer: ' + q.choices[q.ans]), q.id + ' is solved step by step');
+    assert(steps.at(-1).rule && steps.at(-2).strike.length === 3 && steps.indexOf(sol[0]) === 1, q.id + ' lesson order');
     assert.equal(run(`CPTQ.some(c => c.id === '${q.id}')`), false, q.id + ' is in no deck'); assert.equal(run(`lookupQ('${q.id}').q`), q.q);
     quizAns.get(q.hour).forEach(z => assert.notEqual(z.choices[z.ans].toLowerCase().replace(/\.$/, ''), q.choices[q.ans].toLowerCase().replace(/\.$/, ''), q.id + ' has the same answer as ' + z.id));
   });
@@ -232,6 +239,11 @@ console.log('TODAY steps passed: 3 daily steps after the diagnostic (no passage 
     run(`openHour('${h.id}')`); assert(el('results-body').innerHTML.includes('1. Read the notes') && el('results-body').innerHTML.includes(`startHourQuiz('${h.id}')`));
   }
   run("startHourCards('jan1_cp1')");
+  // In an hour, a deck card's lesson gives the idea before it crosses out a choice; outside the hours nothing changes.
+  const deckLessons = JSON.parse(run("JSON.stringify(CPTQ.map(q => ({ id: q.id, psg: !!q.passage, wrong: q.choices.filter((c, i) => i !== q.ans), steps: lessonSteps(q) })))"));
+  deckLessons.forEach(c => { const idea = c.steps.findIndex(x => /^\*\*The idea/.test(x.text)), struck = c.steps.flatMap(x => x.strike || []);
+    assert(idea >= 0 && idea <= 1 && c.steps.slice(0, idea).every(x => !x.strike) && c.steps.at(-1).rule && c.wrong.every(w => struck.includes(w)), c.id + ' lesson in an hour'); });
+  assert.equal(run("(() => { const m = quiz.mastery, q = CPTQ.find(x => x.cut && x.cut.length && !x.passage); quiz.mastery = 'flashcards'; const t = lessonSteps(q)[0].text; quiz.mastery = m; return /Rule out at a glance/.test(t); })()"), true);
   assert.equal(run('quiz.items.length'), 30); assert.equal(run("quiz.items.every(v => ['5A', '4A'].includes(v.q.aamc))"), true);
   const [c1, c2] = JSON.parse(run('JSON.stringify(quiz.items.slice(0, 2).map(v => v.q.id))'));
   run('masteryNoteAnswer(quiz.items[0].q, false); masteryNoteAnswer(quiz.items[0].q, true); masteryNoteAnswer(quiz.items[1].q, true)');
