@@ -83,13 +83,25 @@ function homeTodayHtml() {
   return top + resume + (next ? big('Do this next' + (next.meta ? ' · ' + next.meta : ''), next.name, next.line, homeBtn(next.label, next.fn, 'home-go')) : big('All steps finished', 'You’re done for today', 'Rest, or pick something extra.', more)) +
     `<h2 class="home-h2">Today’s steps</h2><ol class="home-list">${list}</ol>` + homeExtraHtml(plan.subj) + `<p class="home-score">${last} <a data-study-page="score-report" href="score-report.html">See my progress</a></p>`;
 }
-// January plan (the user, 2026-12-31): the day's hours first on Today, with one Start button for the next one.
+// Final 30 days (the user, 2026-12-31): first on Today, one button to the next hour; the whole plan has its own page.
+function homeJanuaryNow() {
+  const m = masteryLoad(), d = JANUARY.find(x => januaryNext(x, m)) || JANUARY.at(-1), next = januaryNext(d, m), { day, left } = januaryTest();
+  return { m, d, next, left, date: new Date(day + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), days: left === 0 ? 'Today is test day' : left === 1 ? '1 day left' : left + ' days left', done: d.hours.filter(h => januaryResult(h.id, m)).length };
+}
+const HOME_FINAL30 = 'Final 30 days before your MCAT';
 function homeJanuaryHtml() {
-  const m = masteryLoad(), d = JANUARY.find(x => januaryNext(x, m)) || JANUARY.at(-1), next = januaryNext(d, m), done = d.hours.filter(h => januaryResult(h.id, m)).length;
-  const row = h => { const r = januaryResult(h.id, m), n = januaryRow(h.id, m).n; return `<li class="${r ? 'done' : ''}"><span class="home-num">${r ? '✓' : h.h}</span><div class="home-grow"><b>${HOME_SECTIONS[h.subj]}</b><span>${h.line}</span></div><span class="home-time">${r ? r.correct + ' of ' + r.total : n ? homeCards(n) + ' done' : '1 hour'}</span><span class="home-btns">${homeBtn('Open', `openHour('${h.id}')`)}</span></li>`; };
-  const part = (t, list) => `<h3 class="home-h2">${t}</h3><ul class="home-list">${list.map(row).join('')}</ul>`;
-  return `<section class="home-ask" aria-label="January plan"><div><h2>January plan: Day ${d.day}</h2><p>${next ? 'Next is hour ' + next.h + ': ' + HOME_SECTIONS[next.subj] + '.' : 'All 8 quizzes are done. Rest now.'}</p><p class="home-ask-note">${done} of ${d.hours.length} hours done · notes, cards, then a 10-question quiz</p></div>${next ? homeBtn('Start hour ' + next.h, `openHour('${next.id}')`, 'home-go home-ask-go') : ''}</section>` +
-    `<details class="home-group"${done && next ? ' open' : ''}><summary><div class="home-grow"><b>See all 8 hours</b><span>Four hours, a 1-hour break, then four more.</span></div></summary><div class="hour-list">${part('Hours 1 to 4: topics to build', d.hours.filter(h => h.h < 5))}${part('After your break: topics to keep strong', d.hours.filter(h => h.h > 5))}</div></details>`;
+  const { d, next, left, days, done } = homeJanuaryNow();
+  if (left < 0) return '';
+  return `<section class="home-ask" aria-label="${HOME_FINAL30}"><div><h2>${HOME_FINAL30}</h2><p>${days}. ${next ? 'Start here: Day ' + d.day + ', hour ' + next.h + ' (' + HOME_SECTIONS[next.subj] + ').' : 'Day ' + d.day + ' is done. Rest now.'}</p><p class="home-ask-note">${done} of ${d.hours.length} hours done · <a data-study-page="final30" href="final30.html">See the whole plan</a></p></div>${next ? homeBtn('Start hour ' + next.h, `openHour('${next.id}')`, 'home-go home-ask-go') : ''}</section>`;
+}
+function homeFinal30Html() {
+  const { m, d, next, left, date, days, done } = homeJanuaryNow();
+  const row = h => { const r = januaryResult(h.id, m), n = januaryRow(h.id, m).n; return `<li class="${r ? 'done' : ''}"><span class="home-num">${r ? '✓' : h.h}</span><div class="home-grow"><b>${HOME_SECTIONS[h.subj]}</b><span>${h.line}</span></div><span class="home-time">${r ? r.correct + ' of ' + r.total : n ? homeCards(n) + ' done' : '1 hour'}</span><span class="home-btns">${next && next.id === h.id ? '<span class="home-up">Up next</span>' : homeBtn('Open', `openHour('${h.id}')`)}</span></li>`; };
+  const part = (t, list) => `<h2 class="home-h2">${t}</h2><ul class="home-list">${list.map(row).join('')}</ul>`;
+  return `<h1 class="home-h1">${HOME_FINAL30}</h1><p class="home-lead">${left < 0 ? 'Your test day has passed. You can still use this plan.' : `<b>${days}.</b> Test day: ${date}.`}</p>` +
+    `<div class="home-next"><div><p class="home-next-k">${next ? 'Start here · Day ' + d.day : 'Day ' + d.day}</p><p class="home-next-t">${next ? 'Hour ' + next.h + ': ' + HOME_SECTIONS[next.subj] : 'All ' + d.hours.length + ' hours are done'}</p><p class="home-next-d">${next ? 'Read the notes. Do the cards. Take the 10-question quiz.' : 'Rest now. You earned it.'}</p></div>${next ? homeBtn('Start hour ' + next.h, `openHour('${next.id}')`, 'home-go') : ''}</div>` +
+    `<p class="home-score">Day ${d.day}: <b>${done} of ${d.hours.length}</b> hours done.</p>` +
+    part('Hours 1 to 4: topics to build', d.hours.filter(h => h.h < 5)) + '<p class="home-score"><b>Hour 5: take a break.</b> Eat, walk, no studying.</p>' + part('Hours 6 to 9: topics to keep strong', d.hours.filter(h => h.h > 5));
 }
 // Extra review (the user, 2026-12-20): under Today's steps, this section's twin cards from a scored AAMC test. Not a step.
 const homeExtraRows = subj => (typeof masteryExtraSets === 'function' ? masteryExtraSets(subj) : []).map(([k, x]) => ({ name: x.title, line: x.line, meta: homeCards(x.n), btns: homeBtn('Start', `startExtraReview('${k}')`) }));
@@ -172,7 +184,7 @@ function homeSettingsHtml() {
 function homeHelpHtml() {
   const words = [['High yield', 'Asked most on the 6 AAMC tests we counted.'], ['The tell', 'The clue in a question that points to the answer.'], ['Guided card', 'An exam question with step-by-step help.'], ['Section', 'One of the MCAT’s four parts.'], ['Score', 'Each section is scored from 118 to 132.']];
   const steps = [['Learn', 'Do your flashcards.'], ['Practice', 'Fix the cards you missed.'], ['Test', 'Take a timed quiz. Your misses come back later.']];
-  const find = [['today', 'index', 'What should I do now?', 'Today'], ['practice', 'practice', 'I want to pick what to study.', 'Practice'], ['progress', 'score-report', 'How am I doing?', 'Progress'], ['settings', 'settings', 'I want to sign in or change my goal.', 'Settings']];
+  const find = [['today', 'index', 'What should I do now?', 'Today'], ['final30', 'final30', 'My test is in 30 days or less.', 'Final 30 days'], ['practice', 'practice', 'I want to pick what to study.', 'Practice'], ['progress', 'score-report', 'How am I doing?', 'Progress'], ['settings', 'settings', 'I want to sign in or change my goal.', 'Settings']];
   return `<h1 class="home-h1">How this works</h1><p class="home-lead">Three steps a day. One section at a time.</p>
     <ol class="home-list">${steps.map((s, i) => `<li><span class="home-num">${i + 1}</span><div class="home-grow"><b>${s[0]}</b><span>${s[1]}</span></div></li>`).join('')}</ol>
     <h2 class="home-h2">Where do I go?</h2>
@@ -199,4 +211,5 @@ function renderHomePages() {
   draw('today-simple', homeTodayHtml);
   draw('practice-home', el => homePracticeHtml(typeof el.querySelectorAll === 'function' ? [...el.querySelectorAll('.home-group:not(.cars-tips)')].map(d => d.open) : []));
   draw('settings-form', homeSettingsHtml);
+  draw('final30-home', homeFinal30Html);
 }
