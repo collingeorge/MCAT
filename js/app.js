@@ -286,10 +286,10 @@ function buildCpt() {
 // tools/test-pages.cjs checks them against the data.
 // ASSET_V: the deploy's version (sw.js CACHE), added to every script the app loads on demand so the browser's HTTP
 // cache never serves one from an earlier deploy. Written by tools/generate-pages.cjs; do not edit by hand.
-const ASSET_V = '?v=mcat-v3.101-finish-rest-2026-12-28';
-const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js', 'data/extra-review.js'] };
+const ASSET_V = '?v=mcat-v3.102-day-1-2026-12-31';
+const BANKS = { fl: ['data/qb-aamc-fl.js'], cp: ['data/cp-diagnostic.js', 'data/cp-pool.js', 'data/bb-diagnostic.js', 'data/bb-pool.js', 'data/ps-diagnostic.js', 'data/ps-pool.js', 'data/cars-diagnostic.js', 'data/cars-pool.js', 'data/january.js'], prep: ['data/aamc-prep.js'], cpt: ['data/cp-test-cards.js', 'data/cp-rules.js', 'data/bb-test-cards.js', 'data/bb-pics.js', 'data/bb-flips.js', 'data/ps-test-cards.js', 'data/cars-test-cards.js', 'data/cp-pics.js', 'data/ps-pics.js', 'data/cars-pics.js', 'data/extra-review.js'] };
 const BANK_COUNTS = { fl: 354, flCp: 295, flTests: 6, cpt: 1203 };   // cpt: the four Practice Test flashcard decks (tools/test-cars-test-cards.cjs)
-const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
+const BANK_PRESENT = { fl: () => typeof QB_AAMC_FL !== 'undefined', cp: () => typeof CP_DIAG !== 'undefined' && typeof CP_POOL !== 'undefined' && typeof BB_DIAG !== 'undefined' && typeof BB_POOL !== 'undefined' && typeof PS_DIAG !== 'undefined' && typeof PS_POOL !== 'undefined' && typeof CARS_DIAG !== 'undefined' && typeof CARS_POOL !== 'undefined' && typeof JANUARY_SETS !== 'undefined', prep: () => typeof AAMC_PREP !== 'undefined', cpt: () => typeof CP_TEST_CARDS !== 'undefined' && typeof CP_RULES !== 'undefined' && typeof BB_TEST_CARDS !== 'undefined' && typeof BB_PICS !== 'undefined' && typeof PS_TEST_CARDS !== 'undefined' && typeof CARS_TEST_CARDS !== 'undefined' };   // every file of BANKS.cpt (the rules warm-up needs CP_RULES; B/B cards ride in the same bank)
 const bankDone = Object.create(null), bankLoading = Object.create(null);
 function bankReady(name) {
   if (bankDone[name]) return true;
@@ -1528,7 +1528,7 @@ function stillMissedResults() {
 // onlyStill: just the cards not yet right by the end of the session.
 function retryMissed(onlyStill) {
   const missed = (onlyStill ? stillMissedResults() : missedResults()).map(r => lookupQ(r.view.q.baseId || r.view.q.id) || r.view.q);
-  if (missed.length) beginQuiz(missed, 'Retry missed', { fixMode: true });
+  if (missed.length) beginQuiz(missed, 'Retry missed', { fixMode: true, hourId: quiz.hourId });
 }
 // questions: plain question objects, or {q, reason} items from the Smart Session
 function beginQuiz(questions, label, opts = {}) {
@@ -1536,7 +1536,7 @@ function beginQuiz(questions, label, opts = {}) {
   const items = questions.map(x => (x && x.q && x.choices === undefined ? makeView(x.q, x.reason) : makeView(x)));
   // No mastery loop, shaky repeats or confusion follow-ups (2026-12-03). One exception (the user, 2026-12-05): a missed
   // card comes back a few cards later, the same card, until it is answered right; then it never comes back.
-  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: false, repeatMisses: opts.repeatMisses !== false, fixMode: !!opts.fixMode, weekMode: !!opts.weekMode, fixSeen: new Set(), speed: opts.speed || 0, tellDrill: !!opts.tellDrill, teachNew: !!opts.teachNew, extras: 0, pending: null, mastery: opts.mastery || null,
+  Object.assign(quiz, { items, idx: 0, results: [], answered: false, startedAt: Date.now(), label, adaptive: false, repeatMisses: opts.repeatMisses !== false, fixMode: !!opts.fixMode, weekMode: !!opts.weekMode, fixSeen: new Set(), speed: opts.speed || 0, tellDrill: !!opts.tellDrill, teachNew: !!opts.teachNew, extras: 0, pending: null, mastery: opts.mastery || null, hourId: opts.hourId || null,
     loop: new Map(), shakyDone: new Set(), lastForm: new Map(), cleared: 0, masteryDay: null, masteryCounted: null, topicOf: null });
   show('screen-quiz');
   startQuizTimer();
@@ -2712,6 +2712,7 @@ function showQuizResults() {
       ${still.length && still.length < missed.length ? `<button class="new-quiz-btn secondary" data-click="retryMissed(true)">Only the ${still.length} not yet right</button>` : ''}
       <button class="new-quiz-btn secondary" data-click="reviewMissedList()">Review them ↓</button>
       <button class="new-quiz-btn secondary" data-click="goHome()">No, home</button></div></div>` : ''}
+    ${quiz.hourId ? `<div class="btn-row"><button class="new-quiz-btn" data-click="${januaryCards(quiz.hourId).length ? 'openHour' : 'startHourQuiz'}('${quiz.hourId}')">${januaryCards(quiz.hourId).length ? 'Back to this hour' : 'Next: take the quiz'}</button></div>` : ''}
     <div class="results-card">
       <div class="section-label">This session by subject</div>
       ${Object.entries(bySubj).map(([s, v]) => barRow(s, v.c, v.t)).join('')}

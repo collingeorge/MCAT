@@ -111,7 +111,16 @@ function masteryNormalize(raw) {
   const rightOn = dayMap(m.rightOn), weekDone = dayMap(m.weekDone);
   // Get ready for the AAMC exam: {card id: 1 ready, 0 missed}, from each card's latest first answer.
   const ready = Object.fromEntries(Object.entries(m.ready && typeof m.ready === 'object' && !Array.isArray(m.ready) ? m.ready : {}).filter(([id, v]) => /^pst-[\w-]{1,40}$/.test(id) && (v === 0 || v === 1)));
-  return { goal, tests, days, passed, current, perDay, usedSets, rules, deckFrom, fixed, rightOn, weekDone, ready };
+  // January plan: each finished hour's quiz (kept apart from tests, so 10 questions never move a section score), and each
+  // hour's cards answered so far.
+  const okId = x => typeof x === 'string' && /^[\w:.#-]{1,60}$/.test(x);
+  const blocks = (Array.isArray(m.blocks) ? m.blocks : []).filter(t => t && t.kind === 'block' && MASTERY.order.includes(t.subj) && /^\d{4}-\d{2}-\d{2}$/.test(t.day) && /^jan\d+_[a-z]+\d+$/.test(t.setId)
+    && Number.isFinite(t.t) && Number.isInteger(t.correct) && Number.isInteger(t.total) && t.total > 0 && t.correct >= 0 && t.correct <= t.total).map(masteryCleanReview)
+    .map(({ subj, day, t, kind, correct, total, setId, answers, answered, timedOut }) => ({ subj, day, t, kind, correct, total, setId, ...(answers ? { answers } : {}), ...(answered != null ? { answered } : {}), ...(timedOut ? { timedOut } : {}) })).slice(-300);
+  const hours = Object.fromEntries(Object.entries(m.hours && typeof m.hours === 'object' && !Array.isArray(m.hours) ? m.hours : {})
+    .filter(([id, r]) => /^jan\d+_[a-z]+\d+$/.test(id) && r && typeof r.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.day))
+    .map(([id, r]) => { const ids = v => (Array.isArray(v) ? v : []).filter(okId).slice(0, 60), seen = ids(r.seen); return [id, { day: r.day, seen, n: seen.length, miss: ids(r.miss) }]; }));
+  return { goal, tests, days, passed, current, perDay, usedSets, rules, deckFrom, fixed, rightOn, weekDone, ready, blocks, hours };
 }
 // A test row's review fields (synced text reaches the page, so each is checked): setId, answers [{qid, chosen
 // (original choice index, null = not reached), right, ms, u: true when a backfilled answer is uncertain}], answered,
@@ -728,6 +737,7 @@ function masteryCategory(q) { return (q && q.aamc) || 'other'; }
 // Called for every answered recall card: counts guided cards and remembers today's misses.
 function masteryNoteAnswer(q, right) {
   const day = quiz.masteryDay || localDay(), m = masteryLoad(), subj = masterySubject(m, day);
+  if (quiz.mastery === 'block') { januaryNoteAnswer(m, q.baseId || q.id, right, day); return; }
   if (!subj) return;
   const id = q.baseId || q.id, row = masteryDayRow(m, subj, day);
   // A rule card of the warm-up: its first answer today marks it done for the day and is remembered (right or not:
@@ -930,6 +940,7 @@ function masteryGapCards(subj, m = masteryLoad()) {
   const cats = new Set(MASTERY.topics[subj] || []), fixed = (m && m.fixed) || {}, last = {}, count = {};
   const hit = (k, d) => { count[k] = (count[k] || 0) + 1; if (!(last[k] >= d)) last[k] = d; };
   Object.entries(m.days || {}).forEach(([d, r]) => { if (r && Array.isArray(r.misses)) r.misses.forEach(x => { if (typeof x === 'string') hit(x, d); }); });
+  Object.values(m.hours || {}).forEach(r => r.miss.forEach(x => hit(x, r.day)));
   (m.tests || []).forEach(t => [...(Array.isArray(t.twinMisses) ? t.twinMisses : []), ...(Array.isArray(t.twinMarks) ? t.twinMarks : [])]
     .forEach(x => { if (typeof x === 'string') hit('twin:' + x, t.day); }));
   const list = [];
@@ -1219,7 +1230,7 @@ function masteryRunSet(subj, kind, set, saved) {
   if (!items.length) return;
   const passages = set.passages;
   stopQuizTimer(); stopPassageTimer();
-  Object.assign(pq, { mini: { subj, items, passages, firstExposures: Object.fromEntries(passages.map(p => [p.id, beginPassageExposure(p)])), completed: false, mastery: kind === 'diagnostic' ? 'diagnostic' : kind === 'section' ? 'section' : kind === 'rest' ? 'rest' : 'daily', setId: set.id, day: localDay() },
+  Object.assign(pq, { mini: { subj, items, passages, firstExposures: Object.fromEntries(passages.map(p => [p.id, beginPassageExposure(p)])), completed: false, mastery: kind === 'diagnostic' ? 'diagnostic' : kind === 'section' ? 'section' : kind === 'rest' ? 'rest' : kind === 'block' ? 'block' : 'daily', setId: set.id, day: localDay() },
     p: { id: 'mastery_' + subj, title: set.title },
     idx: 0, views: items.map(x => x.view), results: [], answered: false, completed: false, startedAt: Date.now(), qStart: Date.now(),
     targetMs: (set.timeMin ? set.timeMin * 60 : items.length * MASTERY.secondsPerItem) * 1000, errPending: null, warned: {}, hiddenAt: null });
@@ -1421,6 +1432,7 @@ function masteryFinishTest(mini, results) {
   const test = { subj: mini.subj, day: mini.day || localDay(), t: Date.now(), kind: mini.mastery, correct, total, pct: Math.round(pctRight), scaled: rawToScaled(pctRight), cats, parts, skills, missIds, twinMisses, ...(twinMarks.length ? { twinMarks } : {}), version: mini.setId || 'cards',
     answered, ...(Object.keys(notReached).length ? { notReached } : {}), ...(mini.setId ? { setId: mini.setId, answers } : {}), ...(mini.timedOut ? { timedOut: true } : {}) };
   const before = masteryLoad();
+  if (test.kind === 'block') { before.blocks = [...before.blocks, test]; masterySave(before); return januaryResultHtml(test, masteryLoad()); }
   const prevTest = before.tests.filter(t => t.subj === test.subj).at(-1) || null;
   // An untimed practice section is kept apart: it never moves the goal, the weak topics or the next section.
   const after = test.kind === 'section' ? Object.assign(before, { sections: [...(before.sections || []), { day: test.day, t: test.t, correct, total, scaled: test.scaled }].slice(-30) }) : masteryApplyTest(before, test);
@@ -1488,7 +1500,7 @@ function masteryQuizCard(set, it) {
 function masteryQuizMissCards(m = masteryLoad(), opts = {}) {
   if (typeof bankReady === 'function' && !bankReady('cp')) return [];
   const fixed = (m && m.fixed) || {}, out = [], seen = new Set();
-  (m.tests || []).slice().sort((a, b) => a.t - b.t).forEach(t => {
+  [...(m.tests || []), ...(m.blocks || [])].sort((a, b) => a.t - b.t).forEach(t => {
     if (!Array.isArray(t.answers) || (opts.t != null && t.t !== opts.t) || (opts.subj && t.subj !== opts.subj) || (opts.from && t.day < opts.from)) return;
     const set = masterySetById(masteryTestSetId(t));
     if (!set) return;
@@ -1829,6 +1841,7 @@ function masteryPacingNote(t) {
 // The questions are not stored again: they come back from the set (data/cp-pool.js or data/cp-diagnostic.js) by
 // setId and qid; the test row keeps only the answers.
 function masterySetById(id) {
+  if (/^jan\d/.test(id)) return januarySet(id);
   for (const subj of MASTERY_SET_SUBJS) {
     const d = masteryDiagSet(subj);
     if (d && d.id === id) return d;
@@ -1871,7 +1884,7 @@ function masteryBackfill(m) {
 }
 // Reviewable rows only: a set that still exists (an earlier diagnostic version can't be reopened).
 function masteryPastList(m) { const ready = typeof bankReady !== 'function' || bankReady('cp');
-  return m.tests.filter(t => MASTERY_SET_SUBJS.includes(t.subj) && Number.isFinite(t.t) && masteryTestSetId(t) && (!ready || masterySetById(masteryTestSetId(t)))).slice().sort((a, b) => b.t - a.t); }
+  return [...m.tests, ...(m.blocks || [])].filter(t => MASTERY_SET_SUBJS.includes(t.subj) && Number.isFinite(t.t) && masteryTestSetId(t) && (!ready || masterySetById(masteryTestSetId(t)))).slice().sort((a, b) => b.t - a.t); }
 // Past quizzes, newest first (TODAY and Progress): the date, the score, how many were answered, and Review.
 // subj (the user, 2026-12-16): TODAY lists only that section's quizzes; Progress lists all.
 function masteryPastHtml(m, open, subj) {
@@ -1879,7 +1892,7 @@ function masteryPastHtml(m, open, subj) {
   const rows = masteryPastList(m).filter(t => !subj || t.subj === subj);
   if (!rows.length) return '';
   return '<details class="mastery-past"' + (open ? ' open' : '') + '><summary>Past ' + (subj ? masteryShort(subj) + ' ' : '') + 'quizzes (' + rows.length + ')</summary><ul class="past-list">' + rows.map(t =>
-    '<li><span class="past-what">' + esc(t.day) + ' · ' + (t.kind === 'diagnostic' ? 'Diagnostic' : 'Quiz') + ' · <b>' + t.scaled + '</b> · ' + (Number.isInteger(t.answered) ? 'answered ' + t.answered + ' of ' + t.total : t.correct + ' of ' + t.total + ' right') + '</span> ' +
+    '<li><span class="past-what">' + esc(t.day) + ' · ' + (t.kind === 'block' ? 'Day ' + /\d+/.exec(t.setId)[0] + ' quiz · <b>' + t.correct + ' of ' + t.total : (t.kind === 'diagnostic' ? 'Diagnostic' : 'Quiz') + ' · <b>' + t.scaled) + '</b> · ' + (Number.isInteger(t.answered) ? 'answered ' + t.answered + ' of ' + t.total : t.correct + ' of ' + t.total + ' right') + '</span> ' +
     '<button class="micro-btn" data-click="masteryReview(' + t.t + ')">Review</button></li>').join('') + '</ul></details>';
 }
 // Reopens a past quiz in the "Review every question" view: each passage, each question with your answer, the key,
@@ -1890,7 +1903,7 @@ function masteryReview(tt, filter) {
   if (typeof bankReady === 'function' && !bankReady('fl')) { withBank('fl', () => masteryReview(tt, filter)); return; }
   const m = masteryLoad();
   if (masteryBackfill(m)) masterySave(m);
-  const t = masteryLoad().tests.find(x => x.t === tt), set = t && masterySetById(masteryTestSetId(t));
+  const saved = masteryLoad(), t = [...saved.tests, ...saved.blocks].find(x => x.t === tt), set = t && masterySetById(masteryTestSetId(t));
   if (!t || !set || !t.answers) { masteryNotice('This quiz can’t be reopened: its answers weren’t saved.'); return; }
   const f = filter === 'missed' || filter === 'notreached' ? filter : 'all';
   const by = new Map(t.answers.map(a => [a.qid, a]));
@@ -1906,12 +1919,100 @@ function masteryReview(tt, filter) {
   const fb = (k, label) => '<button class="micro-btn' + (f === k ? ' on' : '') + '" aria-pressed="' + (f === k) + '" data-click="masteryReview(' + t.t + ',\'' + k + '\')">' + label + '</button>';
   stopPassageTimer();
   show('screen-results', 'score-report');
-  $('results-body').innerHTML = '<div class="results-hero"><div class="r-label">' + (t.kind === 'diagnostic' ? 'Diagnostic' : 'Quiz') + ' review · ' + esc(t.day) + ' · ' + esc(set.title || '') + '</div><div class="score-pct">' + t.scaled + '</div><div class="score-sub">' + masteryAnsweredLine(t) + '</div></div>' +
+  $('results-body').innerHTML = '<div class="results-hero"><div class="r-label">' + (t.kind === 'diagnostic' ? 'Diagnostic' : 'Quiz') + ' review · ' + esc(t.day) + ' · ' + esc(set.title || '') + '</div><div class="score-pct">' + (t.kind === 'block' ? t.correct + ' of ' + t.total : t.scaled) + '</div><div class="score-sub">' + masteryAnsweredLine(t) + '</div></div>' +
     '<div class="results-card">' + masteryPacingNote(t) + masteryRestNote(t) + (t.backfilled ? '<p class="muted-note">Rebuilt from your mistake log: questions it couldn’t match show without your answer.</p>' : '') +
     '<div class="section-label">Review every question</div><div class="btn-row review-filters">' + fb('all', 'All') + fb('missed', 'Missed only') + fb('notreached', 'Not reached only') + '</div>' + (masteryRestBtn(t) || masteryRetryBtn(t) ? '<div class="btn-row">' + masteryRestBtn(t) + masteryRetryBtn(t) + '</div>' : '') + '</div>' +
     (n ? items : '<div class="results-card"><p class="muted-note">No questions match this filter.</p></div>') +
     '<div class="btn-row">' + masteryRetryBtn(t) + '<button class="new-quiz-btn" data-click="goHome()">Back to TODAY</button></div>';
   if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
+}
+// ── January plan (the user, 2026-12-31): the last month before the test, hour by hour ──
+// Each study day: four hours on the topics to build, a break, then four on the topics to keep strong. An hour is notes,
+// review cards, then a 10-question quiz on what was just reviewed, with new stories, wording and answers
+// (data/january.js). This list is what TODAY shows before that file loads. cats: the AAMC categories its cards come from
+// (n of them); pids: CARS picks 2 of these passages. low: cards missed before come first, else cards never seen.
+const JANUARY = [
+  { day: 1, hours: [
+    { id: 'jan1_cp1', h: 1, subj: 'cp', low: true, cats: ['5A', '4A'], n: 30, line: 'Acids, bases and buffers. Forces and energy.' },
+    { id: 'jan1_cars1', h: 2, subj: 'cars', low: true, pids: ['pe1-cars:P6', 'pe3-cars:P8', 'pe4-cars:P8', 'pe5-cars:P1', 'pe5-cars:P7', 'pe6-cars:P9', 'st-cars:P7', 'st-cars:P9'], n: 12, line: 'Idea passages: what does the author think?' },
+    { id: 'jan1_bb1', h: 3, subj: 'bb', low: true, cats: ['2A', '3A', '1C'], n: 30, line: 'Membranes. Nerves and hormones. Inheritance.' },
+    { id: 'jan1_ps1', h: 4, subj: 'ps', low: true, cats: ['7C', '8B'], n: 30, line: 'Reinforcement and punishment. Attribution. NOT and EXCEPT.' },
+    { id: 'jan1_cp2', h: 6, subj: 'cp', cats: ['5C', '4C'], n: 30, line: 'Separating molecules. Circuits.' },
+    { id: 'jan1_cars2', h: 7, subj: 'cars', pids: ['pe1-cars:P3', 'pe4-cars:P1', 'pe4-cars:P3', 'pe5-cars:P5', 'pe6-cars:P2', 'pe6-cars:P8', 'st-cars:P3', 'st-cars:P6'], n: 12, line: 'Fact passages: find the line fast.' },
+    { id: 'jan1_bb2', h: 8, subj: 'bb', cats: ['3B', '1B'], n: 30, line: 'Muscle, heart, kidney, immune system. DNA to protein.' },
+    { id: 'jan1_ps2', h: 9, subj: 'ps', cats: ['9B', '10A'], n: 30, line: 'Population. Class and inequality.' }
+  ] }
+];
+const januaryHour = id => { for (const d of JANUARY) { const h = d.hours.find(x => x.id === id); if (h) return { ...h, day: d.day }; } return null; };
+const januarySet = id => (typeof JANUARY_SETS !== 'undefined' && JANUARY_SETS.find(s => s.id === id)) || null;
+// The latest finished quiz of an hour, and the cards answered so far ({seen, miss, n, day}).
+const januaryResult = (id, m = masteryLoad()) => m.blocks.filter(b => b.setId === id).at(-1) || null;
+const januaryRow = (id, m = masteryLoad()) => m.hours[id] || { seen: [], miss: [], n: 0 };
+// The hour's cards still to do: categories taken in turn, so each gets its share; a passage's cards together.
+function januaryCards(id, m = masteryLoad()) {
+  const h = januaryHour(id), deck = h && masteryDeck(h.subj, 'flashcards');
+  if (!deck) return [];
+  const mem = loadMem(), done = new Set(januaryRow(id, m).seen), r = q => mem[q.id] || {};
+  const bad = q => (r(q).seen ? (r(q).seen - (r(q).right || 0)) / r(q).seen : 0);
+  const order = (a, b) => (h.low ? bad(b) - bad(a) : 0) || (r(a).seen ? 1 : 0) - (r(b).seen ? 1 : 0) || (r(a).last || 0) - (r(b).last || 0) || a.id.localeCompare(b.id);
+  if (h.pids) {
+    // Whole passages: one already started first, then the one missed most, or not seen.
+    const by = h.pids.map(p => deck.filter(q => q.pid === p)).filter(l => l.length), avg = l => l.reduce((s, q) => s + bad(q), 0) / l.length, last = l => Math.max(...l.map(q => r(q).last || 0));
+    const begun = l => l.filter(q => done.has(q.id)).length;
+    return by.sort((a, b) => (begun(b) ? 1 : 0) - (begun(a) ? 1 : 0) || (h.low ? avg(b) - avg(a) : 0) || last(a) - last(b)).slice(0, 2).flat().filter(q => !done.has(q.id));
+  }
+  const by = h.cats.map(c => deck.filter(q => masteryCategory(q) === c && !done.has(q.id)).sort(order)), out = [];
+  for (let i = 0; out.length < h.n - done.size && by.some(l => l[i]); i++) by.forEach(l => { if (l[i] && out.length < h.n - done.size) out.push(l[i]); });
+  return out.sort((a, b) => h.cats.indexOf(masteryCategory(a)) - h.cats.indexOf(masteryCategory(b)) || String(a.pid || '').localeCompare(String(b.pid || '')) || a.id.localeCompare(b.id));
+}
+// Called for every answer in an hour's cards: only the first answer to a card counts. Kept apart from the section's own
+// day, so moving through four sections in a day loses nothing; misses join Fix your misses (masteryGapCards).
+function januaryNoteAnswer(m, id, right, day) {
+  if (quiz.fixSeen.has(id) || !januaryHour(quiz.hourId)) return;
+  quiz.fixSeen.add(id);
+  const row = januaryRow(quiz.hourId, m), seen = [...new Set([...row.seen, id])];
+  m.hours = { ...m.hours, [quiz.hourId]: { day, seen, n: seen.length, miss: right ? row.miss.filter(x => x !== id) : [...new Set([...row.miss, id])] } };
+  if (right) m.fixed = { ...m.fixed, [id]: day }; else delete m.fixed[id];
+  masteryNoteReady(m, id, right);
+  masterySave(m);
+}
+// One hour: notes, cards, quiz, in that order. Nothing locks.
+function openHour(id) {
+  if (!masteryBanksThen(() => openHour(id))) return;
+  const h = januaryHour(id), set = januarySet(id);
+  if (!set) { masteryNotice('This hour is not available right now.'); return; }
+  const m = masteryLoad(), left = januaryCards(id, m).length, done = januaryRow(id, m).n, res = januaryResult(id, m), cars = h.subj === 'cars', n = masterySetItems(set).length;
+  stopQuizTimer(); stopPassageTimer();
+  show('screen-results', 'index');
+  $('results-body').innerHTML = '<div class="hour-page"><h1 class="home-h1">Hour ' + h.h + ': ' + HOME_SECTIONS[h.subj] + '</h1><p class="home-lead">' + h.line + '</p>' +
+    '<h2 class="home-h2">1. Read the notes · 5 min</h2>' + set.notes.map(([t, list], i) => '<details class="home-group"' + (i ? '' : ' open') + '><summary><div class="home-grow"><b>' + esc(t) + '</b></div></summary><ul class="home-list">' + list.map(x => '<li><div class="home-grow">' + esc(x) + '</div></li>').join('') + '</ul></details>').join('') +
+    '<h2 class="home-h2">2. Do the cards</h2><ul class="home-list">' + homeRow({ name: 'Review cards', line: done ? (left ? done + ' done, ' + left + ' left.' : '✓ All ' + done + ' done.') : homeCards(left) + (cars ? ' on 2 passages.' : ' on these topics.'), meta: left ? homeMins(left * (cars ? 1.7 : 0.9)) : '', btns: left ? homeBtn(done ? 'Continue' : 'Start', "startHourCards('" + id + "')") : '' }) + '</ul>' +
+    '<h2 class="home-h2">3. Take the quiz</h2><ul class="home-list">' + homeRow({ name: n + ' new questions', line: res ? 'Last time: ' + res.correct + ' of ' + res.total + '.' : 'Timed. New stories and new answers.', meta: set.timeMin + ' min', btns: (res ? homeBtn('Review', 'masteryReview(' + res.t + ')') : '') + homeBtn(res ? 'Take it again' : 'Start', "startHourQuiz('" + id + "')") }) + '</ul>' +
+    '<div class="btn-row"><button class="new-quiz-btn secondary" data-click="goHome()">Back to Today</button></div></div>';
+}
+function startHourCards(id) {
+  if (!masteryBanksThen(() => startHourCards(id))) return;
+  const h = januaryHour(id), list = h ? januaryCards(id) : [];
+  if (!list.length) { openHour(id); return; }
+  beginQuiz(list, 'Hour ' + h.h + ' review: ' + HOME_SECTIONS[h.subj], { adaptive: false, teachNew: true, fixMode: true, mastery: 'block', hourId: id });
+  quiz.masteryDay = localDay();
+}
+function startHourQuiz(id) {
+  if (!masteryBanksThen(() => startHourQuiz(id))) return;
+  const h = januaryHour(id), set = januarySet(id);
+  if (!set) { masteryNotice('This quiz is not available right now.'); return; }
+  masteryRunSet(h.subj, 'block', set);
+}
+// The hour after this one that still needs its quiz, else the first one that does.
+function januaryNext(d, m = masteryLoad(), after = 0) { const open = d.hours.filter(h => !januaryResult(h.id, m)); return open.find(h => h.h > after) || open[0] || null; }
+function januaryResultHtml(test, m) {
+  const h = januaryHour(test.setId), d = JANUARY.find(x => x.day === h.day), next = januaryNext(d, m, h.h);
+  const rows = Object.entries(test.cats).sort((a, b) => a[1].c / a[1].t - b[1].c / b[1].t).map(([c, v]) => '<tr><td>' + esc(c) + '</td><td>' + esc(AAMC_CAT_LABEL(c)) + '</td><td>' + v.c + '/' + v.t + '</td></tr>').join('');
+  return (test.timedOut ? '<div class="times-up" role="alert">⏰ Time’s up</div>' : '') +
+    '<div class="results-hero"><div class="r-label">Day ' + h.day + ' · Hour ' + h.h + ' · ' + HOME_SECTIONS[h.subj] + '</div><div class="score-pct">' + test.correct + ' of ' + test.total + '</div><div class="score-sub">' + masteryAnsweredLine(test) + '</div></div>' +
+    '<div class="results-card">' + masteryPacingNote(test) + '<p>' + (test.correct === test.total ? 'All right.' : 'Read each miss below. Then retry the ones you missed.') + (h.h === 4 ? ' Now take your 1-hour break.' : '') + '</p>' +
+    '<table class="data-table mastery-topics"><thead><tr><th>AAMC</th><th>Topic</th><th>Right</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<p class="muted-note">Practice only: it does not change your section scores.</p><div class="btn-row">' + masteryRetryBtn(test) + (next ? '<button class="new-quiz-btn" data-click="openHour(\'' + next.id + '\')">Next: Hour ' + next.h + ', ' + HOME_SECTIONS[next.subj] + '</button>' : '') + '<button class="new-quiz-btn secondary" data-click="goHome()">Back to Today</button></div></div>';
 }
 function setMasteryGoal(v) { const m = masteryLoad(); if (MASTERY.goals.includes(Number(v))) { m.goal = Number(v); masterySave(m); } renderHome(); }
 function setMasteryPerDay(v) { const m = masteryLoad(); if (MASTERY.perDay.includes(Number(v))) { m.perDay = Number(v); masterySave(m); } renderHome(); }
